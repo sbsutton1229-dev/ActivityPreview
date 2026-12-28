@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receptor Switchboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+body{margin:0}[hidden]{display:none!important}
+:root{
+  --bg:#f3f5f8; --surface:#fff; --ink:#16202b; --muted:#536071; --line:#d3dae3;
+  --sym:#b5382c; --para:#2d5c9c; --accent:#d99a00; --accent-ink:#7a5600;
+  --good:#2b7a4b; --good-bg:#e3f2e8; --bad:#b5382c; --bad-bg:#f8e4e1; --side:#9a5b00; --side-bg:#fdf0d8;
+  --chip:#eef1f5; --sel:#ffe7a3;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0f141b; --surface:#171f29; --ink:#e7ecf2; --muted:#9ba8b8; --line:#2b3644;
+  --sym:#ef7a6d; --para:#6f9ce0; --accent:#f0b429; --accent-ink:#f6cf6a;
+  --good:#5cc489; --good-bg:#16301f; --bad:#ef7a6d; --bad-bg:#3a1c19; --side:#f0b429; --side-bg:#3a2d12;
+  --chip:#222c38; --sel:#5a4a12; color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 16px 32px;display:flex;flex-direction:column;gap:16px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px}
+.brand{font-family:var(--display);font-weight:800;font-size:1.35rem}
+.brand small{display:block;font-family:var(--body);font-weight:400;font-size:.9rem;color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:700}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.small{padding:4px 10px;font-size:.88rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+nav.rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+nav.rail button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.9rem;display:flex;gap:6px;align-items:center;white-space:nowrap}
+nav.rail button .n{font-family:var(--display);font-weight:800;color:var(--muted)}
+nav.rail button[aria-current="step"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.rail button[aria-current="step"] .n{color:var(--bg)}
+main.stage{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,32px);min-height:60vh}
+footer.nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.count{color:var(--muted);font-weight:700}
+.step{display:flex;flex-direction:column;gap:18px}
+.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;font-weight:700;color:var(--muted)}
+h1,h2{font-family:var(--display);font-weight:800;letter-spacing:-.015em;line-height:1.1;margin:0}
+h1{font-size:clamp(2rem,5vw,3.2rem)} h2{font-size:clamp(1.5rem,3.4vw,2.2rem)}
+h3{font-family:var(--display);font-weight:600;font-size:1.2rem;margin:0}
+p{margin:0;max-width:70ch}
+.lead{font-size:1.15rem;color:var(--muted)}
+.hint{color:var(--muted);font-size:.95rem}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stack{display:flex;flex-direction:column;gap:10px}
+.note{border-left:6px solid var(--accent);background:var(--chip);border-radius:0 12px 12px 0;padding:12px 16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.goal{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+.goal b{font-family:var(--display)}
+/* receptor cards */
+.rcard{border:1.5px solid var(--line);border-left-width:8px;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--surface)}
+.rcard.sym{border-left-color:var(--sym)} .rcard.para{border-left-color:var(--para)} .rcard.both{border-left-color:var(--muted)}
+.rcard .k{font-family:var(--display);font-weight:800;font-size:1.25rem}
+.rcard .div{font-size:.85rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.rcard[data-open="false"] .a{display:none}
+.rcard[data-open="false"]::after{content:"Tap to reveal where it is and what it does";font-size:.85rem;color:var(--muted)}
+.rcard ul{margin:0;padding-left:20px}
+/* MCQ */
+.q{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.q .stem{font-weight:700}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--muted)}
+.opt.right{background:var(--good-bg);border-color:var(--good)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{border-radius:10px;padding:10px 12px;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--good-bg)} .fb.no{background:var(--bad-bg)}
+.fb b{display:block}
+/* switchboard */
+.druglist{display:flex;flex-wrap:wrap;gap:8px}
+.drug{border:1.5px solid var(--line);background:var(--chip);border-radius:999px;padding:7px 14px;font-weight:700}
+.drug[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.drug .done{font-weight:400;font-size:.85rem;margin-left:4px}
+.profile{border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.profile .k{font-family:var(--display);font-weight:800;font-size:1.3rem}
+.organs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.organ{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;background:var(--surface);display:flex;flex-direction:column;gap:4px;min-height:70px}
+.organ .on{font-weight:700}
+.organ[aria-pressed="true"]{border-color:var(--accent);background:var(--sel)}
+.organ.hit-i{border-color:var(--good);background:var(--good-bg)}
+.organ.hit-s{border-color:var(--side);background:var(--side-bg)}
+.organ.miss{border-style:dashed}
+.organ.false{border-color:var(--bad);background:var(--bad-bg)}
+.organ .eff{font-size:.95rem}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.8rem;font-weight:700;border:1.5px solid var(--line);background:var(--chip);width:max-content}
+.tag.i{background:var(--good-bg);border-color:var(--good)} .tag.s{background:var(--side-bg);border-color:var(--side)}
+.tag.x{background:var(--bad-bg);border-color:var(--bad)}
+/* sorter */
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:1.5px dashed var(--line);border-radius:12px}
+.chip{border:1.5px solid var(--line);background:var(--chip);border-radius:999px;padding:7px 14px;text-align:left}
+.chip[aria-pressed="true"]{background:var(--sel);border-color:var(--accent)}
+.chip.right{background:var(--good-bg);border-color:var(--good)}
+.chip.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.bin{border:1.5px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:150px;background:var(--bg);cursor:pointer}
+.bin.ready{border-color:var(--accent)}
+.bin .bh{font-family:var(--display);font-weight:800}
+.bin .bs{font-size:.88rem;color:var(--muted)}
+.bin .items{display:flex;flex-wrap:wrap;gap:8px}
+.whys{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+/* compare */
+.cmp{width:100%;border-collapse:collapse}
+.cmp th,.cmp td{border-bottom:1.5px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.cmp thead th{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.scroll{width:100%;overflow-x:auto}
+textarea{width:100%;min-height:90px;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px}
+label.rq{font-weight:700;display:block;margin-bottom:6px}
+/* summary */
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.sum-box{border:1.5px solid var(--line);border-left-width:6px;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.sum-box.good{border-left-color:var(--good)} .sum-box.gap{border-left-color:var(--accent)}
+.sum-box ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.refl{border:1.5px solid var(--line);border-radius:10px;padding:10px 14px}
+.refl .rt{white-space:pre-wrap}
+.refl .blank{color:var(--muted);font-style:italic}
+.print-only{display:none}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--ink:#000;--muted:#444;--line:#999;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  nav.rail,footer.nav,.noprint{display:none!important}
+  .print-only{display:block}
+  main.stage{border:none;padding:0;min-height:0}
+  .sum-box,.refl{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<script>
+(function(){
+  function findAPI(w){ var n=0; while(w && !w.API && w.parent && w.parent!==w && n<10){ w=w.parent; n++; } return w && w.API ? w.API : null; }
+  var api = findAPI(window) || (window.opener ? findAPI(window.opener) : null);
+  var done = false;
+  if (api) { try { api.LMSInitialize(""); var st = api.LMSGetValue("cmi.core.lesson_status");
+    if (st !== "completed") { api.LMSSetValue("cmi.core.lesson_status","incomplete"); api.LMSCommit(""); } } catch(e){} }
+  window.scormStep = function(i, total){
+    if (!api || done) return;
+    if (i === total - 1) { try { api.LMSSetValue("cmi.core.lesson_status","completed"); api.LMSCommit(""); done = true; } catch(e){} }
+  };
+  var finished = false;
+  function finish(){ if (api && !finished) { finished = true; try { api.LMSCommit(""); api.LMSFinish(""); } catch(e){} } }
+  window.addEventListener("pagehide", finish); window.addEventListener("beforeunload", finish);
+})();
+</script>
+</head>
+<body><nav aria-label="Activity navigation" style="padding:10px clamp(16px,4vw,48px);background:#efecfa;border-bottom:1px solid #c7cedc"><a href="./index.html" style="display:inline-block;padding:6px 10px;color:#302d75;font:700 16px/1.5 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px">← Return to home page</a></nav>
+<div class="wrap" id="app">
+  <header class="top">
+    <div class="brand">Receptor Switchboard<small>NURS 711 · Module 6 · Receptor Selectivity, Effects &amp; Side Effects</small></div>
+  </header>
+  <nav class="rail" id="rail" aria-label="Activity steps"></nav>
+  <main class="stage" id="stage" aria-live="polite"></main>
+  <footer class="nav">
+    <button class="btn" id="back">← Back</button>
+    <span class="count" id="count"></span>
+    <button class="btn primary" id="next">Next →</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Results tracker: first try only, kept in this browser tab, never sent anywhere ---------- */
+const T = (()=>{
+  const SK = 'rs711-results';
+  let d = {r:{}, n:{}};
+  try{ const s = JSON.parse(sessionStorage.getItem(SK)||'null'); if(s && s.r && s.n) d = s; }catch(e){}
+  const save = ()=>{ try{ sessionStorage.setItem(SK, JSON.stringify(d)); }catch(e){} };
+  return {
+    rec(sec,i,v){ const s = d.r[sec] || (d.r[sec]={}); if(!(i in s)){ s[i]=v; save(); } },
+    get:sec=>d.r[sec]||{},
+    note(id,v){ d.n[id]=v; save(); },
+    notes:()=>d.n,
+    clear(){ d={r:{},n:{}}; save(); }
+  };
+})();
+
+/* ---------- Content ---------- */
+const RECEPTORS = [
+ {k:'Alpha-1 (α1)', div:'Sympathetic', c:'sym', where:[
+   'Blood vessels → constrict, so blood pressure rises',
+   'Bladder neck and prostate → smooth muscle tightens (holds urine in)',
+   'Eye → pupil dilates']},
+ {k:'Alpha-2 (α2)', div:'Sympathetic', c:'sym', where:[
+   'Brain (CNS) → turns DOWN sympathetic outflow',
+   'Result: lower blood pressure and heart rate, and drowsiness']},
+ {k:'Beta-1 (β1)', div:'Sympathetic', c:'sym', where:[
+   'Heart → faster rate and stronger squeeze',
+   'Memory tip: you have 1 heart']},
+ {k:'Beta-2 (β2)', div:'Sympathetic', c:'sym', where:[
+   'Lungs → airways open (bronchodilation)',
+   'Skeletal muscle → tremor',
+   'Liver → releases glucose',
+   'Memory tip: you have 2 lungs']},
+ {k:'Muscarinic (M)', div:'Parasympathetic', c:'para', where:[
+   'Heart → slower rate',
+   'Glands → more saliva, sweat, and tears',
+   'GI tract → more movement (motility)',
+   'Bladder → contracts to empty',
+   'Eye → pupil constricts',
+   'Lungs → airways narrow, more secretions']},
+ {k:'Nicotinic (N)', div:'Both divisions', c:'both', where:[
+   'Autonomic ganglia and adrenal gland → switch on both divisions and release epinephrine',
+   'Skeletal muscle → contraction',
+   'Nicotine raises heart rate and blood pressure']}
+];
+
+const QUICK = [
+ {s:'A drug STIMULATES β1 receptors. What happens to heart rate?', o:['It increases','It decreases','It does not change','The heart rhythm stops'], a:0,
+  why:'β1 receptors are on the heart. Stimulating them speeds the heart and strengthens each beat.', tip:'β1 = heart. Agonist turns the effect on; antagonist turns it off.'},
+ {s:'A drug BLOCKS β1 receptors. What happens to heart rate?', o:['It increases','It decreases','Airways open','Pupils dilate'], a:1,
+  why:'Blocking β1 removes the sympathetic "speed up" signal, so heart rate and blood pressure drop.', tip:'Blocking a receptor produces the opposite of stimulating it.'},
+ {s:'A drug STIMULATES β2 receptors in the lungs. What happens?', o:['Airways narrow','Airways open (bronchodilation)','Mucus increases','Breathing slows'], a:1,
+  why:'β2 stimulation relaxes airway smooth muscle, so airways open. This is how albuterol works.', tip:'β2 = lungs: stimulate to open airways.'},
+ {s:'A drug BLOCKS muscarinic receptors in the salivary glands. What would the client notice?', o:['Drooling','Dry mouth','A slow heart rate','Diarrhea'], a:1,
+  why:'Muscarinic stimulation makes saliva. Blocking it dries the mouth, a classic anticholinergic side effect.', tip:'Blocking muscarinic receptors dries things up and slows the gut and bladder.'},
+ {s:'A drug BLOCKS α1 receptors in blood vessels. What would you expect?', o:['Blood vessels constrict and BP rises','Blood vessels relax and BP drops, especially on standing','Heart rate drops sharply','Airways narrow'], a:1,
+  why:'α1 keeps vessels constricted. Blocking it lets vessels relax, so BP can drop when the client stands up (orthostatic hypotension).', tip:'α1 = blood vessels and prostate/bladder neck.'},
+ {s:'A drug STIMULATES muscarinic receptors in the bladder. What happens?', o:['The bladder contracts and empties','The bladder relaxes and holds urine','Urine output stops','The prostate enlarges'], a:0,
+  why:'Parasympathetic (muscarinic) stimulation contracts the bladder muscle so it empties.', tip:'Rest-and-digest: the parasympathetic side empties the bladder and moves the gut.'}
+];
+
+const ORGANS = ['Heart','Blood vessels','Lungs / airways','Eye','Glands (saliva, sweat, tears)','GI tract','Bladder & prostate','Skeletal muscle','Brain'];
+/* e: effects by organ. t: 'i' intended (therapeutic) or 's' side effect. core: counted when scoring predictions. */
+const DRUGS = [
+ {n:'Albuterol', act:'Agonist', rec:'β2 (selective)', use:'Asthma and COPD: opens airways', e:{
+   'Lungs / airways':{t:'i',core:1,x:'Airways open (β2). This is the reason it is given.'},
+   'Skeletal muscle':{t:'s',core:1,x:'Hand tremor or shakiness (β2 receptors in muscle too).'},
+   'Heart':{t:'s',core:1,x:'Fast heart rate or palpitations, especially at higher or repeated doses, when selectivity is lost and β1 is stimulated.'}}},
+ {n:'Metoprolol', act:'Antagonist', rec:'β1 (selective)', use:'Hypertension, angina, heart failure: slows and eases the heart', e:{
+   'Heart':{t:'i',core:1,x:'Slower heart rate and lower blood pressure (β1 blocked).'},
+   'Brain':{t:'s',core:0,x:'Fatigue and dizziness, mostly from the lower heart rate and BP.'},
+   'Lungs / airways':{t:'s',core:0,x:'At high doses selectivity is lost, so some β2 blockade can narrow airways.'}}},
+ {n:'Propranolol', act:'Antagonist', rec:'β1 and β2 (nonselective)', use:'Hypertension, tremor, anxiety symptoms', e:{
+   'Heart':{t:'i',core:1,x:'Slower heart rate and lower blood pressure (β1 blocked).'},
+   'Lungs / airways':{t:'s',core:1,x:'Airways can narrow (β2 blocked). Dangerous for clients with asthma.'},
+   'Skeletal muscle':{t:'i',core:0,x:'Less tremor (β2 blocked). Sometimes this is the reason it is given.'},
+   'Brain':{t:'s',core:0,x:'Fatigue and vivid dreams. It can also hide shakiness and racing heart, the warning signs of low blood sugar.'}}},
+ {n:'Tamsulosin', act:'Antagonist', rec:'α1 (mostly prostate α1)', use:'BPH: improves urine flow', e:{
+   'Bladder & prostate':{t:'i',core:1,x:'Prostate and bladder-neck muscle relaxes, so urine flows more easily.'},
+   'Blood vessels':{t:'s',core:1,x:'Vessels relax, so the client may get dizzy on standing, especially after the first dose.'}}},
+ {n:'Oxybutynin', act:'Antagonist', rec:'Muscarinic', use:'Overactive bladder: fewer spasms and less urgency', e:{
+   'Bladder & prostate':{t:'i',core:1,x:'Bladder muscle relaxes, so spasms and urgency decrease.'},
+   'Glands (saliva, sweat, tears)':{t:'s',core:1,x:'Dry mouth (less saliva).'},
+   'Eye':{t:'s',core:1,x:'Blurred vision.'},
+   'GI tract':{t:'s',core:1,x:'Constipation (slower gut).'},
+   'Brain':{t:'s',core:0,x:'Confusion or drowsiness, especially in older adults.'},
+   'Heart':{t:'s',core:0,x:'Faster heart rate (the parasympathetic brake is blocked).'},
+   'Lungs / airways':{t:'s',core:0,x:'Airway secretions can thicken (muscarinic blocked). Usually minor at bladder doses.'}}},
+ {n:'Atropine', act:'Antagonist', rec:'Muscarinic', use:'Symptomatic bradycardia; drying secretions', e:{
+   'Heart':{t:'i',core:1,x:'Faster heart rate. This is the reason it is given for bradycardia.'},
+   'Glands (saliva, sweat, tears)':{t:'s',core:1,x:'Dry mouth and less sweating (can overheat). Before surgery, drying secretions is the goal.'},
+   'Eye':{t:'s',core:1,x:'Dilated pupils and blurred vision.'},
+   'Bladder & prostate':{t:'s',core:1,x:'Urinary retention.'},
+   'GI tract':{t:'s',core:0,x:'Constipation.'},
+   'Brain':{t:'s',core:0,x:'Agitation or delirium, especially in older adults.'},
+   'Lungs / airways':{t:'s',core:0,x:'Fewer airway secretions and slightly wider airways (muscarinic blocked). Before surgery, this drying is wanted.'}}},
+ {n:'Epinephrine', act:'Agonist', rec:'α1, β1, and β2 (nonselective)', use:'Anaphylaxis: raises BP, supports the heart, opens airways', e:{
+   'Blood vessels':{t:'i',core:1,x:'Vessels constrict and BP rises (α1). In anaphylaxis this is needed. Too much causes hypertension.'},
+   'Heart':{t:'i',core:1,x:'Faster, stronger heartbeat (β1). Too much causes tachycardia.'},
+   'Lungs / airways':{t:'i',core:1,x:'Airways open (β2).'},
+   'Skeletal muscle':{t:'s',core:0,x:'Tremor and shakiness (β2).'}}}
+];
+
+const SELECT = [
+ {s:'A client with asthma needs a beta blocker for high blood pressure. Which drug is the safer choice?', o:['Propranolol, because it blocks both β1 and β2','Metoprolol, because it mainly blocks β1 in the heart','Albuterol, because it is a beta drug','Either one, because all beta blockers act the same'], a:1,
+  why:'Metoprolol is β1-selective, so it mostly spares the β2 receptors that keep airways open. Propranolol blocks β2 too and can trigger bronchospasm.', tip:'Selective = fewer receptors hit = fewer unintended effects.'},
+ {s:'A client used albuterol many times in a short period and now reports a racing heart. What is the best explanation?', o:['Albuterol blocks β1 receptors','At higher doses albuterol is less selective and also stimulates β1 in the heart','A racing heart means the airways are narrowing','The client is allergic to albuterol'], a:1,
+  why:'Selectivity is relative, not absolute. At higher or repeated doses, a β2-selective drug starts to stimulate β1 receptors too.', tip:'Selectivity depends on dose.'},
+ {s:'A client with diabetes takes propranolol. Which teaching point follows from its receptor action?', o:['Propranolol raises blood sugar, so skip insulin','Shakiness and a fast heartbeat may not appear with low blood sugar, so check glucose when in doubt','Propranolol cures tremor permanently','There is no link between propranolol and blood sugar'], a:1,
+  why:'Shakiness and a racing heart are sympathetic (β) warning signs of hypoglycemia. Beta blockade can hide them. You will see this again in Module 12b.', tip:'Blocking a receptor can also hide a symptom.'},
+ {s:'Which statement best describes receptor selectivity?', o:['A selective drug works on every receptor in the body','A selective drug acts mainly on one receptor type, so it has fewer effects elsewhere','Selectivity only matters for antibiotics','Selective drugs never have side effects'], a:1,
+  why:'A selective drug prefers one receptor type. That narrows its effects, but side effects can still occur where the same receptor exists in other organs.', tip:'Same receptor in another organ = a side effect waiting to happen.'}
+];
+
+const SORT_BINS = [{id:'i',h:'Intended (therapeutic) effect',s:'The reason the drug is given'},{id:'s',h:'Side effect',s:'An effect we did not want, often the same receptor in another organ'}];
+const SORT_ITEMS = [
+ {t:'Albuterol: airways open',bin:'i',why:'β2 stimulation in the lungs is the goal.'},
+ {t:'Albuterol: hand tremor',bin:'s',why:'β2 receptors are also in skeletal muscle.'},
+ {t:'Metoprolol: lower heart rate',bin:'i',why:'β1 blockade in the heart is the goal.'},
+ {t:'Propranolol: wheezing in a client with asthma',bin:'s',why:'Nonselective: β2 blockade narrows airways.'},
+ {t:'Tamsulosin: stronger urine stream',bin:'i',why:'α1 blockade relaxes the prostate and bladder neck.'},
+ {t:'Tamsulosin: dizzy when standing',bin:'s',why:'α1 blockade also relaxes blood vessels.'},
+ {t:'Oxybutynin: fewer bladder spasms',bin:'i',why:'Muscarinic blockade relaxes the bladder.'},
+ {t:'Oxybutynin: dry mouth',bin:'s',why:'Muscarinic receptors in salivary glands are blocked too.'},
+ {t:'Atropine for bradycardia: faster heart rate',bin:'i',why:'Blocking muscarinic receptors removes the heart\'s brake.'},
+ {t:'Atropine: urinary retention',bin:'s',why:'Muscarinic blockade in the bladder keeps it from contracting.'},
+ {t:'Pseudoephedrine: less nasal stuffiness',bin:'i',why:'α1 stimulation constricts swollen nasal vessels.'},
+ {t:'Pseudoephedrine: jittery, trouble sleeping',bin:'s',why:'Sympathetic stimulation reaches the brain too.'}
+];
+
+const CASES = [
+ {s:'A client starts oxybutynin for overactive bladder. Which finding would the nurse expect because the same receptor is blocked in other organs?', o:['Increased saliva and diarrhea','Dry mouth and constipation','A slow heart rate','Wheezing'], a:1,
+  why:'Oxybutynin blocks muscarinic receptors everywhere they are, not only in the bladder. Less saliva and a slower gut follow.', tip:'Anticholinergic side effects: dry mouth, blurred vision, constipation, urinary retention.'},
+ {s:'A client takes the first dose of tamsulosin for BPH. Which teaching point is most important?', o:['Take it with grapefruit juice','Get up slowly from lying or sitting','Expect a faster urine stream within minutes','Stop the drug if urine flow improves'], a:1,
+  why:'α1 blockade relaxes blood vessels as well as the prostate, so BP can drop on standing, most often after the first dose.', tip:'α1 blockers: watch for orthostatic hypotension.'},
+ {s:'A client with high blood pressure asks about an OTC decongestant that contains pseudoephedrine. What is the concern?', o:['It lowers blood pressure too much','It constricts blood vessels and can raise blood pressure','It causes dry mouth only','It slows the heart'], a:1,
+  why:'Pseudoephedrine stimulates α1 receptors. That shrinks nasal vessels, but it constricts vessels elsewhere too and can raise BP.', tip:'Decongestants are sympathetic agonists: think BP and jitteriness.'},
+ {s:'A client takes pilocarpine for severe dry mouth. Which side effect is most likely?', o:['Heavy sweating','Dry eyes','Constipation','Urinary retention'], a:0,
+  why:'Pilocarpine stimulates muscarinic receptors in all glands, not only salivary glands, so sweating increases too.', tip:'Muscarinic agonists turn secretions ON everywhere.'},
+ {s:'A client wearing a nicotine patch reports palpitations and nausea. Which explanation fits?', o:['Nicotine blocks the heart\'s receptors','Nicotine stimulates nicotinic receptors in autonomic ganglia and the adrenal gland, raising heart rate','The patch causes an allergy','Nicotine only affects the skin'], a:1,
+  why:'Nicotinic receptors in ganglia and the adrenal gland switch on sympathetic activity and epinephrine release, so heart rate rises. Too much nicotine also causes nausea.', tip:'Nicotinic receptors sit at the "switch points" of both divisions.'},
+ {s:'An older adult receives atropine for symptomatic bradycardia. Besides heart rate, what should the nurse also monitor?', o:['Increased tear production','Urine output and confusion','Excess saliva','Constricted pupils'], a:1,
+  why:'Atropine blocks muscarinic receptors in the bladder and brain too, so urinary retention and confusion are risks, especially in older adults.', tip:'One receptor, many organs: monitor the organs where it lives.'}
+];
+
+const BEYOND = [
+ {s:'Diphenhydramine and cetirizine are both antihistamines (H1 blockers). Which one is more likely to cause drowsiness AND dry mouth?', o:['Cetirizine, because it is newer','Diphenhydramine, because it enters the brain and also blocks muscarinic receptors','Both equally, because both block H1','Neither causes drowsiness'], a:1,
+  why:'Diphenhydramine is less selective. It reaches H1 receptors deep in the brain (drowsiness) and blocks muscarinic receptors (dry mouth, blurred vision). Cetirizine stays mostly in the periphery.', tip:'Recall the Module 2 receptor mat: fewer areas hit = fewer side effects.'},
+ {s:'Why can diphenhydramine also reduce motion sickness?', o:['It speeds up stomach emptying','It blocks receptors in the brainstem area that triggers nausea','It raises blood pressure','It is a muscarinic agonist'], a:1,
+  why:'Blocking receptors in the brainstem nausea center reduces motion sensitivity. A "side effect" in one situation can be the goal in another.', tip:'Whether an effect is intended or a side effect depends on why the drug was given.'}
+];
+
+const REFL = [
+ {id:'r1', q:'What do you most want to remember about receptor selectivity, and why does it matter for patient safety?'},
+ {id:'r2', q:'Pick one drug from today. In your own words, explain how ONE receptor explains both its benefit and one side effect.'},
+ {id:'r3', q:'What will you most likely forget from this activity, and why? What will you do about it before Exam 1?'}
+];
+
+/* ---------- MCQ block ---------- */
+function mcq(root, sec, items){
+  root.innerHTML = items.map((it,i)=>`<div class="q" data-i="${i}"><div class="stem">${i+1}. ${esc(it.s)}</div>
+    <div class="opts">${it.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div>
+    <div class="fb" role="status"></div></div>`).join('');
+  root.querySelectorAll('.q').forEach(q=>{
+    const it = items[+q.dataset.i];
+    q.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const j=+b.dataset.j, ok = j===it.a;
+      T.rec(sec, q.dataset.i, ok?1:0);
+      q.querySelectorAll('.opt').forEach(x=>{ x.classList.remove('right','wrong'); });
+      b.classList.add(ok?'right':'wrong');
+      const fb=q.querySelector('.fb'); fb.className='fb show '+(ok?'ok':'no');
+      fb.innerHTML = ok ? `<b>Correct.</b>${esc(it.why)}` : `<b>Not quite. Try another answer.</b>Think about which receptor is involved and where else it is found.`;
+      if(ok) q.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+    });
+  });
+}
+
+/* ---------- Sorter ---------- */
+function sorter(root, sec, bins, items){
+  let sel=null; const place={};
+  const sh = items.map((it,i)=>({...it,i})).sort(()=>Math.random()-.5);
+  root.innerHTML = `<p class="hint">Tap a card, then tap the box it belongs in. Tap a placed card to move it.</p>
+   <div class="pool" data-bin="pool" role="button" tabindex="0" aria-label="Unsorted cards"></div>
+   <div class="bins">${bins.map(b=>`<div class="bin" role="button" tabindex="0" data-bin="${b.id}"><div><div class="bh">${b.h}</div><div class="bs">${b.s}</div></div><div class="items"></div></div>`).join('')}</div>
+   <div class="row"><button class="btn primary" data-act="check">Check</button><button class="btn" data-act="reset">Reset</button></div>
+   <div class="fbx"></div>`;
+  function render(){
+    root.querySelectorAll('[data-bin]').forEach(b=>{ (b.dataset.bin==='pool'?b:b.querySelector('.items')).innerHTML=''; b.classList.toggle('ready', sel!==null && b.dataset.bin!=='pool'); });
+    sh.forEach(it=>{
+      const w=place[it.i]||'pool';
+      const host = w==='pool'? root.querySelector('[data-bin="pool"]') : root.querySelector(`[data-bin="${w}"] .items`);
+      const c=document.createElement('button'); c.className='chip'+(it.state?' '+it.state:''); c.textContent=it.t;
+      c.setAttribute('aria-pressed', sel===it.i?'true':'false');
+      c.onclick=e=>{ e.stopPropagation(); sel = sel===it.i?null:it.i; clear(); render(); };
+      host.appendChild(c);
+    });
+  }
+  function clear(){ sh.forEach(it=>delete it.state); root.querySelector('.fbx').innerHTML=''; }
+  function drop(id){ if(sel===null) return; if(id==='pool') delete place[sel]; else place[sel]=id; sel=null; render(); }
+  root.querySelectorAll('[data-bin]').forEach(b=>{ b.onclick=()=>drop(b.dataset.bin); b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); drop(b.dataset.bin);} }; });
+  root.querySelector('[data-act="check"]').onclick=()=>{
+    const unplaced = sh.filter(it=>!place[it.i]).length;
+    let right=0; const wrong=[];
+    sh.forEach(it=>{ if(!place[it.i]) return; const ok=place[it.i]===it.bin; it.state=ok?'right':'wrong'; if(ok) right++; else wrong.push(it); T.rec(sec, it.i, ok?1:0); });
+    render();
+    root.querySelector('.fbx').innerHTML = `<div class="note"><b>${right} of ${items.length} placed correctly.</b>${unplaced?` ${unplaced} card(s) still to place.`:''}
+      ${wrong.length?`<ul class="whys">${wrong.map(it=>`<li><b>${esc(it.t)}</b>: ${esc(it.why)}</li>`).join('')}</ul>`:(unplaced?'':' Every card is in the right box.')}</div>`;
+  };
+  root.querySelector('[data-act="reset"]').onclick=()=>{ Object.keys(place).forEach(k=>delete place[k]); sel=null; clear(); render(); };
+  render();
+}
+
+/* ---------- Steps ---------- */
+const steps = [];
+steps.push({name:'Start', html:()=>`
+ <div class="eyebrow">Module 6 · Autonomic Nervous System Drugs</div>
+ <h1>Receptor Switchboard</h1>
+ <p class="lead">Every drug in this activity works by stimulating or blocking a receptor. The same receptor sits in more than one organ. That one idea explains both why a drug helps and why it causes side effects.</p>
+ <div class="cards">
+  <div class="goal"><b>Recall</b><p>Where the major ANS receptors are and what happens when each is stimulated.</p></div>
+  <div class="goal"><b>Explain</b><p>Why agonists and antagonists produce opposite effects.</p></div>
+  <div class="goal"><b>Predict</b><p>A drug's effects and side effects from its receptor and its selectivity.</p></div>
+  <div class="goal"><b>Apply</b><p>What a nurse monitors and teaches because of those effects.</p></div>
+ </div>
+ <div class="note"><b>How this works.</b> Use the steps across the top or the Next button. Answer without your notes first; this is practice, not a test. Your first-try results and reflections show up on the last page, where you can print or save them as a PDF. Nothing is sent to your instructor.</div>
+ <p class="hint">About 25–30 minutes. Exemplars: epinephrine, pseudoephedrine, albuterol, tamsulosin, metoprolol, propranolol, nicotine, pilocarpine, atropine, oxybutynin.</p>`});
+
+steps.push({name:'Receptors', sec:'quick', label:'Receptor basics', tip:'Review where each receptor lives and what stimulating it does.', html:()=>`
+ <div class="eyebrow">Step 2 · Know the switches</div>
+ <h2>Where are the receptors, and what do they do?</h2>
+ <p>Before you tap, say out loud (or think) what you remember. Then tap each card to check.</p>
+ <div class="cards">${RECEPTORS.map((r,i)=>`<button class="rcard ${r.c}" data-open="false" data-i="${i}"><span class="div">${r.div}</span><span class="k">${r.k}</span><span class="a"><ul>${r.where.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></span></button>`).join('')}</div>
+ <div class="note"><b>The rule that makes this easy:</b> an <b>agonist</b> stimulates the receptor and turns its effect ON. An <b>antagonist</b> (blocker) turns it OFF, which usually produces the opposite effect.</div>
+ <h3>Flip the switch</h3>
+ <div class="stack" id="quick"></div>`,
+ init:r=>{ r.querySelectorAll('.rcard').forEach(c=>c.onclick=()=>c.dataset.open = c.dataset.open==='true'?'false':'true'); mcq(r.querySelector('#quick'),'quick',QUICK); }});
+
+steps.push({name:'Switchboard', sec:'board', label:'Drug switchboard predictions', tip:'For each drug, list every organ that has its receptor, not only the target organ.', html:()=>`
+ <div class="eyebrow">Step 3 · Predict, then check</div>
+ <h2>The Switchboard</h2>
+ <p>Choose a drug. Using its receptor and action, tap every organ you think it will affect. Then press <b>Check</b> to see the intended effects and side effects.</p>
+ <div class="druglist" id="dl">${DRUGS.map((d,i)=>`<button class="drug" data-i="${i}" aria-pressed="false">${d.n}<span class="done" id="dd${i}"></span></button>`).join('')}</div>
+ <div id="board"><p class="hint">Pick a drug to begin. Try all seven.</p></div>`,
+ init:r=>{
+  const res=T.get('board');
+  DRUGS.forEach((d,i)=>{ if(i in res) r.querySelector('#dd'+i).textContent='✓'; });
+  r.querySelectorAll('.drug').forEach(b=>b.onclick=()=>{
+    r.querySelectorAll('.drug').forEach(x=>x.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed','true');
+    const di=+b.dataset.i, d=DRUGS[di]; const picked=new Set();
+    const box=r.querySelector('#board'); delete box.dataset.checked;
+    box.innerHTML=`<div class="profile"><span class="k">${d.n}</span><span><b>Action:</b> ${d.act} · <b>Receptor:</b> ${esc(d.rec)}</span><span><b>Given for:</b> ${esc(d.use)}</span></div>
+      <div class="organs">${ORGANS.map(o=>`<button class="organ" aria-pressed="false" data-o="${esc(o)}"><span class="on">${esc(o)}</span><span class="eff"></span></button>`).join('')}</div>
+      <div class="row"><button class="btn primary" id="chk">Check</button><button class="btn" id="rst">Try again</button></div><div id="bfb"></div>`;
+    const orgs=[...box.querySelectorAll('.organ')];
+    orgs.forEach(o=>o.onclick=()=>{ if(box.dataset.checked) return; const k=o.dataset.o; if(picked.has(k)){picked.delete(k);o.setAttribute('aria-pressed','false');} else {picked.add(k);o.setAttribute('aria-pressed','true');} });
+    box.querySelector('#chk').onclick=()=>{
+      box.dataset.checked='1'; let hit=0, core=0, fa=0;
+      orgs.forEach(o=>{ const k=o.dataset.o, e=d.e[k], p=picked.has(k); o.setAttribute('aria-pressed','false');
+        if(e){ if(e.core) core++; if(e.core && p) hit++;
+          o.classList.add(e.t==='i'?'hit-i':'hit-s'); if(!p) o.classList.add('miss');
+          o.querySelector('.eff').innerHTML=`<span class="tag ${e.t}">${e.t==='i'?'Intended':'Side effect'}</span> ${esc(e.x)}${!p?' <i>(you did not pick this)</i>':''}`;
+        } else if(p){ fa++; o.classList.add('false'); o.querySelector('.eff').innerHTML='<span class="tag x">Little or no effect</span> At usual doses this drug has little effect on this organ.'; }
+      });
+      const ok = hit===core && fa===0;
+      T.rec('board', di, ok?1:0); r.querySelector('#dd'+di).textContent='✓';
+      box.querySelector('#bfb').innerHTML=`<div class="note"><b>${ok?'Nice prediction.':'Compare your picks with the highlighted organs.'}</b> You found ${hit} of ${core} key organs${fa?` and picked ${fa} organ(s) with little effect`:''}. Ask yourself: where else in the body is <b>${esc(d.rec.split(' (')[0])}</b> found?</div>`;
+    };
+    box.querySelector('#rst').onclick=()=>b.onclick();
+  });
+ }});
+
+steps.push({name:'Selectivity', sec:'sel', label:'Selectivity', tip:'Selective drugs hit fewer receptor types, but selectivity is lost at higher doses.', html:()=>`
+ <div class="eyebrow">Step 4 · Why selectivity matters</div>
+ <h2>Selective vs. nonselective</h2>
+ <div class="scroll"><table class="cmp"><thead><tr><th>Drug</th><th>Receptors blocked or stimulated</th><th>What that means</th></tr></thead><tbody>
+  <tr><th>Metoprolol</th><td>Blocks β1 (selective)</td><td>Mostly slows the heart. Airways are mostly spared.</td></tr>
+  <tr><th>Propranolol</th><td>Blocks β1 and β2 (nonselective)</td><td>Slows the heart, and can also narrow airways.</td></tr>
+  <tr><th>Albuterol</th><td>Stimulates β2 (selective)</td><td>Opens airways. At higher doses it also reaches β1, so the heart speeds up.</td></tr>
+  <tr><th>Epinephrine</th><td>Stimulates α1, β1, β2 (nonselective)</td><td>Many effects at once, which is exactly what anaphylaxis needs.</td></tr>
+ </tbody></table></div>
+ <div class="stack" id="selq"></div>`,
+ init:r=>mcq(r.querySelector('#selq'),'sel',SELECT)});
+
+steps.push({name:'Sort', sec:'sort', label:'Intended vs. side effects', tip:'An effect is a side effect when it happens in an organ the drug was not given for.', html:()=>`
+ <div class="eyebrow">Step 5 · Sort it out</div>
+ <h2>Intended effect or side effect?</h2>
+ <p>Many side effects are the same receptor action, just in a different organ. Sort each card.</p>
+ <div id="sorter"></div>`,
+ init:r=>sorter(r.querySelector('#sorter'),'sort',SORT_BINS,SORT_ITEMS)});
+
+steps.push({name:'Clients', sec:'cases', label:'Client situations', tip:'Name the receptor first, then list the other organs where it is found.', html:()=>`
+ <div class="eyebrow">Step 6 · Think like a nurse</div>
+ <h2>Client situations</h2>
+ <p>For each one, first name the receptor. Then ask: where else is that receptor, and what would I see?</p>
+ <div class="stack" id="caseq"></div>`,
+ init:r=>mcq(r.querySelector('#caseq'),'cases',CASES)});
+
+steps.push({name:'Beyond ANS', sec:'beyond', label:'Selectivity beyond the ANS', tip:'Less selective antihistamines reach the brain and muscarinic receptors.', html:()=>`
+ <div class="eyebrow">Step 7 · Connect back to Module 2</div>
+ <h2>The same idea works for other receptors</h2>
+ <p>Remember the antihistamine receptor mat? The more places a drug binds, the more effects it has, helpful or not.</p>
+ <div class="stack" id="bq"></div>`,
+ init:r=>mcq(r.querySelector('#bq'),'beyond',BEYOND)});
+
+function copyRefl(btn){ const txt=REFL.map((x,i)=>`${i+1}. ${x.q}\n${(T.notes()[x.id]||'').trim()||'(not answered yet)'}`).join('\n\n');
+  const done=()=>{ btn.textContent='Copied. Paste them anywhere you keep notes.'; };
+  const fb=()=>{ const t=document.createElement('textarea'); t.value=txt; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); done(); }catch(e){ btn.textContent='Copy did not work. Select your answers and copy them by hand.'; } t.remove(); };
+  try{ navigator.clipboard.writeText(txt).then(done,fb); }catch(e){ fb(); } }
+steps.push({name:'Reflect', html:()=>`
+ <div class="eyebrow">Step 8 · Lock it in</div>
+ <h2>Reflect</h2>
+ <div class="note"><b>Optional practice.</b> These reflections are for you. They are not submitted or graded. Save your summary as a PDF if you want to keep them for studying.</div>
+ <p>Write a few sentences for each. Your answers stay in this browser and appear on your summary page.</p>
+ ${REFL.map(x=>`<div><label class="rq" for="${x.id}">${esc(x.q)}</label><textarea id="${x.id}">${esc(T.notes()[x.id]||'')}</textarea></div>`).join('')}
+ <div class="row"><button class="btn" id="cp">Copy my answers</button></div>`,
+ init:r=>{ REFL.forEach(x=>{ const t=r.querySelector('#'+x.id); t.oninput=()=>T.note(x.id,t.value); }); const c=r.querySelector('#cp'); c.onclick=()=>copyRefl(c); }});
+
+steps.push({name:'Summary', html:()=>{
+  const secs = steps.filter(s=>s.sec);
+  const rows = secs.map(s=>{ const res=T.get(s.sec); const vals=Object.values(res); const n=vals.length, c=vals.filter(v=>v).length;
+    const total = s.sec==='board'?DRUGS.length: s.sec==='sort'?SORT_ITEMS.length : ({quick:QUICK,sel:SELECT,cases:CASES,beyond:BEYOND})[s.sec].length;
+    return {s, n, c, total, status: n===0?'none': (c/n>=0.8?'good':'review')}; });
+  const strong=rows.filter(r=>r.status==='good'), review=rows.filter(r=>r.status==='review'), unf=rows.filter(r=>r.n<r.total);
+  const notes=T.notes();
+  const go = r=>`<button class="btn small noprint" data-go="${steps.indexOf(r.s)}">Go to this step</button>`;
+  return `<div class="eyebrow">Your results</div><h2>Summary</h2>
+  <p class="print-only">NURS 711 · Receptor Switchboard · Name: ____________________ · Date: __________</p>
+  <p>These are your <b>first-try</b> results. Use them to decide what to review; they are not a grade.</p>
+  <div class="row noprint"><button class="btn primary" id="pr">Save for studying (PDF)</button></div>
+  <div class="sum-grid">
+   <section class="sum-box good"><h3>Strengths</h3>${strong.length?`<ul>${strong.map(r=>`<li><b>${r.s.label}</b>: ${r.c} of ${r.n} on first try</li>`).join('')}</ul>`:'<p>Your strengths will show up here as you finish each step.</p>'}</section>
+   <section class="sum-box gap"><h3>Concepts to review</h3>${review.length?`<ul>${review.map(r=>`<li><b>${r.s.label}</b>: ${r.c} of ${r.n} on first try. ${esc(r.s.tip)} ${go(r)}</li>`).join('')}</ul>`:'<p>Nothing flagged for review yet.</p>'}</section>
+  </div>
+  ${unf.length?`<section class="sum-box"><h3>Not finished yet</h3><ul>${unf.map(r=>`<li><b>${r.s.label}</b> (${r.n} of ${r.total} done) ${go(r)}</li>`).join('')}</ul></section>`:''}
+  <h3>My reflections</h3>
+  ${REFL.map(x=>`<div class="refl"><b>${esc(x.q)}</b><div class="${notes[x.id]?'rt':'blank'}">${notes[x.id]?esc(notes[x.id]):'(not answered yet)'}</div></div>`).join('')}
+  <div class="note"><b>Next:</b> complete the ANS Pharm Checkpoint without notes, then fill any gaps using the ANS drug table and handout.</div>
+  <div class="row noprint"><button class="btn" id="clr">Clear my results and start over</button></div>`; },
+ init:r=>{
+  r.querySelector('#pr').onclick=()=>window.print();
+  r.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+  const c=r.querySelector('#clr'); c.onclick=()=>{ if(c.dataset.confirm){ T.clear(); go(0); } else { c.dataset.confirm='1'; c.textContent='Tap again to clear everything'; } };
+ }});
+
+/* ---------- Shell ---------- */
+let cur=0; const rail=$('#rail');
+rail.innerHTML = steps.map((s,i)=>`<button data-i="${i}"><span class="n">${i+1}</span>${s.name}</button>`).join('');
+rail.querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.i));
+function go(i){
+  const old=$('#stage'); old.replaceWith(old.cloneNode(false));
+  cur=Math.max(0,Math.min(steps.length-1,i)); const st=steps[cur]; const el=$('#stage');
+  el.innerHTML=`<section class="step">${st.html()}</section>`; if(st.init) st.init(el);
+  rail.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current', j===cur?'step':'false'));
+  rail.children[cur].scrollIntoView({block:'nearest',inline:'nearest'});
+  $('#back').disabled=cur===0; $('#next').disabled=cur===steps.length-1;
+  $('#count').textContent=`${cur+1} / ${steps.length}`;
+  if (window.scormStep) window.scormStep(cur, steps.length);
+  try{ localStorage.setItem('rs711-step',String(cur)); }catch(e){}
+  window.scrollTo(0,0);
+}
+window.go=go;
+$('#back').onclick=()=>go(cur-1); $('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{ if(e.target.closest('textarea,input')) return; if(e.key==='ArrowRight') go(cur+1); if(e.key==='ArrowLeft') go(cur-1); });
+let start=0; try{ start=+(localStorage.getItem('rs711-step')||0); }catch(e){}
+go(start||0);
+})();
+</script>
+<style id="reviewer-feedback-style">
+.reviewer-feedback-link{position:fixed;right:18px;bottom:24px;z-index:40;display:flex;flex-direction:column;gap:2px;padding:12px 16px;background:#302d75;color:#fff!important;border:2px solid #f2e2a3;border-radius:12px;box-shadow:0 4px 18px #24234440;text-decoration:none;font:700 15px/1.4 system-ui,sans-serif}
+.reviewer-feedback-link small{font-size:11px;font-weight:500;color:#fff}
+.reviewer-feedback-link:hover{background:#45438d}.reviewer-feedback-link:focus-visible{outline:3px solid #a84b14;outline-offset:4px}
+body{padding-bottom:100px}
+@media(max-width:600px){.reviewer-feedback-link{right:10px;bottom:12px;padding:10px 12px;font-size:14px}}
+@media print{.reviewer-feedback-link{display:none}}
+</style><a class="reviewer-feedback-link" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=GUsqSzXRDkKLsrHNI4mYzGBD0rUWEWNFvPF-3Q-HW29UNUdWTzY2WlI1NDFJUUVNNE85VUNIN1U4US4u" target="_blank" rel="noopener noreferrer" aria-label="Reviewer Feedback (opens Microsoft Forms in a new tab)"><span>Reviewer Feedback ↗</span><small>For prototype reviewers</small></a></body>
+</html>

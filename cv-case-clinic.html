@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV Case Clinic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+body{margin:0}[hidden]{display:none!important}
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#16202b; --muted:#536071; --line:#d3dae3;
+  --artery:#b5382c; --vein:#2d5c9c; --accent:#d99a00; --accent-ink:#7a5600;
+  --good:#2b7a4b; --good-bg:#e3f2e8; --bad:#b5382c; --bad-bg:#f8e4e1;
+  --note-bg:#e6f3ea; --note-ink:#1c5732; --note-line:#9ccbab;
+  --chip:#eef1f5; --sel:#ffe7a3; --case:#fff4dc;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --surface:#171f29; --ink:#e7ecf2; --muted:#9ba8b8; --line:#2b3644;
+  --artery:#e0675a; --vein:#6f9ce0; --accent:#f0b429; --accent-ink:#f6cf6a;
+  --good:#5cc489; --good-bg:#16301f; --bad:#ef7a6d; --bad-bg:#3a1c19;
+  --note-bg:#14291c; --note-ink:#9fdcb4; --note-line:#2f5a3d;
+  --chip:#222c38; --sel:#5a4a12; --case:#3b3428; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --surface:#171f29; --ink:#e7ecf2; --muted:#9ba8b8; --line:#2b3644;
+  --artery:#e0675a; --vein:#6f9ce0; --accent:#f0b429; --accent-ink:#f6cf6a;
+  --good:#5cc489; --good-bg:#16301f; --bad:#ef7a6d; --bad-bg:#3a1c19;
+  --note-bg:#14291c; --note-ink:#9fdcb4; --note-line:#2f5a3d;
+  --chip:#222c38; --sel:#5a4a12; --case:#3b3428; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:16px 32px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:16px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px}
+.brand{font-family:var(--display);font-weight:800;font-size:1.35rem;letter-spacing:-.01em}
+.brand small{display:block;font-family:var(--body);font-weight:400;font-size:.9rem;color:var(--muted);letter-spacing:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:700}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+nav.rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+nav.rail button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.9rem;display:flex;gap:6px;align-items:center;white-space:nowrap}
+nav.rail button .n{font-family:var(--display);font-weight:800;color:var(--muted)}
+nav.rail button[aria-current="step"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.rail button[aria-current="step"] .n{color:var(--bg)}
+main.stage{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,32px);min-height:60vh}
+.step{display:flex;flex-direction:column;gap:22px}
+.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;font-weight:700;color:var(--muted)}
+h1,h2{font-family:var(--display);font-weight:800;letter-spacing:-.015em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,5vw,3.2rem)}
+h2{font-size:clamp(1.6rem,3.6vw,2.3rem)}
+h3{font-family:var(--display);font-weight:600;font-size:1.15rem;margin:0}
+p{margin:0;max-width:72ch}
+.lead{font-size:1.15rem;color:var(--muted)}
+ul{margin:0;padding-left:22px}
+.howto li{margin:6px 0}
+.tag{display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.03em;padding:2px 8px;border-radius:999px;background:var(--chip);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.case{background:var(--case);border-radius:12px;padding:14px 16px;font-size:1.08rem;max-width:none}
+.block{border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.block .head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.qstem{font-weight:700;font-size:1.08rem}
+.opts{display:grid;gap:8px}
+.opt{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;text-align:left;display:flex;gap:10px;align-items:flex-start}
+.opt .l{font-family:var(--display);font-weight:800;color:var(--muted);min-width:1.2em}
+.opt:hover{border-color:var(--muted)}
+.opt.right{background:var(--good-bg);border-color:var(--good)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.fb{border-left:5px solid var(--line);padding:8px 12px;border-radius:0 8px 8px 0;background:var(--chip)}
+.fb.good{border-left-color:var(--good)} .fb.bad{border-left-color:var(--bad)}
+.fb .v{font-weight:700}
+.fb.good .v{color:var(--good)} .fb.bad .v{color:var(--bad)}
+.hint{color:var(--muted);font-size:.95rem}
+.fb{display:flex;flex-direction:column;gap:8px}
+.fb .v{margin-right:4px}
+.teach,.hintbox{border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;max-width:80ch}
+.teach{background:var(--note-bg);color:var(--note-ink);border:1.5px solid var(--note-line)}
+.hintbox{background:var(--sel);color:var(--accent-ink);border:1.5px solid var(--accent)}
+.tl{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.78rem}
+.match{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:14px}
+@media (max-width:700px){.match{grid-template-columns:minmax(0,1fr)}}
+.mcol{display:flex;flex-direction:column;gap:8px}
+.mterm,.mdef{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 12px;text-align:left;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.mterm{font-weight:700;background:var(--chip)}
+.mterm[aria-pressed="true"]{background:var(--sel);border-color:var(--accent)}
+.mdef{justify-content:flex-start}
+.mdef.linked{border-style:dashed;border-color:var(--muted)}
+.mterm.right,.mdef.right{background:var(--good-bg);border-color:var(--good);border-style:solid}
+.mterm.wrong,.mdef.wrong{background:var(--bad-bg);border-color:var(--bad);border-style:solid}
+.mnum{font-family:var(--display);font-weight:800;color:var(--muted);min-width:1.3em}
+.mterm .mnum{background:var(--ink);color:var(--bg);border-radius:999px;padding:0 8px;min-width:auto}
+.mlink{display:block;font-size:.85rem;color:var(--muted);margin-top:2px}
+.clues{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;max-width:80ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* sequence */
+.seq-pool,.seq-out{display:flex;flex-direction:column;gap:8px}
+.seq-out{min-height:48px;padding:10px;border:1.5px dashed var(--line);border-radius:12px;counter-reset:s}
+.seq-out .sitem::before{counter-increment:s;content:counter(s) ".";font-family:var(--display);font-weight:800;margin-right:8px;color:var(--muted)}
+.sitem{border:1.5px solid var(--line);background:var(--chip);border-radius:10px;padding:9px 12px;text-align:left}
+.sitem.right{background:var(--good-bg);border-color:var(--good)}
+.sitem.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+/* sorter */
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:1.5px dashed var(--line);border-radius:12px}
+.chip{border:1.5px solid var(--line);background:var(--chip);border-radius:999px;padding:7px 14px;font-size:1rem;text-align:left}
+.chip[aria-pressed="true"]{background:var(--sel);border-color:var(--accent)}
+.chip.right{background:var(--good-bg);border-color:var(--good)}
+.chip.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.bin{border:1.5px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:130px;background:var(--bg);cursor:pointer;text-align:left}
+.bin .bh{font-family:var(--display);font-weight:800;font-size:1.05rem}
+.bin .bs{font-size:.88rem;color:var(--muted)}
+.bin .items{display:flex;flex-wrap:wrap;gap:6px}
+.bin.ready{border-color:var(--accent);border-style:dashed}
+/* confidence */
+.conf{display:grid;gap:10px}
+.conf .crow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.8fr);gap:8px 14px;align-items:center}
+@media (max-width:700px){.conf .crow{grid-template-columns:minmax(0,1fr)}}
+.scale{display:flex;gap:6px;flex-wrap:wrap}
+.scale button{min-width:44px;min-height:40px;border:1.5px solid var(--line);background:var(--surface);border-radius:8px;font-weight:700}
+.scale button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scale-legend{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);max-width:330px}
+/* summary */
+table.sum{border-collapse:collapse;width:100%}
+table.sum th,table.sum td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.sum th{font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.flag{display:inline-block;font-weight:700;font-size:.85rem;padding:2px 8px;border-radius:999px;background:var(--sel);color:var(--accent-ink)}
+.flag.ok{background:var(--good-bg);color:var(--good)}
+.tablewrap{overflow-x:auto}
+.note{background:var(--note-bg);color:var(--note-ink);border:1.5px solid var(--note-line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+footer.nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.count{color:var(--muted);font-size:.95rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+<script>
+(function(){
+  function findAPI(w){ var n=0; while(w && !w.API && w.parent && w.parent!==w && n<10){ w=w.parent; n++; } return w && w.API ? w.API : null; }
+  var api = findAPI(window) || (window.opener ? findAPI(window.opener) : null);
+  var done = false;
+  if (api) { try { api.LMSInitialize(""); var st = api.LMSGetValue("cmi.core.lesson_status");
+    if (st !== "completed") { api.LMSSetValue("cmi.core.lesson_status","incomplete"); api.LMSCommit(""); } } catch(e){} }
+  window.scormStep = function(i, total){
+    if (!api || done) return;
+    if (i === total - 1) { try { api.LMSSetValue("cmi.core.lesson_status","completed"); api.LMSCommit(""); done = true; } catch(e){} }
+  };
+  var finished = false;
+  function finish(){ if (api && !finished) { finished = true; try { api.LMSCommit(""); api.LMSFinish(""); } catch(e){} } }
+  window.addEventListener("pagehide", finish); window.addEventListener("beforeunload", finish);
+})();
+</script>
+</head>
+<body><nav aria-label="Activity navigation" style="padding:10px clamp(16px,4vw,48px);background:#efecfa;border-bottom:1px solid #c7cedc"><a href="./index.html" style="display:inline-block;padding:6px 10px;color:#302d75;font:700 16px/1.5 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px">← Return to home page</a></nav>
+<div class="wrap" id="app">
+  <header class="top">
+    <div class="brand">CV Case Clinic<small>NURS 216 · Module 11 · Cardiovascular Disorders · After-class review</small></div>
+  </header>
+  <nav class="rail" id="rail" aria-label="Activity steps"></nav>
+  <main class="stage" id="stage"></main>
+  <div class="sr" id="live" aria-live="polite"></div>
+  <footer class="nav">
+    <button class="btn" id="back">← Back</button>
+    <span class="count" id="count"></span>
+    <button class="btn primary" id="next">Next →</button>
+  </footer>
+</div>
+<script>
+/* CV Case Clinic content. Topics: perf, htn, pvd, cad, hf, infl
+   MCQ: opts = [text, correct?, feedback]; hint = nudge after a wrong answer; teach = teaching point after the right answer.
+   Sort: items = [text, bin, why] (why shows when the card is misplaced).
+   Seq: hints = per-step explanation shown when that step is out of place. */
+window.TOPICS = {
+  perf: 'Perfusion and ischemia',
+  htn:  'Hypertension and atherosclerosis',
+  pvd:  'PAD, CVI, and DVT',
+  cad:  'CAD, angina, and MI',
+  hf:   'Heart failure',
+  infl: 'Pericarditis and endocarditis'
+};
+
+window.STEPS = [
+{ rail: 'Start', eyebrow: 'CV Case Clinic', title: 'Start from the cue. End with the cause.',
+  blocks: [
+    { type: 'html', html: `<p class="lead">Your quiz, Exam 3, and the CV Patho CheckPoint ask you to start from a patient’s cues and explain what is happening in the body. This activity is practice for exactly that.</p>
+      <ul class="howto">
+        <li><b>Answer first, then read why.</b> A wrong answer tells you what that choice actually describes, which cue rules it out, and gives you a hint. A right answer opens a short teaching point.</li>
+        <li><b>Nothing is graded or saved.</b> Redo any step as often as you like.</li>
+        <li><b>Watch for the module tags</b> (for example, <span class="tag">Module 1</span>). They show where earlier content comes back.</li>
+        <li><b>At the end,</b> you’ll compare how sure you felt with how you did on your first try.</li>
+      </ul>` },
+    { type: 'confidence', when: 'before' }
+  ] },
+
+{ rail: 'Terms', eyebrow: 'Key terms · Word Wall review', title: 'Match the terms',
+  blocks: [
+    { type: 'html', html: `<p class="lead">Exam items use these terms without defining them. Match each term to its meaning. The word parts in the feedback help you rebuild a term you’ve forgotten.</p>` },
+    { type: 'match', id: 'm1', title: 'Set 1: Blood flow and tissue',
+      pairs: [
+        ['Perfusion', 'Blood flow that delivers oxygen and nutrients to tissues', 'perf', 'per- (through) + fusion (pouring): blood poured through the tissue.'],
+        ['Ischemia', 'Too little blood flow to meet a tissue’s oxygen needs; still reversible', 'perf', 'isch- (hold back) + -emia (blood): blood is held back from the tissue.'],
+        ['Infarction', 'Tissue death caused by loss of blood supply', 'cad', 'An infarct is an area of necrosis from ischemia. Myocardial infarction = death of heart muscle.'],
+        ['Stenosis', 'Narrowing of a vessel or valve opening', 'cad', 'sten- (narrow) + -osis (condition): a narrowed condition. A stenosis limits flow but does not stop it.'],
+        ['Occlusion', 'Complete blockage of a vessel', 'cad', 'From occlude (to close off). Occlusion stops flow; stenosis only narrows.'],
+        ['Claudication', 'Leg pain with walking that is relieved by rest, from arterial narrowing', 'pvd', 'From the Latin for “to limp.” It is the PAD version of stable angina.']
+      ] },
+    { type: 'match', id: 'm2', title: 'Set 2: Clots and the heart wall',
+      pairs: [
+        ['Thrombus', 'A blood clot attached to a vessel wall or heart chamber', 'pvd', 'thromb- (clot). A thrombus stays where it formed. When it breaks loose, it becomes an embolus.'],
+        ['Embolus', 'A traveling clot or particle that lodges downstream and blocks flow', 'pvd', 'embol- (plug, something thrown in). It travels with the blood until it gets stuck.'],
+        ['Vegetation', 'A clump of bacteria, platelets, and fibrin on a heart valve', 'infl', 'It “grows” on the valve like a plant, which is where the name comes from. Pieces break off as septic emboli.'],
+        ['Effusion', 'An abnormal collection of fluid in a space, such as the pericardial sac', 'infl', 'ef- (out) + fusion (pouring): fluid poured out into a space.'],
+        ['Tamponade', 'Fluid around the heart compresses it so the chambers cannot fill', 'infl', 'From tampon (a plug). The fluid “plugs” the heart’s ability to fill. It is an emergency.'],
+        ['Friction rub', 'A scratchy sound made by inflamed pericardial layers sliding together', 'infl', 'Friction is two rough surfaces rubbing. Normal pericardial layers glide silently on a thin film of fluid.']
+      ] },
+    { type: 'match', id: 'm3', title: 'Set 3: The pump and the signs',
+      pairs: [
+        ['Preload', 'The volume that stretches the ventricle at the end of filling', 'hf', 'pre- (before): the load on the ventricle before it contracts. RAAS raises preload by adding volume.'],
+        ['Afterload', 'The resistance the ventricle must push against to eject blood', 'hf', 'after-: the load the ventricle meets after it starts to contract. Hypertension raises afterload.'],
+        ['Ejection fraction', 'The percent of blood in the ventricle that is pumped out with each beat', 'hf', 'Ejection (pushing out) + fraction (part). It falls in systolic heart failure and stays normal in diastolic heart failure.'],
+        ['Orthopnea', 'Breathlessness when lying flat that eases when sitting up', 'hf', 'ortho- (straight, upright) + -pnea (breathing): breathing easier upright. A sign of left-sided heart failure.'],
+        ['Diaphoresis', 'Profuse sweating, often from sympathetic activation', 'cad', 'From the Greek for “to carry through” (sweat carried through the skin). Common in MI, from the stress response.'],
+        ['Hyperpigmentation', 'Brownish skin from blood breakdown products in chronic venous disease', 'pvd', 'hyper- (over, excess) + pigment (color): extra color in the skin around the ankles in CVI.']
+      ] }
+  ] },
+
+{ rail: 'Ischemia', eyebrow: 'Perfusion and ischemia · Objectives 1–5', title: 'From narrowed artery to dead tissue',
+  blocks: [
+    { type: 'seq', id: 's1', topic: 'perf', tags: ['Module 1'],
+      prompt: 'Put the chain in order. Tap the steps from first to last.',
+      items: ['Plaque narrows the arterial lumen', 'Blood flow to the tissue decreases', 'Oxygen delivery falls below what the tissue needs', 'Cells shift to anaerobic metabolism (ischemia)', 'If flow is not restored, cells die (necrosis)'],
+      hints: [
+        'The chain starts with the structural problem in the vessel: something has to narrow the road before anything else changes.',
+        'A narrower lumen means more resistance and less flow. Flow drops before oxygen delivery can fall.',
+        'Less flow means less oxygen arriving. The problem appears when delivery drops below what the cells need.',
+        'Without enough oxygen, cells switch to anaerobic metabolism. They make less ATP and more lactic acid. This is ischemia, and it is still reversible.',
+        'Death of cells is the last step, and only if flow is not restored in time.'
+      ],
+      explain: 'Ischemia is reversible as long as flow returns. Once cells die (necrosis), the damage is permanent. That line between reversible and irreversible injury (Module 1) is exactly what separates angina from an MI, and claudication from gangrene.' },
+    { type: 'mcq', id: 'q1', topic: 'perf',
+      stem: 'A 58-year-old has calf pain while walking that stops after a few minutes of rest. Why does the pain stop with rest?',
+      hint: 'Think supply vs. demand. Which side of that balance changes when the person stops walking?',
+      teach: 'This is intermittent claudication. A narrowed artery can deliver enough oxygen for resting muscle but not for working muscle. When demand outruns supply, cells become ischemic and pain follows; when demand falls, the balance is restored. The same supply-vs.-demand idea explains stable angina in the heart. Claudication is “angina of the leg.”',
+      opts: [
+        ['Oxygen demand drops back to what the narrowed artery can supply', true, 'Correct. Resting muscle needs less oxygen, so the limited supply is enough again.'],
+        ['Venous blood drains out of the calf, which relieves the pressure', false, 'Venous drainage is a return-road idea. Pain from poor venous return is an aching heaviness that improves with elevation, not pain that starts with walking and stops with rest. This pain comes from too little arterial inflow.'],
+        ['Collateral vessels open instantly and restore normal flow', false, 'Collateral vessels are real, but they develop slowly over weeks to months as the body adapts to chronic narrowing. They do not open within a few minutes of rest, and they rarely restore normal flow.'],
+        ['The muscle cells stop needing oxygen once they are still', false, 'Resting cells still need oxygen for basic cell functions. Rest lowers demand; it does not remove it. If cells stopped needing oxygen, a completely blocked artery would cause no harm at rest, and it does.']
+      ] },
+    { type: 'mcq', id: 'q2', topic: 'perf',
+      stem: 'A patient’s cardiac output drops sharply. Which change would you expect first in the kidneys?',
+      hint: 'The kidneys can only filter the blood that reaches them. What happens to filtration when less blood arrives?',
+      teach: 'The kidneys receive about a fifth of cardiac output, so they feel low perfusion early. Less blood in means less filtration, so urine output falls. The kidneys also respond by activating RAAS to hold on to sodium and water. That helps in a bleed but adds fluid in heart failure. Decreased urine output is one of the most useful bedside signs of poor perfusion.',
+      opts: [
+        ['Decreased urine output, because less blood reaches the kidneys to be filtered', true, 'Correct. Low perfusion means less filtration, so urine output falls.'],
+        ['Increased urine output, because the kidneys release extra water', false, 'This is the opposite of what happens. When perfusion drops, the body treats it like a loss of volume: the kidneys conserve sodium and water to raise blood volume, so urine output falls.'],
+        ['No change, because the kidneys are protected from low blood flow', false, 'The kidneys can adjust to small changes in blood pressure, but a sharp drop in cardiac output overwhelms that. They are one of the first organs to show poor perfusion, which is why urine output is monitored so closely.'],
+        ['Increased filtration, because blood pressure in the kidneys rises', false, 'Filtration depends on pressure and flow reaching the kidneys. When cardiac output drops, both fall, so filtration decreases rather than increases.']
+      ] }
+  ] },
+
+{ rail: 'Risk', eyebrow: 'Hypertension and atherosclerosis · Objectives 6–9', title: 'Why is it a risk factor?',
+  blocks: [
+    { type: 'sort', id: 'so1', topic: 'htn',
+      prompt: 'Sort the risk factors for hypertension and atherosclerosis.',
+      bins: [{ id: 'm', h: 'Modifiable', s: 'Can be changed' }, { id: 'n', h: 'Not modifiable', s: 'Cannot be changed' }],
+      items: [
+        ['Cigarette smoking', 'm', 'Smoking is a behavior that can be stopped. It injures the endothelium and causes vasoconstriction.'],
+        ['High sodium intake', 'm', 'Diet can be changed. Extra sodium holds water in the blood vessels and raises blood volume.'],
+        ['Physical inactivity', 'm', 'Activity level can be changed. Inactivity contributes to weight gain, insulin resistance, and higher resistance in the vessels.'],
+        ['Obesity', 'm', 'Weight can be changed. Excess weight raises blood volume and cardiac workload and promotes insulin resistance.'],
+        ['Poorly controlled diabetes', 'm', 'Diabetes itself is lifelong, but control of blood glucose can be changed. High glucose injures the endothelium, so better control lowers risk.'],
+        ['Advancing age', 'n', 'Age cannot be changed. Arteries stiffen with age (arteriosclerosis).'],
+        ['Family history of heart disease', 'n', 'Genetics cannot be changed, but knowing the family history is a reason to work harder on the modifiable factors.'],
+        ['Male sex', 'n', 'Biological sex cannot be changed. Men have higher risk at younger ages; women’s risk rises after menopause.']
+      ],
+      explain: 'Modifiable risk factors are behaviors or conditions that can be changed. Diabetes counts as modifiable because control of blood glucose can be changed, even though the disease itself is lifelong. Nursing teaching focuses on the modifiable column.' },
+    { type: 'mcq', id: 'q3', topic: 'htn',
+      stem: 'A 50-year-old has had high blood pressure at three visits. He says, “I feel fine, so it can’t be serious.” Which statement reflects the pathophysiology?',
+      hint: 'Ask yourself: when does hypertension usually start causing symptoms? Early, or after damage is done?',
+      teach: 'Hypertension is called the “silent killer” because the damage is done quietly. High pressure injures the endothelium and thickens arterial walls over years. Symptoms usually appear only when a target organ is already damaged: the heart (hypertrophy, heart failure), kidneys (chronic kidney disease), brain (stroke), or eyes (retinopathy). This is why screening matters, and why “I feel fine” is never reassuring.',
+      opts: [
+        ['Vessel and organ damage can progress for years without symptoms', true, 'Correct. Hypertension is often silent until a target organ is already damaged.'],
+        ['Feeling fine shows that compensation has brought his pressure back to normal', false, 'If compensation had brought his pressure back to normal, his readings would be normal. They have been high at three visits. How he feels tells you nothing about his blood pressure.'],
+        ['Hypertension damages organs only after symptoms such as headaches begin', false, 'This reverses the order. Damage starts long before any symptoms, and most people with hypertension never get headaches from it. Waiting for symptoms means waiting for organ damage.'],
+        ['High readings without symptoms usually reflect anxiety at the visit', false, 'Anxiety can raise a single reading (sometimes called “white coat” hypertension). Readings that stay high across several visits reflect sustained hypertension.']
+      ] },
+    { type: 'mcq', id: 'q4', topic: 'htn', tags: ['Module 3'],
+      stem: 'Smoking promotes atherosclerosis mainly by:',
+      hint: 'Atherosclerosis begins with damage to one specific layer of the artery. What does smoking do to that layer?',
+      teach: 'Atherosclerosis starts with endothelial injury. Smoking, hypertension, high glucose, and high LDL all damage the endothelium. Once it is injured, LDL moves into the vessel wall, macrophages engulf it and become foam cells, and a fibrous cap forms over the lipid core. Because the injury keeps happening, the inflammation never resolves. That makes atherosclerosis a chronic inflammatory disease (Module 3).',
+      opts: [
+        ['Injuring the endothelium, so lipids can enter the arterial wall', true, 'Correct. Endothelial injury is the first step in plaque formation.'],
+        ['Depositing nicotine directly in the arterial wall as plaque', false, 'Plaque is made mostly of lipid, macrophages (foam cells), and fibrous tissue, not nicotine. Smoking causes plaque indirectly, by damaging the vessel lining so lipids can get in.'],
+        ['Lowering blood pressure, so flow slows and lipids settle out', false, 'Smoking raises blood pressure, because nicotine causes vasoconstriction. Lipids also do not “settle out” of slow blood; they enter the wall where the endothelium is damaged.'],
+        ['Stiffening the veins, so blood backs up into the arteries', false, 'Atherosclerosis is an arterial disease. Blood also cannot back up from veins into arteries, because the capillary beds and the pressure difference keep flow moving one way.']
+      ] },
+    { type: 'mcq', id: 'q5', topic: 'htn',
+      stem: 'Which finding describes atherosclerosis rather than arteriosclerosis?',
+      hint: 'One term is the broad umbrella; the other is a specific type defined by what builds up in the wall.',
+      teach: 'Arteriosclerosis is the umbrella term for thick, stiff arteries, often from aging and long-standing hypertension. Atherosclerosis is one specific type, defined by a lipid plaque (atheroma) in the vessel wall. Both narrow the lumen and reduce flow, and the two often occur together, because high pressure injures the endothelium and starts plaque formation.',
+      opts: [
+        ['A lipid plaque builds inside the arterial wall after endothelial injury', true, 'Correct. The lipid plaque is what defines atherosclerosis.'],
+        ['The arterial walls thicken and stiffen with age and long-standing hypertension', false, 'This is arteriosclerosis, the general hardening of arteries. It has no lipid plaque in its definition. Look for the word “lipid” or “plaque” to identify atherosclerosis.'],
+        ['The venous walls thicken and the valves become incompetent', false, 'Both terms describe arteries (the “arterio-” and “athero-” word parts point to arteries and fatty paste). Incompetent valves describe chronic venous insufficiency.'],
+        ['The arterial walls weaken and bulge outward', false, 'A weak, bulging arterial wall is an aneurysm. Atherosclerosis can contribute to aneurysms, but the defining feature of atherosclerosis is the lipid plaque.']
+      ] }
+  ] },
+
+{ rail: 'Legs', eyebrow: 'PAD, CVI, and DVT · Objectives 10–11', title: 'Leg clinic: where does the route break?',
+  blocks: [
+    { type: 'mcq', id: 'q6', topic: 'pvd',
+      stem: 'A 70-year-old who smokes has pale, cool feet, diminished pedal pulses, and a small, round, painful ulcer on the tip of the great toe. Where does the route break?',
+      hint: 'Pale, cool, and weak pulses all describe blood that is not arriving. Which road carries blood to the foot?',
+      teach: 'PAD is a problem with arterial inflow (the outbound road). Every cue points to too little arterial blood: pallor, coolness, diminished pulses, hairless shiny skin, and an ulcer at the most distal point (the toes). Compare a venous ulcer: near the medial malleolus, shallow, with hyperpigmentation around it. Location follows the route break: no inflow hurts the farthest tissue first.',
+      opts: [
+        ['Arterial inflow is narrowed, so the most distal tissue becomes ischemic', true, 'Correct. This is PAD: the outbound road is narrowed.'],
+        ['Venous valves are incompetent, so blood pools in the lower leg', false, 'That describes CVI. Venous pooling causes dependent edema, brownish hyperpigmentation, and a shallow ulcer near the medial malleolus. This foot is pale and cool with weak pulses, which means blood is not arriving, not that it is failing to leave.'],
+        ['A thrombus blocks venous return from the calf', false, 'That describes DVT, which causes a warm, red, edematous calf, usually in one leg and suddenly. This patient’s cues are chronic and point to too little arterial blood.'],
+        ['Capillaries leak fluid, so the tissue swells and dies', false, 'Capillary leak causes edema, and there is no edema here. The ulcer forms because tissue at the end of a narrowed artery does not get enough oxygen to heal.']
+      ] },
+    { type: 'mcq', id: 'q7', topic: 'pvd', tags: ['Module 4'],
+      stem: 'A 55-year-old teacher who stands all day has ankle edema that worsens by evening, brownish hyperpigmentation at the ankles, and an ulcer near the medial malleolus. Which mechanism explains the edema?',
+      hint: 'Edema that worsens after a day on your feet points to gravity and the return road. Which Starling force rises when veins back up?',
+      teach: 'In CVI, the one-way valves in the leg veins are incompetent. Blood pools, venous pressure rises, and that pressure transmits back to the capillaries. Higher capillary hydrostatic pressure pushes fluid into the interstitium (Module 4). Over time, red blood cells leak out too, and their breakdown stains the skin brown (hyperpigmentation). Elevation helps because gravity aids venous return.',
+      opts: [
+        ['Incompetent venous valves raise venous and capillary hydrostatic pressure, pushing fluid into the tissue', true, 'Correct. This is CVI, and it is a Module 4 fluid shift.'],
+        ['Narrowed arteries reduce flow, so the ischemic tissue swells', false, 'Arterial narrowing (PAD) causes pallor, coolness, and pain, not dependent edema. Ischemic tissue does not swell from lack of flow; edema needs extra fluid pushed out of the capillaries.'],
+        ['Low plasma albumin lowers oncotic pressure, so fluid leaves the vessels', false, 'Low albumin does cause edema (Module 4), but it is usually generalized and does not come with hyperpigmentation and an ulcer at the ankle. The pattern here (worse by evening, venous skin changes) points to venous valves.'],
+        ['A thrombus blocks the lymph vessels, so fluid backs up', false, 'Thrombi form in blood vessels, most often deep veins, not lymph vessels. This edema is chronic and bilateral, while a DVT causes sudden, one-sided swelling.']
+      ] },
+    { type: 'mcq', id: 'q8', topic: 'pvd', tags: ['Module 10'],
+      stem: 'Two days after a 14-hour flight, a 40-year-old has sudden unilateral calf edema, warmth, and tenderness. Which part of Virchow’s triad does the long flight best represent?',
+      hint: 'What happens to blood in the leg veins when you sit still for 14 hours?',
+      teach: 'Virchow’s triad names the three conditions that promote venous thrombosis: venous stasis (slow flow from immobility, long travel, bed rest), endothelial injury (surgery, trauma, IV lines), and hypercoagulability (pregnancy, cancer, some medications, dehydration). Most patients have more than one. A surgical patient often has all three. The calf muscles act as a pump for venous return, so sitting still removes that pump.',
+      opts: [
+        ['Venous stasis', true, 'Correct. Sitting still for hours slows venous return, so blood pools and can clot.'],
+        ['Endothelial injury', false, 'Endothelial injury comes from damage to the vessel wall, such as surgery, trauma, or an IV line. Nothing in this story injured the vein; the long flight slowed the blood.'],
+        ['Hypercoagulability', false, 'Hypercoagulability means the blood itself clots more easily, as in pregnancy, cancer, or some medications. Dehydration on a long flight can contribute a little, but the main factor here is immobility.'],
+        ['Arterial vasospasm', false, 'Vasospasm is not part of Virchow’s triad, and it affects arteries. A DVT is a venous clot.']
+      ] },
+    { type: 'mcq', id: 'q9', topic: 'pvd',
+      stem: 'What is the most life-threatening complication of the condition in the last question?',
+      hint: 'Trace the route. From a leg vein, which chamber of the heart does blood reach first, and where does that chamber pump it?',
+      teach: 'A thrombus that breaks loose becomes an embolus. From a leg vein, it travels up the inferior vena cava, through the right atrium and right ventricle, and out the pulmonary artery to lodge in the lungs. That is a pulmonary embolism (Module 9): sudden dyspnea, chest pain, and tachycardia. Emboli that reach the brain come from the left side of the heart or the carotid arteries, not leg veins.',
+      opts: [
+        ['Pulmonary embolism, if the thrombus breaks loose and lodges in the lungs', true, 'Correct. A venous thrombus travels to the right heart and lodges in the pulmonary arteries.'],
+        ['Embolic stroke, if the thrombus travels to the brain', false, 'To reach the brain, an embolus has to come from the left side of the heart or the arteries. A clot from a leg vein goes to the right heart and is pumped into the lungs, where it gets stuck.'],
+        ['Gangrene of the toes, from lost arterial supply', false, 'Gangrene follows loss of arterial supply (PAD or an arterial clot). A DVT blocks the return road; arterial blood still reaches the toes.'],
+        ['A venous ulcer near the ankle', false, 'Venous ulcers come from chronic venous insufficiency, which can develop years after a DVT damages the valves. It is a long-term problem, not an immediately life-threatening one.']
+      ] }
+  ] },
+
+{ rail: 'Chest pain', eyebrow: 'CAD, angina, and MI · Objectives 12–15, 19', title: 'Chest pain clinic: one patient, getting worse',
+  blocks: [
+    { type: 'html', html: `<p class="case"><b>Mr. Daniels, 62,</b> has hypertension and a 30-year smoking history. Follow him through four visits.</p>` },
+    { type: 'mcq', id: 'q10', topic: 'cad',
+      stem: 'Visit 1: For a year, he has had chest pressure when he mows the lawn. It goes away after a few minutes of rest. What causes the pain?',
+      hint: 'The pain has a pattern: it starts with exertion and stops with rest. What does that tell you about supply and demand?',
+      teach: 'Stable angina comes from a fixed stenosis in a coronary artery. At rest, flow is enough. During exertion, heart rate and contractility rise, myocardial oxygen demand increases, and the narrowed artery cannot keep up. The myocardium becomes ischemic and pain follows. Rest lowers demand and the pain resolves. Because the cells recover, no necrosis occurs.',
+      opts: [
+        ['Myocardial oxygen demand exceeds what a fixed stenosis can supply', true, 'Correct. This is stable angina: predictable, triggered by exertion, relieved by rest.'],
+        ['A thrombus completely occludes a coronary artery', false, 'Complete occlusion stops flow no matter what the person is doing, so the pain would not go away with rest. That describes an MI. A predictable pattern tied to exertion points to a fixed narrowing.'],
+        ['The pericardium is inflamed from a viral infection', false, 'Pericarditis pain is sharp and changes with position (worse supine, better leaning forward). It is not triggered by exertion and relieved by rest.'],
+        ['Myocardial cells die with each episode of pain', false, 'If cells died with each episode, he would be having repeated MIs. Stable angina is ischemia, which is reversible; the cells recover when demand falls.']
+      ] },
+    { type: 'mcq', id: 'q11', topic: 'cad',
+      stem: 'Visit 2: The chest pressure now starts while he is watching TV and keeps coming back. Which term fits, and why is it an emergency?',
+      hint: 'The deciding cue is when the pain starts. Pain at rest means something changed inside the artery. What could change a stable plaque?',
+      teach: 'Unstable angina is new-onset, worsening, or rest pain. The usual cause is plaque rupture: the fibrous cap tears, platelets gather, and a thrombus partially occludes the artery. Flow is now reduced even when demand is low. It is still ischemia (reversible), but the thrombus can grow and fully occlude the artery at any time. That is why unstable angina and MI are grouped together as acute coronary syndrome (ACS).',
+      opts: [
+        ['Unstable angina: a ruptured plaque with a thrombus can progress to complete occlusion', true, 'Correct. New-onset pain at rest signals plaque rupture. It is part of ACS.'],
+        ['Stable angina: his fixed stenosis has simply grown a little larger', false, 'Plaque grows slowly over years and would still cause pain mainly with exertion. Pain that suddenly starts at rest is the deciding cue that something acute happened: rupture with a thrombus.'],
+        ['Pericarditis: the pain at rest comes from an inflamed sac', false, 'Pain at rest alone does not mean pericarditis. Look for positional pain, a friction rub, or a recent viral illness. His story (risk factors, earlier exertional angina) points to the coronary arteries.'],
+        ['MI: cells have already died, so the pain keeps returning', false, 'Recurring pain at rest is still ischemia; it does not prove cells have died. An MI is confirmed when cardiac biomarkers are released into the blood, showing necrosis. That comes at the next visit.']
+      ] },
+    { type: 'mcq', id: 'q12', topic: 'cad', tags: ['Module 1'],
+      stem: 'Visit 3: The pain is crushing and unrelieved by rest, and cardiac biomarkers are released into his blood. What do the biomarkers tell you?',
+      hint: 'Biomarkers are proteins normally inside heart muscle cells. When would they end up in the blood?',
+      teach: 'Cardiac biomarkers (such as troponin) are proteins inside myocardial cells. They leak into the blood only when cell membranes break down, which means the cells have died (Module 1: irreversible injury, necrosis). This is what separates an MI from unstable angina: both are ACS, but only MI has necrosis. The area of necrosis is later replaced by scar, which cannot contract.',
+      opts: [
+        ['Myocardial cells have died and released their contents (necrosis)', true, 'Correct. Biomarkers in the blood mean an MI.'],
+        ['The ischemia is still fully reversible', false, 'Reversible injury keeps the cell membrane intact, so proteins stay inside the cell. Biomarkers in the blood mean the cells have crossed the line from ischemia into necrosis.'],
+        ['The pericardium is inflamed', false, 'Cardiac biomarkers come from dead myocardial cells, not the pericardium. His story (crushing pain, risk factors, unrelieved by rest) also fits an MI, not pericarditis.'],
+        ['The coronary artery has reopened on its own', false, 'Biomarkers show damage that has already happened; they say nothing about whether the artery has reopened. A reopened artery would also relieve the pain, and his pain is unrelieved.']
+      ] },
+    { type: 'mcq', id: 'q13', topic: 'cad',
+      stem: 'Visit 4: Months later, he has dyspnea and must sleep propped on pillows. How is this linked to his MI?',
+      hint: 'Dyspnea and needing pillows to sleep (orthopnea) point to fluid in the lungs. Which side of the heart backs blood up into the lungs?',
+      teach: 'Most MIs damage the left ventricle. Dead myocardium heals as scar, which cannot contract, so the left ventricle pumps less blood forward. Blood backs up into the pulmonary veins and lungs (backward effect), causing dyspnea and orthopnea. This is how an MI can lead to left-sided heart failure weeks to months later. It ties the two parts of the module together.',
+      opts: [
+        ['The scarred left ventricle pumps weakly, so blood backs up into the lungs', true, 'Correct. This is left-sided heart failure after an MI.'],
+        ['The MI damaged his right ventricle, so blood backs up into his legs', false, 'Right ventricular failure backs blood up into the body: peripheral edema and jugular venous distention. His symptoms (dyspnea, orthopnea) come from the lungs, which point to the left side.'],
+        ['His coronary arteries are now completely normal, so the heart overworks', false, 'An MI does not leave the arteries normal; the atherosclerosis is still there. And “overworking” does not explain fluid in the lungs. The key change is that part of the left ventricle can no longer contract.'],
+        ['Scar tissue makes the heart contract more strongly than before', false, 'Scar is fibrous tissue, not muscle, so it cannot contract at all. A ventricle with scar pumps less, not more.']
+      ] }
+  ] },
+
+{ rail: 'Heart failure', eyebrow: 'Heart failure · Objectives 16–19', title: 'Which side is failing, and what backs up?',
+  blocks: [
+    { type: 'sort', id: 'so2', topic: 'hf',
+      prompt: 'Sort each finding by where it comes from.',
+      bins: [{ id: 'l', h: 'Left-sided: backward', s: 'Blood backs up into the lungs' }, { id: 'r', h: 'Right-sided: backward', s: 'Blood backs up into the body' }, { id: 'f', h: 'Forward', s: 'Low cardiac output to tissues' }],
+      items: [
+        ['Dyspnea', 'l', 'Dyspnea comes from fluid in the lungs. The left ventricle receives blood from the lungs, so when it fails, blood backs up there.'],
+        ['Orthopnea', 'l', 'Lying flat sends more venous blood to the heart. A failing left ventricle cannot move it, so the lungs congest. Sitting up eases it.'],
+        ['Crackles in the lungs', 'l', 'Crackles are the sound of fluid in the alveoli from pulmonary congestion, a left-sided backward effect.'],
+        ['Peripheral edema', 'r', 'The right ventricle receives blood from the body. When it fails, blood backs up in the systemic veins, and capillary pressure pushes fluid into the legs.'],
+        ['Jugular venous distention', 'r', 'The jugular veins drain into the right side of the heart. When the right ventricle fails, they fill and bulge.'],
+        ['Enlarged liver', 'r', 'Blood backing up in the systemic veins congests the liver, so it enlarges. This is a right-sided backward effect.'],
+        ['Fatigue and weakness', 'f', 'Fatigue comes from too little oxygen reaching muscles because cardiac output is low. That is a forward effect, from either side.'],
+        ['Decreased urine output', 'f', 'Low cardiac output means less blood reaches the kidneys, so filtration and urine output fall. That is a forward effect.'],
+        ['Confusion', 'f', 'Too little blood reaching the brain causes confusion, a forward effect of low cardiac output.']
+      ],
+      explain: 'Backward effects come from blood backing up behind the failing side: the lungs for the left side, the body for the right. Forward effects come from too little blood going out, and they can happen with either side. Left-sided failure is the most common cause of right-sided failure.' },
+    { type: 'mcq', id: 'q14', topic: 'hf', tags: ['Module 1'],
+      stem: 'A 74-year-old with long-standing hypertension has a thick, stiff left ventricle. It ejects normally but cannot relax and fill. Which type of heart failure is this?',
+      hint: 'The problem is in filling, not squeezing. Which phase of the cardiac cycle is filling?',
+      teach: 'Long-standing hypertension raises afterload, and the left ventricle adapts with hypertrophy (Module 1). The thick wall becomes stiff and cannot relax, so it fills poorly during diastole. Ejection fraction is normal (preserved), but because less blood comes in, less goes out. This is diastolic heart failure, also called heart failure with preserved ejection fraction (HFpEF). Systolic failure is the opposite: a weak squeeze with a reduced ejection fraction.',
+      opts: [
+        ['Diastolic heart failure (preserved ejection fraction)', true, 'Correct. The ventricle cannot relax and fill, even though its squeeze is normal.'],
+        ['Systolic heart failure (reduced ejection fraction)', false, 'Systolic failure is a weak squeeze: the ventricle cannot eject well, so the ejection fraction falls. Here the ventricle ejects normally. Its problem is filling, which happens in diastole.'],
+        ['No heart failure, because ejection is normal', false, 'Heart failure means the heart cannot pump enough blood to meet the body’s needs. A ventricle that cannot fill still lowers cardiac output, even if it ejects a normal percentage of what it holds.'],
+        ['Right-sided heart failure from lung disease', false, 'Right-sided failure from lung disease affects the right ventricle. This stem describes the left ventricle, thickened by years of hypertension.']
+      ] },
+    { type: 'seq', id: 's2', topic: 'hf', tags: ['Module 4', 'Module 5'],
+      prompt: 'Compensation becomes a vicious cycle. Put the steps in order.',
+      items: ['Cardiac output falls', 'The kidneys sense low perfusion and activate RAAS', 'Sodium and water retention increase blood volume', 'Preload and the heart’s workload increase', 'The weakened heart fails further'],
+      hints: [
+        'The cycle starts with the failing pump: less blood goes out.',
+        'The kidneys sense the drop in perfusion and respond. They cannot tell heart failure from a bleed, so they act as if volume were lost.',
+        'Aldosterone makes the kidneys hold on to sodium, and water follows sodium (Module 5). Blood volume rises.',
+        'More volume returning to the heart means more preload and more work for a pump that is already weak.',
+        'The extra workload weakens the heart more, and the cycle starts again.'
+      ],
+      explain: 'RAAS helps in a sudden blood loss, but in heart failure it adds volume to a pump that cannot handle it. Sudden weight gain in heart failure usually means this fluid is building up (about 1 kg of weight is about 1 L of fluid).' }
+  ] },
+
+{ rail: 'Hormones', eyebrow: 'Heart failure · Objective 16 · Connect it back', title: 'The hormone tug-of-war',
+  blocks: [
+    { type: 'html', html: `<p class="lead">Homeostasis often works in pairs: one hormone pushes a value up, another pulls it down. You saw this with insulin and glucagon. Fluid volume has a pair too, and heart failure switches on both at once. Study the map, then try the activities.</p>
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjIwIiBoZWlnaHQ9IjEwNDAiIHZpZXdCb3g9IjAgMCAxNjIwIDEwNDAiIHJvbGU9ImltZyIgYXJpYS1sYWJlbGxlZGJ5PSJtYXBUaXRsZSBtYXBEZXNjIiBsYW5nPSJlbiIgZm9udC1mYW1pbHk9IkFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiPgogIDx0aXRsZSBpZD0ibWFwVGl0bGUiPkhlYXJ0IEZhaWx1cmU6IFRoZSBIb3Jtb25lIFR1Zy1vZi1XYXI8L3RpdGxlPgogIDxkZXNjIGlkPSJtYXBEZXNjIj5Db25jZXB0IG1hcC4gQSBmYWlsaW5nIGhlYXJ0IHRyaWdnZXJzIHR3byBvcHBvc2luZyBob3Jtb25lIHN5c3RlbXMuIExvdyBmb3J3YXJkIGZsb3cgbWFrZXMgdGhlIGtpZG5leXMgYWN0aXZhdGUgUkFBUywgd2hpY2ggY29uc3RyaWN0cyB2ZXNzZWxzIGFuZCByZXRhaW5zIHNvZGl1bSBhbmQgd2F0ZXIuIFN0cmV0Y2hlZCBoZWFydCBjaGFtYmVycyByZWxlYXNlIEFOUCBhbmQgQk5QLCB3aGljaCByZW1vdmUgc29kaXVtIGFuZCB3YXRlciBhbmQgcmVsYXggdmVzc2Vscy4gUkFBUyBvdmVycG93ZXJzIEFOUCwgc28gZmx1aWQgYnVpbGRzIHVwIGFuZCB0aGUgaGVhcnQgd29ya3MgaGFyZGVyLCBhIHZpY2lvdXMgY3ljbGUuIFRoaXMgaXMgY29tcGFyZWQgd2l0aCBpbnN1bGluIGFuZCBnbHVjYWdvbi48L2Rlc2M+CiAgPGRlZnM+CiAgICA8bWFya2VyIGlkPSJhIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI4IiBtYXJrZXJIZWlnaHQ9IjgiIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj48cGF0aCBkPSJNMCwwIEwxMCw1IEwwLDEwIHoiIGZpbGw9IiMzMzMiLz48L21hcmtlcj4KICAgIDxzdHlsZT4KICAgICAgLnR7Zm9udC1zaXplOjIxcHg7ZmlsbDojMWExYTFhO3RleHQtYW5jaG9yOm1pZGRsZX0KICAgICAgLmJ7Zm9udC13ZWlnaHQ6Ym9sZH0KICAgICAgLmxibHtmb250LXNpemU6MTdweDtmaWxsOiMzMzM7dGV4dC1hbmNob3I6bWlkZGxlO2ZvbnQtc3R5bGU6aXRhbGljfQogICAgICBsaW5lLHBhdGgubHtzdHJva2U6IzMzMztzdHJva2Utd2lkdGg6Mi41O2ZpbGw6bm9uZTttYXJrZXItZW5kOnVybCgjYSl9CiAgICA8L3N0eWxlPgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMTYyMCIgaGVpZ2h0PSIxMDQwIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHRleHQgeD0iODAwIiB5PSI1MCIgY2xhc3M9InQgYiIgc3R5bGU9ImZvbnQtc2l6ZTozNHB4Ij5IZWFydCBGYWlsdXJlOiBUaGUgSG9ybW9uZSBUdWctb2YtV2FyPC90ZXh0PgoKICA8IS0tIENlbnRlciAtLT4KICA8cmVjdCB4PSI1OTAiIHk9IjgwIiB3aWR0aD0iNDIwIiBoZWlnaHQ9IjkwIiByeD0iMTQiIGZpbGw9IiNlOGU4ZTgiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHRleHQgeD0iODAwIiB5PSIxMTciIGNsYXNzPSJ0IGIiIHN0eWxlPSJmb250LXNpemU6MjRweCI+VGhlIEZhaWxpbmcgSGVhcnQ8L3RleHQ+CiAgPHRleHQgeD0iODAwIiB5PSIxNTAiIGNsYXNzPSJ0Ij5wdW1wcyBsZXNzIGZvcndhcmQgYW5kIGJsb29kIGJhY2tzIHVwPC90ZXh0PgoKICA8IS0tIExlZnQ6IGdhcyBwZWRhbCAtLT4KICA8bGluZSB4MT0iNjQwIiB5MT0iMTcwIiB4Mj0iNDIwIiB5Mj0iMjI1Ii8+CiAgPHRleHQgeD0iNDcwIiB5PSIxODUiIGNsYXNzPSJsYmwiPmxlc3MgYmxvb2QgZm9yd2FyZDwvdGV4dD4KICA8cmVjdCB4PSIyMDAiIHk9IjIzMCIgd2lkdGg9IjQ0MCIgaGVpZ2h0PSI3MCIgcng9IjEyIiBmaWxsPSIjZmRlMmQyIiBzdHJva2U9IiNiMzQ3MWIiIHN0cm9rZS13aWR0aD0iMiIvPgogIDx0ZXh0IHg9IjQyMCIgeT0iMjczIiBjbGFzcz0idCI+S2lkbmV5cyBzZW5zZSBMT1cgcGVyZnVzaW9uPC90ZXh0PgogIDxsaW5lIHgxPSI0MjAiIHkxPSIzMDAiIHgyPSI0MjAiIHkyPSIzNDAiLz4KICA8cmVjdCB4PSIyMDAiIHk9IjM0NSIgd2lkdGg9IjQ0MCIgaGVpZ2h0PSI4MCIgcng9IjEyIiBmaWxsPSIjZjRhNTgyIiBzdHJva2U9IiNiMzQ3MWIiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiAgPHRleHQgeD0iNDIwIiB5PSIzODAiIGNsYXNzPSJ0IGIiIHN0eWxlPSJmb250LXNpemU6MjVweCI+UkFBUyB0dXJucyBvbjwvdGV4dD4KICA8dGV4dCB4PSI0MjAiIHk9IjQxMCIgY2xhc3M9InQiPnRoZSBHQVMgUEVEQUw6IHJhaXNlcyB2b2x1bWU8L3RleHQ+CiAgPGxpbmUgeDE9IjMzMCIgeTE9IjQyNSIgeDI9IjIzMCIgeTI9IjQ3MCIvPgogIDxsaW5lIHgxPSI1MTAiIHkxPSI0MjUiIHgyPSI2MDAiIHkyPSI0NzAiLz4KICA8cmVjdCB4PSI0MCIgeT0iNDc1IiB3aWR0aD0iMzcwIiBoZWlnaHQ9IjgwIiByeD0iMTIiIGZpbGw9IiNmZGUyZDIiIHN0cm9rZT0iI2IzNDcxYiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHRleHQgeD0iMjI1IiB5PSI1MDgiIGNsYXNzPSJ0IGIiPkFuZ2lvdGVuc2luIElJPC90ZXh0PgogIDx0ZXh0IHg9IjIyNSIgeT0iNTM4IiBjbGFzcz0idCI+dmVzc2VscyBjb25zdHJpY3Q6IG1vcmUgYWZ0ZXJsb2FkPC90ZXh0PgogIDxyZWN0IHg9IjQzMCIgeT0iNDc1IiB3aWR0aD0iMzcwIiBoZWlnaHQ9IjgwIiByeD0iMTIiIGZpbGw9IiNmZGUyZDIiIHN0cm9rZT0iI2IzNDcxYiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHRleHQgeD0iNjE1IiB5PSI1MDgiIGNsYXNzPSJ0IGIiPkFsZG9zdGVyb25lPC90ZXh0PgogIDx0ZXh0IHg9IjYxNSIgeT0iNTM4IiBjbGFzcz0idCI+aG9sZHMgc29kaXVtOyB3YXRlciBmb2xsb3dzPC90ZXh0PgoKICA8IS0tIFJpZ2h0OiBicmFrZSAtLT4KICA8bGluZSB4MT0iOTYwIiB5MT0iMTcwIiB4Mj0iMTE4MCIgeTI9IjIyNSIvPgogIDx0ZXh0IHg9IjExMzUiIHk9IjE4NSIgY2xhc3M9ImxibCI+Ymxvb2QgYmFja3MgdXA8L3RleHQ+CiAgPHJlY3QgeD0iOTYwIiB5PSIyMzAiIHdpZHRoPSI0NDAiIGhlaWdodD0iNzAiIHJ4PSIxMiIgZmlsbD0iI2Q2ZThmNSIgc3Ryb2tlPSIjMWY1ZjhiIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8dGV4dCB4PSIxMTgwIiB5PSIyNzMiIGNsYXNzPSJ0Ij5IZWFydCBjaGFtYmVycyBhcmUgU1RSRVRDSEVEPC90ZXh0PgogIDxsaW5lIHgxPSIxMTgwIiB5MT0iMzAwIiB4Mj0iMTE4MCIgeTI9IjM0MCIvPgogIDxyZWN0IHg9Ijk2MCIgeT0iMzQ1IiB3aWR0aD0iNDQwIiBoZWlnaHQ9IjgwIiByeD0iMTIiIGZpbGw9IiM5MmM1ZGUiIHN0cm9rZT0iIzFmNWY4YiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICA8dGV4dCB4PSIxMTgwIiB5PSIzODAiIGNsYXNzPSJ0IGIiIHN0eWxlPSJmb250LXNpemU6MjVweCI+QU5QIChhdHJpYSksIEJOUCAodmVudHJpY2xlcyk8L3RleHQ+CiAgPHRleHQgeD0iMTE4MCIgeT0iNDEwIiBjbGFzcz0idCI+dGhlIEJSQUtFOiBsb3dlcnMgdm9sdW1lPC90ZXh0PgogIDxsaW5lIHgxPSIxMDkwIiB5MT0iNDI1IiB4Mj0iMTAwMCIgeTI9IjQ3MCIvPgogIDxsaW5lIHgxPSIxMjcwIiB5MT0iNDI1IiB4Mj0iMTM3MCIgeTI9IjQ3MCIvPgogIDxyZWN0IHg9IjgzMCIgeT0iNDc1IiB3aWR0aD0iMzQwIiBoZWlnaHQ9IjgwIiByeD0iMTIiIGZpbGw9IiNkNmU4ZjUiIHN0cm9rZT0iIzFmNWY4YiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHRleHQgeD0iMTAwMCIgeT0iNTA4IiBjbGFzcz0idCI+S2lkbmV5cyBnZXQgcmlkIG9mPC90ZXh0PgogIDx0ZXh0IHg9IjEwMDAiIHk9IjUzOCIgY2xhc3M9InQiPnNvZGl1bSBhbmQgd2F0ZXI8L3RleHQ+CiAgPHJlY3QgeD0iMTE5MCIgeT0iNDc1IiB3aWR0aD0iMzcwIiBoZWlnaHQ9IjgwIiByeD0iMTIiIGZpbGw9IiNkNmU4ZjUiIHN0cm9rZT0iIzFmNWY4YiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHRleHQgeD0iMTM3NSIgeT0iNTA4IiBjbGFzcz0idCI+VmVzc2VscyByZWxheDsgYmxvY2tzPC90ZXh0PgogIDx0ZXh0IHg9IjEzNzUiIHk9IjUzOCIgY2xhc3M9InQiPnJlbmluIGFuZCBhbGRvc3Rlcm9uZTwvdGV4dD4KCiAgPCEtLSBUdWcgb2Ygd2FyIHZlcnN1cyAtLT4KICA8dGV4dCB4PSI4MDAiIHk9IjQwMCIgY2xhc3M9InQgYiIgc3R5bGU9ImZvbnQtc2l6ZTozMHB4O2ZpbGw6IzU1NSI+dnMuPC90ZXh0PgoKICA8IS0tIFJlc3VsdCAtLT4KICA8bGluZSB4MT0iNDIwIiB5MT0iNTU1IiB4Mj0iNjQwIiB5Mj0iNjE1Ii8+CiAgPGxpbmUgeDE9IjExODAiIHkxPSI1NTUiIHgyPSI5NjAiIHkyPSI2MTUiLz4KICA8dGV4dCB4PSIxMTEwIiB5PSI2MDAiIGNsYXNzPSJsYmwiPm91dG1hdGNoZWQ8L3RleHQ+CiAgPHJlY3QgeD0iNDcwIiB5PSI2MjAiIHdpZHRoPSI2NjAiIGhlaWdodD0iMTAwIiByeD0iMTQiIGZpbGw9IiNmZmYzYzQiIHN0cm9rZT0iIzhhNmQwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICA8dGV4dCB4PSI4MDAiIHk9IjY1NSIgY2xhc3M9InQgYiIgc3R5bGU9ImZvbnQtc2l6ZToyNHB4Ij5SQUFTIHdpbnM6IGZsdWlkIGJ1aWxkcyB1cDwvdGV4dD4KICA8dGV4dCB4PSI4MDAiIHk9IjY5MCIgY2xhc3M9InQiPm1vcmUgdm9sdW1lLCBlZGVtYSwgd2VpZ2h0IGdhaW4sIGNvbmdlc3Rpb248L3RleHQ+CiAgPCEtLSBsb29wIGJhY2sgLS0+CiAgPHBhdGggY2xhc3M9ImwiIGQ9Ik0xMTMwLDY5MCBIMTU4NSBWMTI1IEgxMDE2Ii8+CiAgPHRleHQgeD0iMTU3NSIgeT0iNzE4IiBjbGFzcz0ibGJsIiBzdHlsZT0idGV4dC1hbmNob3I6ZW5kIj5oZWFydCB3b3JrcyBoYXJkZXI6IHZpY2lvdXMgY3ljbGU8L3RleHQ+CgogIDwhLS0gQ29tcGFyaXNvbiBzdHJpcCAtLT4KICA8cmVjdCB4PSI0MCIgeT0iNzYwIiB3aWR0aD0iMTUyMCIgaGVpZ2h0PSIyMTUiIHJ4PSIxNCIgZmlsbD0iI2Y1ZjVmNSIgc3Ryb2tlPSIjNzc3IiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+CiAgPHRleHQgeD0iODAwIiB5PSI3OTciIGNsYXNzPSJ0IGIiIHN0eWxlPSJmb250LXNpemU6MjRweCI+U2FtZSBwYXR0ZXJuIGFzIGluc3VsaW4gYW5kIGdsdWNhZ29uOiB0d28gaG9ybW9uZXMgd2l0aCBvcHBvc2l0ZSBlZmZlY3RzIG9uIG9uZSB2YWx1ZTwvdGV4dD4KICA8cmVjdCB4PSI4MCIgeT0iODIwIiB3aWR0aD0iNjgwIiBoZWlnaHQ9IjEzNSIgcng9IjEyIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM1NTUiIHN0cm9rZS13aWR0aD0iMiIvPgogIDx0ZXh0IHg9IjQyMCIgeT0iODU1IiBjbGFzcz0idCBiIj5EaWFiZXRlcyAoYmxvb2QgZ2x1Y29zZSk8L3RleHQ+CiAgPHRleHQgeD0iNDIwIiB5PSI4ODgiIGNsYXNzPSJ0Ij5HbHVjYWdvbiByYWlzZXM7IGluc3VsaW4gbG93ZXJzPC90ZXh0PgogIDx0ZXh0IHg9IjQyMCIgeT0iOTIwIiBjbGFzcz0idCI+TG93ZXJpbmcgaG9ybW9uZSBpcyBtaXNzaW5nIG9yIG5vdCB3b3JraW5nPC90ZXh0PgogIDx0ZXh0IHg9IjQyMCIgeT0iOTQ1IiBjbGFzcz0idCI+c28gZ2x1Y29zZSByaXNlczwvdGV4dD4KICA8cmVjdCB4PSI4NDAiIHk9IjgyMCIgd2lkdGg9IjY4MCIgaGVpZ2h0PSIxMzUiIHJ4PSIxMiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjNTU1IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8dGV4dCB4PSIxMTgwIiB5PSI4NTUiIGNsYXNzPSJ0IGIiPkhlYXJ0IGZhaWx1cmUgKGZsdWlkIHZvbHVtZSk8L3RleHQ+CiAgPHRleHQgeD0iMTE4MCIgeT0iODg4IiBjbGFzcz0idCI+UkFBUyByYWlzZXM7IEFOUC9CTlAgbG93ZXJzPC90ZXh0PgogIDx0ZXh0IHg9IjExODAiIHk9IjkyMCIgY2xhc3M9InQiPkxvd2VyaW5nIGhvcm1vbmUgaXMgcHJlc2VudCBidXQgb3ZlcnBvd2VyZWQ8L3RleHQ+CiAgPHRleHQgeD0iMTE4MCIgeT0iOTQ1IiBjbGFzcz0idCI+c28gZmx1aWQgcmlzZXM8L3RleHQ+CiAgPHRleHQgeD0iODEwIiB5PSIxMDE4IiBzdHlsZT0iZm9udC1zaXplOjE2cHg7ZmlsbDojMzMzO3RleHQtYW5jaG9yOm1pZGRsZSI+Q29uY2VwdCBtYXAgY3JlYXRlZCB3aXRoIENsYXVkZSAoQW50aHJvcGljLCAyMDI2OyBPcHVzIDUuNSkgZm9yIE5VUlMgMjE2LCBTLiBTdXR0b24sIE9jdG9iZXIgMjAyNi48L3RleHQ+Cjwvc3ZnPgo=" alt="Concept map: a failing heart triggers RAAS, the gas pedal that raises fluid volume, and ANP and BNP, the brake that lowers it. RAAS overpowers ANP, so fluid builds up and the heart works harder, a vicious cycle. Compared with insulin and glucagon in diabetes." style="width:100%;height:auto;border:1px solid #ccc;border-radius:10px;background:#fff">
+      <details style="margin-top:8px"><summary><b>Text version of the concept map</b></summary>
+<p><b>The failing heart</b> pumps less blood forward, and blood backs up behind it. This sets off two opposing hormone systems.</p>
+<ul>
+<li><b>Gas pedal (RAAS):</b> Less blood forward, so the kidneys sense low perfusion and activate RAAS. Angiotensin II constricts vessels (more afterload). Aldosterone holds sodium, and water follows.</li>
+<li><b>Brake (ANP and BNP):</b> Blood backs up and stretches the heart chambers. The atria release ANP and the ventricles release BNP. The kidneys get rid of sodium and water, vessels relax, and renin and aldosterone are blocked.</li>
+<li><b>Result:</b> RAAS overpowers the brake, so fluid builds up (more volume, edema, weight gain, congestion). The heart works harder, and the cycle repeats.</li>
+<li><b>Same pattern as insulin and glucagon:</b> In diabetes, glucagon raises glucose and insulin lowers it; the lowering hormone is missing or not working, so glucose rises. In heart failure, RAAS raises fluid volume and ANP/BNP lower it; the lowering hormones are present but overpowered, so fluid rises.</li>
+</ul>
+<p style="font-size:.9rem">Concept map created with Claude (Anthropic, 2026; Opus 5.5) for NURS 216, S. Sutton, October 2026.</p></details>` },
+    { type: 'sort', id: 'so4', topic: 'hf', tags: ['Module 4', 'Endocrine'],
+      prompt: 'Gas pedal or brake? Sort each signal by what it does to the value it controls.',
+      bins: [{ id: 'up', h: 'Gas pedal', s: 'Raises the value (glucose, fluid volume, or BP)' }, { id: 'down', h: 'Brake', s: 'Lowers the value' }],
+      items: [
+        ['Glucagon', 'up', 'Glucagon raises blood glucose by telling the liver to release stored glucose. It is the gas pedal of the glucose pair.'],
+        ['Insulin', 'down', 'Insulin lowers blood glucose by moving glucose into cells. It is the brake of the glucose pair.'],
+        ['Angiotensin II', 'up', 'Angiotensin II constricts vessels and triggers aldosterone release, so it raises blood pressure and volume.'],
+        ['Aldosterone', 'up', 'Aldosterone makes the kidneys hold on to sodium, and water follows sodium. Blood volume goes up.'],
+        ['ADH', 'up', 'ADH makes the kidneys hold on to water (Module 4), so it raises fluid volume.'],
+        ['ANP', 'down', 'ANP is released by stretched atria. It makes the kidneys get rid of sodium and water and relaxes vessels, so volume and pressure go down.'],
+        ['BNP', 'down', 'BNP is released by stretched ventricles and works like ANP: it lowers volume and pressure.']
+      ],
+      explain: 'Each value has at least one signal that raises it and one that lowers it. Glucose: glucagon raises, insulin lowers. Fluid volume: RAAS and ADH raise, ANP and BNP lower. Health depends on the balance between the two.' },
+    { type: 'mcq', id: 'q24', topic: 'hf',
+      stem: 'What is the main signal that makes the heart release ANP and BNP?',
+      hint: 'ANP and BNP are the brake. What would the heart need to sense to know volume is too high?',
+      teach: 'ANP comes from the atria and BNP from the ventricles. Both are released when the chamber walls are stretched by too much blood. In heart failure, blood backs up behind the failing pump, so the chambers stay stretched and ANP and BNP levels rise. That is why a BNP blood test can help identify heart failure.',
+      opts: [
+        ['Stretch of the heart chambers from too much blood volume', true, 'Correct. Stretch tells the heart that volume is high, so it releases the brake hormones.'],
+        ['Low perfusion of the kidneys from reduced cardiac output', false, 'Low kidney perfusion is the trigger for RAAS, the gas pedal. It would raise volume, not lower it.'],
+        ['High blood glucose after a meal high in carbohydrates', false, 'High blood glucose triggers insulin release from the pancreas. It does not release ANP or BNP from the heart.'],
+        ['Sympathetic stimulation from the adrenal medulla release', false, 'Sympathetic stimulation speeds the heart and constricts vessels. It works with the gas pedal, not the brake.']
+      ] },
+    { type: 'mcq', id: 'q25', topic: 'hf', tags: ['Module 4'],
+      stem: 'A patient with heart failure has a weak left ventricle and stretched heart chambers. Which best describes the hormone response?',
+      hint: 'Two alarms are sounding: low flow to the kidneys and stretch in the heart. Are both systems on? Which one is stronger?',
+      teach: 'Both systems turn on at once. The kidneys sense low perfusion and activate RAAS, while the stretched chambers release ANP and BNP. RAAS overpowers the brake, so sodium and water are retained. The extra volume adds preload to a pump that cannot handle it, which is the vicious cycle you put in order on the last screen.',
+      opts: [
+        ['Both RAAS and ANP are active, and RAAS retains more fluid than ANP removes', true, 'Correct. Both alarms are sounding, and the gas pedal is stronger than the brake.'],
+        ['ANP signals that volume is high, so RAAS shuts off and the extra fluid is lost', false, 'If this were true, heart failure would correct itself. The kidneys keep sensing low perfusion, so RAAS stays on.'],
+        ['The kidneys sense low flow, so ANP release stops and only RAAS remains active', false, 'ANP comes from the heart, not the kidneys. As long as the chambers are stretched, ANP is still released; it is just outmatched.'],
+        ['RAAS and ANP balance each other out, so the fluid volume stays about the same', false, 'If they balanced, there would be no edema or weight gain. Fluid builds up because RAAS wins the tug-of-war.']
+      ] },
+    { type: 'mcq', id: 'q26', topic: 'hf', tags: ['Endocrine'],
+      stem: 'In type 1 diabetes, blood glucose rises because insulin, the lowering hormone, is missing. How is fluid buildup in heart failure different?',
+      hint: 'In heart failure, are ANP and BNP missing, or are they present but losing?',
+      teach: 'Both are tug-of-war problems, but they fail in different ways. In type 1 diabetes, the brake (insulin) is missing, so glucose rises. In heart failure, the brake (ANP and BNP) is present and even increased, but RAAS overpowers it, so fluid rises. Same pattern, different break in the system.',
+      opts: [
+        ['The lowering hormones are present but are overpowered by RAAS', true, 'Correct. In heart failure the brake is working; it just cannot keep up with the gas pedal.'],
+        ['The lowering hormones are missing, just as insulin is missing', false, 'ANP and BNP are not missing in heart failure. Stretched chambers release more of them, not less.'],
+        ['The raising hormones are missing, so fluid cannot be controlled', false, 'RAAS is not missing; it is overactive. Missing raising hormones would cause fluid loss, not buildup.'],
+        ['Both hormones are missing, so the kidneys cannot regulate fluid', false, 'Both systems are active in heart failure. The problem is the imbalance between them, not an absence.']
+      ] },
+    { type: 'mcq', id: 'q27', topic: 'hf', tags: ['Module 5'],
+      stem: 'Over three days, a patient with heart failure gains weight quickly and develops new ankle swelling. Which hormone action best explains these findings?',
+      hint: 'Rapid weight gain is fluid. Which hormone makes the kidneys hold on to sodium, so water follows?',
+      teach: 'Rapid weight gain in heart failure usually means fluid, not body fat. Aldosterone (part of RAAS) makes the kidneys hold on to sodium, and water follows sodium (Module 5). The extra volume backs up into the veins and leaks into the tissues as edema.',
+      opts: [
+        ['Aldosterone causing the kidneys to retain sodium and water', true, 'Correct. Sodium and water retention adds volume, which shows up as weight gain and edema.'],
+        ['ANP causing the kidneys to excrete more sodium and water', false, 'ANP removes sodium and water, which would cause weight loss. Here fluid is building up because RAAS is winning.'],
+        ['Insulin causing glucose and water to move into the cells', false, 'Insulin moves glucose into cells. It does not explain fluid weight gain and ankle swelling in heart failure.'],
+        ['Glucagon causing the liver to release stored glucose', false, 'Glucagon raises blood glucose. It controls glucose, not sodium and water balance.']
+      ] }
+  ] },
+
+{ rail: 'Heart wall', eyebrow: 'Pericarditis and endocarditis · Objectives 20–22', title: 'Which layer, and where does the trouble go?',
+  blocks: [
+    { type: 'mcq', id: 'q15', topic: 'infl',
+      stem: 'A 30-year-old had a viral illness last week. Now she has sharp chest pain that is worse when supine and relieved by sitting up and leaning forward. A friction rub is heard. Which layer is inflamed?',
+      hint: 'A friction rub is two surfaces rubbing together. Which layer of the heart wall has two layers that slide against each other?',
+      teach: 'The pericardium is a two-layered sac with a little fluid between the layers. When it is inflamed, the roughened layers rub together, causing the friction rub, and the pain changes with position. Leaning forward pulls the heart away from the inflamed back of the sac. Common causes: viral infection, after an MI, autoimmune disease (such as systemic lupus erythematosus), and kidney failure.',
+      opts: [
+        ['Pericardium', true, 'Correct. Positional pain and a friction rub point to the pericardium.'],
+        ['Myocardium', false, 'Myocardial ischemia causes pressure-like pain tied to demand (exertion), not sharp pain that changes with position. The myocardium has no sliding layers, so it cannot make a friction rub.'],
+        ['Endocardium and valves', false, 'Endocarditis causes fever, a new murmur (blood flowing over a damaged valve), and emboli. A friction rub is a pericardial sound, not a valve sound.'],
+        ['Coronary artery wall', false, 'Coronary disease causes ischemic pain related to demand, and position does not change it. Her age, recent viral illness, and the friction rub all point to the pericardium.']
+      ] },
+    { type: 'mcq', id: 'q16', topic: 'infl', tags: ['Module 3'],
+      stem: 'If exudate collects in her pericardial sac, how does it reduce cardiac output?',
+      hint: 'The fluid is outside the heart, inside a sac that cannot stretch much. What can’t the heart do if it is squeezed from the outside?',
+      teach: 'Inflammation increases vascular permeability, so exudate leaks into the pericardial space (Module 3), creating a pericardial effusion. The sac cannot stretch quickly, so the fluid presses on the heart. The chambers cannot expand to fill during diastole. Less blood in means less blood out, so cardiac output falls and blood backs up in the veins. A large or fast effusion that stops the heart from filling is cardiac tamponade, an emergency. Like diastolic heart failure, the problem is filling, not squeezing.',
+      opts: [
+        ['It compresses the heart, so the chambers cannot fill during diastole', true, 'Correct. Less filling means less blood out. A large, fast effusion can cause cardiac tamponade.'],
+        ['It blocks the coronary arteries, so the myocardium becomes ischemic', false, 'The coronary arteries run on the surface of the heart, but the effusion surrounds the heart; it does not plug the arteries. The main problem is mechanical compression of the chambers.'],
+        ['It damages the valves, so blood leaks backward', false, 'Valve damage is an endocarditis problem: vegetations on the valve. Pericardial fluid sits outside the heart and does not touch the valves.'],
+        ['It thickens the myocardium, so the ventricles cannot contract', false, 'The fluid is outside the muscle, so it does not thicken the myocardium. Contraction is not the main problem; filling is.']
+      ] },
+    { type: 'mcq', id: 'q17', topic: 'infl', tags: ['Module 8'],
+      stem: 'A 28-year-old who injects drugs has fever and a new-onset murmur. How did this most likely start?',
+      hint: 'Use the chain of infection from Module 8. Injection drug use gives bacteria a portal of entry. Where do they go once they are in the blood?',
+      teach: 'Infective endocarditis starts with a portal of entry (Module 8): skin with injection drug use, the mouth during a dental procedure, or an invasive line. Bacteria enter the blood (bacteremia) and stick to the endocardium, especially on damaged or prosthetic valves. They form vegetations: clumps of bacteria, platelets, and fibrin. The vegetation keeps the valve from opening and closing properly (a new murmur), and pieces can break off as septic emboli. Injection drug use often affects the tricuspid valve, because bacteria from the veins reach the right heart first.',
+      opts: [
+        ['Bacteria entered the bloodstream through the skin and adhered to a heart valve', true, 'Correct. The skin was the portal of entry, and bacteremia let bacteria reach the valve.'],
+        ['A virus inflamed the pericardium after a respiratory infection', false, 'That describes pericarditis, which causes positional chest pain and a friction rub. A new murmur means a valve is affected, and that points to the endocardium.'],
+        ['A plaque ruptured in a coronary artery', false, 'Plaque rupture causes ACS: chest pain, not fever and a murmur. Injection drug use plus fever points to infection.'],
+        ['Long-standing hypertension stiffened the valves', false, 'Hypertension develops over years and does not cause fever. A sudden new murmur with fever in someone who injects drugs points to an infection on the valve.']
+      ] },
+    { type: 'sort', id: 'so3', topic: 'infl',
+      prompt: 'Pieces of a vegetation break off and become septic emboli. Where does each one go first?',
+      bins: [{ id: 'lung', h: 'To the lungs', s: 'From the right side of the heart' }, { id: 'body', h: 'To the brain, kidneys, or spleen', s: 'From the left side of the heart' }],
+      items: [
+        ['Vegetation on the tricuspid valve', 'lung', 'The tricuspid valve is between the right atrium and right ventricle. The right ventricle pumps to the lungs, so emboli lodge there.'],
+        ['Vegetation on the pulmonic valve', 'lung', 'The pulmonic valve opens into the pulmonary artery, which leads straight to the lungs.'],
+        ['Vegetation on the mitral valve', 'body', 'The mitral valve is between the left atrium and left ventricle. The left ventricle pumps to the body, so emboli can reach the brain, kidneys, or spleen.'],
+        ['Vegetation on the aortic valve', 'body', 'The aortic valve opens into the aorta, which carries blood to the whole body, including the brain.']
+      ],
+      explain: 'Follow the blood. Right-sided valves send emboli to the lungs, the same place a DVT goes. Left-sided valves send emboli out the arteries to the body, where they can cause an embolic stroke, kidney damage, or the small lesions seen on the hands and feet.' }
+  ] },
+
+{ rail: 'Which process?', eyebrow: 'Connect it back · Modules 1, 3, 4, and 8', title: 'Which process explains it?',
+  blocks: [
+    { type: 'html', html: `<p class="lead">Exam items often ask which process explains a finding. Each of these connects CV content to an earlier module.</p>` },
+    { type: 'mcq', id: 'q18', topic: 'htn', tags: ['Module 1'],
+      stem: 'In long-standing hypertension, the left ventricular wall thickens. Which cellular adaptation is this?',
+      hint: 'Cardiac muscle cells cannot divide. So when the workload goes up, can the heart add more cells, or must it change the cells it has?',
+      teach: 'Hypertension raises afterload, the pressure the left ventricle must push against. Cardiac muscle cells cannot divide, so they adapt by enlarging (hypertrophy). At first this helps the heart pump against the higher pressure. Over time, the thick wall becomes stiff (diastolic dysfunction) and needs more oxygen than the coronary arteries can supply. Eventually it can lead to heart failure. Adaptation becomes damage when the stress never stops.',
+      opts: [
+        ['Hypertrophy: existing muscle cells enlarge to handle the higher workload', true, 'Correct. The heart adapts to higher afterload by enlarging its muscle cells.'],
+        ['Hyperplasia: new muscle cells form to share the workload', false, 'Hyperplasia is an increase in the number of cells, which happens only in tissues whose cells can divide (such as the endometrium or skin). Cardiac muscle cells essentially cannot divide, so the heart adapts by enlarging the cells it has.'],
+        ['Metaplasia: muscle cells change into a tougher cell type', false, 'Metaplasia replaces one cell type with another, such as respiratory epithelium changing in a smoker’s airway. The ventricle keeps the same muscle cells; they just get bigger.'],
+        ['Atrophy: muscle cells shrink from overuse', false, 'Atrophy is shrinking from decreased demand or decreased supply, the opposite of this situation. More work makes muscle cells grow.']
+      ] },
+    { type: 'mcq', id: 'q19', topic: 'pvd', tags: ['Module 1'],
+      stem: 'In severe PAD, a toe turns black, dry, and shriveled. What has happened?',
+      hint: 'Black and shriveled tissue is no longer alive. Which Module 1 term describes cell death from lost blood supply?',
+      teach: 'When arterial supply is lost for long enough, ischemia becomes necrosis. Dry gangrene is necrosis of a body part (usually toes or fingers) from loss of arterial supply: the tissue dries, shrinks, and turns black. It is the end point of the same chain you ordered at the start, from narrowed artery to dead tissue. In the heart, the same process is an MI.',
+      opts: [
+        ['Prolonged ischemia caused tissue death (necrosis), seen as dry gangrene', true, 'Correct. Without blood flow, cells die. Dry gangrene is necrosis from lost arterial supply.'],
+        ['Reversible cell injury that will recover with rest', false, 'Reversible injury still looks like living tissue: pale, cool, and painful. Black, shriveled tissue has crossed the line into cell death, and dead tissue cannot recover.'],
+        ['Atrophy from reduced use of the foot', false, 'Atrophy shrinks living cells, which still function. This tissue is dead. PAD can cause atrophy of calf muscle, but a black toe is necrosis.'],
+        ['Venous pooling that stains the skin dark', false, 'Venous pooling (CVI) causes brownish hyperpigmentation near the ankle, in living skin. A black, shriveled toe is dead tissue from lost arterial supply.']
+      ] },
+    { type: 'mcq', id: 'q20', topic: 'cad', tags: ['Module 3'],
+      stem: 'Weeks after an MI, the damaged area of the myocardium is replaced by scar. Why?',
+      hint: 'Module 3 healing: tissue heals either by regeneration (same cells come back) or by repair (scar). Which one requires cells that can divide?',
+      teach: 'Healing happens by regeneration (lost cells are replaced by the same kind of cells) or by repair (lost tissue is replaced by fibrous scar). Regeneration needs cells that can divide. Cardiac muscle cells essentially cannot, so an infarct heals by repair. Fibroblasts lay down collagen, and the scar holds the wall together but cannot contract or conduct impulses normally. That is why a large MI can lead to heart failure and dysrhythmias.',
+      opts: [
+        ['Dead myocardium heals by repair with fibrous tissue, because cardiac muscle cells cannot regenerate', true, 'Correct. This is healing by repair (Module 3).'],
+        ['Healthy cardiac muscle cells divide to fill in the damaged area', false, 'This would be regeneration, which requires cells that can divide, such as skin or liver cells. Cardiac muscle cells essentially cannot divide, so lost muscle is not replaced.'],
+        ['The damaged area shrinks by atrophy and disappears', false, 'Atrophy shrinks living cells. Dead tissue has to be cleared away by inflammation and then replaced, and in the heart it is replaced by scar.'],
+        ['The surviving cells undergo metaplasia into scar cells', false, 'Metaplasia changes one kind of living cell into another, usually epithelium. Scar is collagen made by fibroblasts; muscle cells do not turn into scar.']
+      ] },
+    { type: 'mcq', id: 'q21', topic: 'htn', tags: ['Module 3'],
+      stem: 'Why is atherosclerosis described as a chronic inflammatory disease?',
+      hint: 'Compare acute and chronic inflammation from Module 3. Which cells lead chronic inflammation, and do they show up in plaque?',
+      teach: 'Acute inflammation is fast and short, led by neutrophils, with vasodilation and swelling. Chronic inflammation lasts months to years, led by macrophages and lymphocytes, with tissue damage and fibrosis. Atherosclerosis fits chronic inflammation: ongoing endothelial injury draws in macrophages, which engulf lipid and become foam cells. They release more inflammatory signals, and a fibrous cap forms. Inflammation also weakens the cap, which is why plaques can rupture.',
+      opts: [
+        ['Endothelial injury draws in macrophages that become foam cells and keep the response going', true, 'Correct. The injury never fully resolves, so inflammation continues for years.'],
+        ['Bacteria infect the arterial wall and form a plaque of pus', false, 'Inflammation does not always mean infection. Atherosclerosis is driven by endothelial injury and lipids, not bacteria, and plaque is lipid and foam cells, not pus.'],
+        ['Histamine dilates the artery, so lipids flow in quickly', false, 'Histamine-driven vasodilation is a feature of acute inflammation, which lasts hours to days. Plaque builds over years, which is chronic inflammation.'],
+        ['Antibodies attack the arterial wall as an autoimmune disorder', false, 'Autoimmune disorders (Module 7) involve the immune system attacking self tissue. Atherosclerosis is not autoimmune; it is a chronic response to repeated endothelial injury.']
+      ] },
+    { type: 'mcq', id: 'q22', topic: 'hf', tags: ['Module 4'],
+      stem: 'Why does right-sided heart failure cause edema in the legs?',
+      hint: 'Use Starling forces from Module 4. When blood backs up in the veins, which pressure in the capillaries goes up?',
+      teach: 'Fluid movement across capillaries depends on two main forces (Module 4): hydrostatic pressure pushes fluid out, and oncotic pressure (from plasma proteins) pulls it back in. When the right ventricle fails, blood backs up in the systemic veins, venous pressure rises, and capillary hydrostatic pressure rises with it. More fluid is pushed out than pulled back, so edema forms, worst in the legs because of gravity. The same mechanism causes edema in CVI and DVT.',
+      opts: [
+        ['Blood backs up in the veins, raising capillary hydrostatic pressure and pushing fluid into the tissue', true, 'Correct. More pushing pressure in the capillaries moves fluid out.'],
+        ['Low cardiac output lowers plasma oncotic pressure, so fluid leaves the vessels', false, 'Oncotic pressure depends on plasma proteins, mainly albumin, not on cardiac output. Low albumin causes edema in liver or kidney disease; in right-sided heart failure, the cause is increased hydrostatic pressure.'],
+        ['The lymph vessels overproduce fluid when the heart is weak', false, 'Lymph vessels drain extra fluid out of the tissue; they do not produce it. Edema forms when fluid leaves the capillaries faster than the lymphatics can return it.'],
+        ['Arteries in the legs leak because of high arterial pressure', false, 'Right-sided heart failure backs blood up on the venous side, not the arterial side. Arterial pressure often falls in heart failure.']
+      ] },
+    { type: 'mcq', id: 'q23', topic: 'infl', tags: ['Module 8'],
+      stem: 'Why is a recent dental procedure a risk factor for infective endocarditis in someone with a prosthetic valve?',
+      hint: 'Think chain of infection (Module 8): the mouth is full of bacteria. What gives them a way into the blood, and where can they stick?',
+      teach: 'The mouth normally contains many bacteria. A dental procedure can cause bleeding of the gums, which opens a portal of entry, and bacteria briefly enter the blood (bacteremia). In most people, the immune system clears them. A prosthetic or damaged valve gives bacteria a rough surface to stick to, so they can form a vegetation. That is why people with prosthetic valves are a high-risk group.',
+      opts: [
+        ['Oral bacteria can enter the bloodstream and adhere to the prosthetic valve', true, 'Correct. The mouth is the portal of entry, and the prosthetic valve is the place to stick.'],
+        ['The dental anesthetic travels to the heart and inflames the valve', false, 'Endocarditis is an infection, so it needs an organism. The anesthetic is not the problem; the bacteria from the mouth are.'],
+        ['Stress from the procedure raises blood pressure and tears the valve', false, 'Stress can raise blood pressure briefly, but it does not tear valves. Endocarditis is an infection caused by bacteria adhering to the valve.'],
+        ['The procedure causes a viral infection of the pericardium', false, 'That would be pericarditis, a different layer. The risk from dental work is bacterial and affects the endocardium and valves.']
+      ] }
+  ] },
+
+{ rail: 'Cases', eyebrow: 'CheckPoint cases · All CV objectives', title: 'Put it together: four cases',
+  blocks: [
+    { type: 'html', html: `<p class="lead">These match the case questions at the end of your CV Patho CheckPoint. For each case, name the disorder, then explain the key mechanism or complication.</p>` },
+    { type: 'html', html: `<p class="case"><b>Case 1.</b> A patient with untreated hypertension has crushing chest pain unrelieved by rest, diaphoresis, and cardiac biomarkers released into the blood.</p>` },
+    { type: 'mcq', id: 'c1a', topic: 'cad', stem: 'Which disorder is most likely?',
+      hint: 'Two cues decide this: the pain is not relieved by rest, and biomarkers are in the blood. What do biomarkers mean?',
+      teach: 'Pain unrelieved by rest plus released biomarkers means necrosis: a myocardial infarction. Diaphoresis comes from the sympathetic stress response (Module 2). Untreated hypertension is a major risk factor because it injures the endothelium and speeds atherosclerosis.',
+      opts: [['Myocardial infarction', true, 'Correct. Pain unrelieved by rest plus released biomarkers means myocardial cells have died.'], ['Stable angina', false, 'Stable angina is predictable, triggered by exertion, and relieved by rest, and no cells die, so no biomarkers are released. This pain is unrelieved by rest.'], ['Pericarditis', false, 'Pericarditis pain is sharp and positional, often with a friction rub. Biomarkers here point to dead myocardium, and the risk factor history points to the coronary arteries.'], ['Left-sided heart failure', false, 'Heart failure can follow an MI, but it causes dyspnea and fatigue, not sudden crushing chest pain. This case describes the acute event itself.']] },
+    { type: 'mcq', id: 'c1b', topic: 'cad', stem: 'What is happening pathophysiologically?',
+      hint: 'Crushing pain at rest means flow suddenly stopped. What happens inside a coronary artery to stop flow suddenly?',
+      teach: 'Years of hypertension injured the endothelium and built atherosclerotic plaque. The plaque’s fibrous cap ruptured, platelets gathered, and a thrombus completely occluded the artery. Myocardium downstream lost its oxygen supply, became ischemic, and then necrotic. The released biomarkers are the evidence of that necrosis.',
+      opts: [['A plaque ruptured and a thrombus occluded a coronary artery, so myocardium downstream died', true, 'Correct. Rupture plus a thrombus cut off perfusion, and the cells died.'], ['A fixed stenosis limited flow only during exertion', false, 'A fixed stenosis causes stable angina: pain with exertion that rest relieves, with no cell death. This pain is unrelieved, and biomarkers show necrosis.'], ['Fluid in the pericardial sac compressed the heart', false, 'That is a pericardial effusion, which limits filling. It does not cause myocardial necrosis or biomarker release.'], ['Vegetations on a valve blocked blood leaving the heart', false, 'That is endocarditis, which presents with fever, a new murmur, and emboli, not crushing pain and biomarkers.']] },
+    { type: 'html', html: `<p class="case"><b>Case 2.</b> After a week on bed rest, a patient has unilateral calf pain, edema, and warmth.</p>` },
+    { type: 'mcq', id: 'c2a', topic: 'pvd', stem: 'Which disorder do you suspect?',
+      hint: 'Look at three cues together: bed rest, one leg only, and a warm, swollen calf.',
+      teach: 'Bed rest causes venous stasis (Virchow’s triad), and a sudden, warm, edematous calf in one leg is the deciding cue for DVT. The warmth comes from inflammation around the thrombus, and the edema from blocked venous outflow raising capillary hydrostatic pressure.',
+      opts: [['Deep vein thrombosis', true, 'Correct. Immobility caused venous stasis, and the cues fit a thrombus in a deep vein.'], ['Peripheral artery disease', false, 'PAD causes a cool, pale leg with diminished pulses and claudication. This leg is warm and swollen, which points to a blocked return road, not a narrowed outbound road.'], ['Chronic venous insufficiency', false, 'CVI is chronic and usually affects both legs, with hyperpigmentation and edema that changes with the time of day. This came on suddenly in one leg after bed rest.'], ['Cellulitis from a skin infection', false, 'Cellulitis can also cause a warm, red leg, so it is a real look-alike. But nothing here suggests a break in the skin, and the bed-rest history points to venous stasis and a thrombus.']] },
+    { type: 'mcq', id: 'c2b', topic: 'pvd', stem: 'What is the most life-threatening complication?',
+      hint: 'Trace an embolus from a leg vein through the heart. Where does it get stuck first?',
+      teach: 'If the thrombus breaks loose, it travels through the vena cava and the right side of the heart into the pulmonary arteries: a pulmonary embolism. Sudden dyspnea, chest pain, and tachycardia in a patient on bed rest should always raise this concern.',
+      opts: [['Pulmonary embolism', true, 'Correct. The thrombus can embolize to the lungs.'], ['Embolic stroke', false, 'A clot from a leg vein reaches the right heart and is pumped into the lungs, where it lodges. Emboli that cause strokes come from the left heart or the arteries.'], ['Gangrene of the foot', false, 'Gangrene follows loss of arterial supply. A DVT blocks venous return; the foot still receives arterial blood.'], ['Venous ulcer', false, 'A DVT can damage the valves and lead to CVI and venous ulcers years later. That is a chronic problem, not the immediate threat to life.']] },
+    { type: 'html', html: `<p class="case"><b>Case 3.</b> A patient has fatigue, dyspnea, and orthopnea.</p>` },
+    { type: 'mcq', id: 'c3a', topic: 'hf', stem: 'Which type of heart failure do these findings suggest?',
+      hint: 'Dyspnea and orthopnea come from one organ. Which side of the heart backs blood up into that organ?',
+      teach: 'Dyspnea and orthopnea are backward effects of left-sided failure: blood backs up from the left ventricle into the pulmonary veins and lungs. Fatigue is a forward effect: low cardiac output means less oxygen reaches the muscles.',
+      opts: [['Left-sided heart failure', true, 'Correct. Dyspnea and orthopnea come from blood backing up into the lungs.'], ['Right-sided heart failure', false, 'Right-sided failure backs blood up into the body: peripheral edema, jugular venous distention, and an enlarged liver. This patient’s cues come from the lungs.'], ['High blood pressure without heart failure', false, 'Hypertension alone is usually silent. Dyspnea and orthopnea mean the pump is failing and fluid is backing up.'], ['Pericarditis', false, 'Pericarditis causes sharp, positional chest pain and a friction rub. Orthopnea in heart failure is breathlessness when lying flat, not pain.']] },
+    { type: 'mcq', id: 'c3b', topic: 'hf', stem: 'Why does orthopnea happen?',
+      hint: 'When you lie down, gravity no longer holds blood in your legs. Where does that blood go, and can a failing left ventricle handle it?',
+      teach: 'Lying flat lets blood from the legs return to the heart more easily, so venous return rises. A failing left ventricle cannot pump the extra volume forward, so it backs up into the lungs and causes congestion. Sitting up lets gravity keep some blood in the lower body, which eases breathing. That is why patients sleep propped up on pillows or in a recliner.',
+      opts: [['Lying flat increases venous return, and the failing left ventricle cannot move it, so the lungs congest', true, 'Correct. Sitting up eases the congestion.'], ['Lying flat compresses the heart against the spine', false, 'Position does not compress the heart in a way that limits pumping. The change is in how much blood returns to the heart.'], ['Lying flat lowers cardiac output to the brain', false, 'Orthopnea is breathlessness from congestion in the lungs, a backward effect. Low output to the brain is a forward effect and causes confusion, not breathlessness.'], ['Lying flat causes the pericardium to rub against the lungs', false, 'A rub is a pericarditis finding. Orthopnea in heart failure comes from fluid backing up into the lungs.']] },
+    { type: 'html', html: `<p class="case"><b>Case 4.</b> A patient with a prosthetic heart valve has fever, a new-onset murmur, and Janeway lesions on the palms and soles.</p>` },
+    { type: 'mcq', id: 'c4a', topic: 'infl', stem: 'Which disorder do you suspect?',
+      hint: 'Fever suggests infection. A new murmur suggests a valve problem. Put those together with a prosthetic valve.',
+      teach: 'Fever (infection), a new murmur (a vegetation disrupting valve function), and Janeway lesions (small septic emboli in the skin) in someone with a prosthetic valve together point to infective endocarditis.',
+      opts: [['Infective endocarditis', true, 'Correct. Fever, a new murmur, and embolic skin lesions with a prosthetic valve point to endocarditis.'], ['Pericarditis', false, 'Pericarditis causes positional chest pain and a friction rub. A murmur comes from a valve, and embolic lesions come from vegetations, which point to the endocardium.'], ['Unstable angina', false, 'Angina is ischemic chest pain. It does not cause fever, a new murmur, or skin lesions.'], ['Right-sided heart failure', false, 'Heart failure causes congestion and edema, not fever or embolic lesions.']] },
+    { type: 'mcq', id: 'c4b', topic: 'infl', stem: 'Which tests would confirm it, and what is the danger?',
+      hint: 'You need to find two things: the organism in the blood and the vegetation on the valve. Which tests show each?',
+      teach: 'Blood cultures identify the organism causing the bacteremia. An echocardiogram (ultrasound of the heart) shows the vegetation on the valve. The danger is septic emboli: from a left-sided valve, they can travel to the brain (embolic stroke), kidneys, and spleen. The vegetation can also destroy the valve and lead to heart failure.',
+      opts: [['Blood cultures and an echocardiogram; septic emboli can cause an embolic stroke', true, 'Correct. Blood cultures find the organism, and the echocardiogram shows the vegetation.'], ['A chest X-ray; the danger is pneumonia', false, 'A chest X-ray can show the heart’s size and the lungs, but it cannot see a vegetation on a valve. Pneumonia is not the main danger here.'], ['Cardiac biomarkers; the danger is an MI', false, 'Biomarkers show myocardial cell death. They are the key test for an MI, not for a valve infection.'], ['A leg ultrasound; the danger is a DVT', false, 'A leg ultrasound looks for a DVT. Endocarditis needs tests that find the organism and the vegetation.']] }
+  ] },
+
+{ rail: 'Wrap-up', eyebrow: 'Check yourself', title: 'How sure did you feel, and how did you do?',
+  blocks: [
+    { type: 'confidence', when: 'after' },
+    { type: 'summary' },
+    { type: 'html', html: `<div class="note"><b>Next steps</b>
+      <ul>
+        <li>Look for any topic where you felt sure but missed on your first try. That is where to study first.</li>
+        <li>Complete the CV Patho CheckPoint without notes, then use Gould’s Chapters 10 and 12 to close the gaps.</li>
+        <li>Redo any step here. The second try is good practice, but your first try tells you more.</li>
+      </ul></div>` }
+  ] }
+];
+
+</script>
+<script>
+(function(){
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const live = msg => { const l = $('#live'); l.textContent = ''; setTimeout(()=>{ l.textContent = msg; }, 30); };
+const shuffle = a => { const b = a.slice(); for (let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; };
+const LETTERS = 'ABCDEFGH';
+const state = { step: 0, first: {}, conf: { before: {}, after: {} }, mcq: {}, order: {}, seq: {}, sort: {}, match: {} };
+
+function record(id, topic, ok){ if (!(id in state.first)) state.first[id] = { topic, ok }; }
+function tagsHTML(tags){ return (tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join(' '); }
+
+/* ---------- MCQ ---------- */
+function mcq(b){
+  const el = document.createElement('div'); el.className = 'block';
+  if (!state.order[b.id]) state.order[b.id] = shuffle(b.opts.map((_,i)=>i));
+  const ord = state.order[b.id];
+  el.innerHTML = `<div class="head"><p class="qstem" id="${b.id}-s">${esc(b.stem)}</p><span>${tagsHTML(b.tags)}</span></div>
+    <div class="opts" role="group" aria-labelledby="${b.id}-s">${ord.map((oi,k)=>`<button class="opt" data-o="${oi}"><span class="l">${LETTERS[k]}</span><span>${esc(b.opts[oi][0])}</span></button>`).join('')}</div>
+    <div class="fb" hidden></div>`;
+  const fb = $('.fb', el);
+  function show(oi){
+    const [, ok, why] = b.opts[oi];
+    el.querySelectorAll('.opt').forEach(o=>{ o.classList.remove('right','wrong'); o.removeAttribute('aria-pressed'); });
+    const btn = el.querySelector(`.opt[data-o="${oi}"]`);
+    btn.classList.add(ok?'right':'wrong'); btn.setAttribute('aria-pressed','true');
+    fb.hidden = false; fb.className = 'fb ' + (ok?'good':'bad');
+    fb.innerHTML = ok
+      ? `<span class="v">Correct.</span> ${esc(why.replace(/^Correct\.\s*/,''))}${b.teach?`<div class="teach"><span class="tl">Teaching point</span>${esc(b.teach)}</div>`:''}`
+      : `<span class="v">Not quite.</span> ${esc(why)}${b.hint?`<div class="hintbox"><span class="tl">Hint</span>${esc(b.hint)}</div>`:''}<p class="hint">Try another answer.</p>`;
+    live(ok ? 'Correct. ' + why + (b.teach ? ' Teaching point: ' + b.teach : '') : 'Not quite. ' + why + (b.hint ? ' Hint: ' + b.hint : ''));
+  }
+  el.querySelectorAll('.opt').forEach(o=>o.addEventListener('click', ()=>{
+    const oi = +o.dataset.o; record(b.id, b.topic, b.opts[oi][1]); state.mcq[b.id] = oi; show(oi);
+  }));
+  if (b.id in state.mcq) show(state.mcq[b.id]);
+  return el;
+}
+
+/* ---------- Sequence ---------- */
+function seq(b){
+  const el = document.createElement('div'); el.className = 'block';
+  if (!state.order[b.id]) { let s; do { s = shuffle(b.items.map((_,i)=>i)); } while (s.every((v,i)=>v===i)); state.order[b.id] = s; }
+  const st = state.seq[b.id] || (state.seq[b.id] = { picked: [], checked: false });
+  function render(){
+    const remaining = state.order[b.id].filter(i=>!st.picked.includes(i));
+    el.innerHTML = `<div class="head"><p class="qstem">${esc(b.prompt)}</p><span>${tagsHTML(b.tags)}</span></div>
+      <p class="hint">Tap a step to add it to your chain. Tap a step in your chain to send it back.</p>
+      <div class="grid2"><div><h3>Steps</h3><div class="seq-pool">${remaining.map(i=>`<button class="sitem" data-i="${i}" data-w="pool">${esc(b.items[i])}</button>`).join('') || '<p class="hint">All steps placed.</p>'}</div></div>
+      <div><h3>Your chain</h3><div class="seq-out">${st.picked.map((i,k)=>`<button class="sitem ${st.checked ? (i===k?'right':'wrong') : ''}" data-i="${i}" data-w="out">${esc(b.items[i])}</button>`).join('') || '<p class="hint">Start with the first step.</p>'}</div></div></div>
+      <div class="row"><button class="btn primary" data-a="check" ${st.picked.length<b.items.length?'disabled':''}>Check</button><button class="btn" data-a="show">Show answer</button><button class="btn" data-a="reset">Reset</button></div>
+      <div class="fb" ${st.msg?'':'hidden'}>${st.msg||''}</div>`;
+    if (st.msg) $('.fb', el).className = 'fb ' + (st.good?'good':'bad');
+    el.querySelectorAll('.sitem').forEach(x=>x.addEventListener('click', ()=>{
+      const i = +x.dataset.i; st.checked = false; st.msg = '';
+      if (x.dataset.w==='pool') st.picked.push(i); else st.picked = st.picked.filter(v=>v!==i);
+      render(); const again = el.querySelector(`.sitem[data-i="${i}"]`) || el.querySelector('.sitem'); if (again) again.focus();
+    }));
+    el.querySelector('[data-a="check"]').addEventListener('click', ()=>{
+      const ok = st.picked.every((v,k)=>v===k); record(b.id, b.topic, ok); st.checked = true; st.good = ok;
+      const nRight = st.picked.filter((v,k)=>v===k).length;
+      const wrongs = st.picked.map((v,k)=>[v,k]).filter(([v,k])=>v!==k);
+      st.msg = ok ? `<span class="v">Correct.</span> <div class="teach"><span class="tl">Teaching point</span>${esc(b.explain)}</div>`
+        : `<span class="v">${nRight} of ${b.items.length} in the right place.</span> The red steps are out of order. Read the clues, send them back, and try again.`
+          + (b.hints ? `<ul class="clues">${wrongs.map(([v])=>`<li><b>${esc(b.items[v])}:</b> ${esc(b.hints[v])}</li>`).join('')}</ul>` : '');
+      render(); live(ok ? 'Correct. '+b.explain : `${nRight} of ${b.items.length} in the right place.`);
+    });
+    el.querySelector('[data-a="show"]').addEventListener('click', ()=>{
+      record(b.id, b.topic, false); st.picked = b.items.map((_,i)=>i); st.checked = true; st.good = true;
+      st.msg = `<span class="v">Here is the order.</span>` + (b.hints ? `<ol class="clues">${b.items.map((t,i)=>`<li><b>${esc(t)}:</b> ${esc(b.hints[i])}</li>`).join('')}</ol>` : '') + `<div class="teach"><span class="tl">Teaching point</span>${esc(b.explain)}</div>`; render(); live('Answer shown. '+b.explain);
+    });
+    el.querySelector('[data-a="reset"]').addEventListener('click', ()=>{ st.picked = []; st.checked = false; st.msg = ''; render(); });
+  }
+  render(); return el;
+}
+
+/* ---------- Sorter ---------- */
+function sort(b){
+  const el = document.createElement('div'); el.className = 'block';
+  if (!state.order[b.id]) state.order[b.id] = shuffle(b.items.map((_,i)=>i));
+  const st = state.sort[b.id] || (state.sort[b.id] = { place: {}, sel: null, marks: {} , msg: ''});
+  function render(){
+    el.innerHTML = `<div class="head"><p class="qstem">${esc(b.prompt)}</p><span>${tagsHTML(b.tags)}</span></div>
+      <p class="hint">Tap a card, then tap the box it belongs in. Tap a placed card to move it.</p>
+      <div class="pool" data-bin="pool" aria-label="Cards to sort"></div>
+      <div class="bins">${b.bins.map(x=>`<div class="bin" role="button" tabindex="0" data-bin="${x.id}" aria-label="${esc(x.h)}: ${esc(x.s||'')}"><div><div class="bh">${esc(x.h)}</div>${x.s?`<div class="bs">${esc(x.s)}</div>`:''}</div><div class="items"></div></div>`).join('')}</div>
+      <div class="row"><button class="btn primary" data-a="check">Check</button><button class="btn" data-a="show">Show answers</button><button class="btn" data-a="reset">Reset</button></div>
+      <div class="fb" ${st.msg?'':'hidden'}>${st.msg}</div>`;
+    if (st.msg) $('.fb', el).className = 'fb ' + (st.good?'good':'bad');
+    el.querySelectorAll('[data-bin]').forEach(x=>x.classList.toggle('ready', st.sel!==null && x.dataset.bin!=='pool'));
+    state.order[b.id].forEach(i=>{
+      const where = st.place[i] || 'pool';
+      const host = where==='pool' ? el.querySelector('[data-bin="pool"]') : el.querySelector(`[data-bin="${where}"] .items`);
+      const c = document.createElement('button'); c.className = 'chip' + (st.marks[i] ? ' '+st.marks[i] : ''); c.textContent = b.items[i][0];
+      c.setAttribute('aria-pressed', st.sel===i ? 'true' : 'false');
+      if (st.marks[i]) c.setAttribute('aria-label', b.items[i][0] + (st.marks[i]==='right' ? ', correct' : ', incorrect'));
+      c.addEventListener('click', e=>{ e.stopPropagation(); st.sel = (st.sel===i ? null : i); render(); const f = [...el.querySelectorAll('.chip')].find(z=>z.textContent===b.items[i][0]); if (f) f.focus(); });
+      host.appendChild(c);
+    });
+    el.querySelectorAll('[data-bin]').forEach(x=>{
+      const drop = ()=>{ if (st.sel===null) return; const i = st.sel; if (x.dataset.bin==='pool') delete st.place[i]; else st.place[i] = x.dataset.bin; delete st.marks[i]; st.sel = null; render(); live(`Moved ${b.items[i][0]}.`); };
+      x.addEventListener('click', drop);
+      x.addEventListener('keydown', e=>{ if (e.key==='Enter' || e.key===' ') { e.preventDefault(); drop(); } });
+    });
+    el.querySelector('[data-a="check"]').addEventListener('click', ()=>{
+      let right = 0, placed = 0;
+      b.items.forEach((it,i)=>{ if (st.place[i]) { placed++; const ok = st.place[i]===it[1]; st.marks[i] = ok?'right':'wrong'; if (ok) right++; } });
+      if (placed < b.items.length) { st.good = false; st.msg = `<span class="v">${b.items.length - placed} card(s) still to place.</span> Sort them all, then check.`; render(); live(st.msg.replace(/<[^>]+>/g,'')); return; }
+      const ok = right === b.items.length; record(b.id, b.topic, ok); st.good = ok;
+      const miss = b.items.map((it,i)=>[it,i]).filter(([it,i])=>st.place[i]!==it[1]);
+      st.msg = ok ? `<span class="v">All correct.</span> <div class="teach"><span class="tl">Teaching point</span>${esc(b.explain)}</div>`
+        : `<span class="v">${right} of ${b.items.length} correct.</span> Read why the red cards belong somewhere else, move them, and check again.`
+          + `<ul class="clues">${miss.map(([it,i])=>`<li><b>${esc(it[0])}</b> (you placed it in “${esc(b.bins.find(x=>x.id===st.place[i]).h)}”): ${esc(it[2]||'')}</li>`).join('')}</ul>`;
+      render(); live(st.msg.replace(/<[^>]+>/g,''));
+    });
+    el.querySelector('[data-a="show"]').addEventListener('click', ()=>{
+      record(b.id, b.topic, false); b.items.forEach((it,i)=>{ st.place[i] = it[1]; st.marks[i] = 'right'; });
+      st.good = true; st.msg = `<span class="v">Here are the answers.</span><ul class="clues">${b.items.map(it=>`<li><b>${esc(it[0])}:</b> ${esc(it[2]||'')}</li>`).join('')}</ul><div class="teach"><span class="tl">Teaching point</span>${esc(b.explain)}</div>`; render(); live('Answers shown. '+b.explain);
+    });
+    el.querySelector('[data-a="reset"]').addEventListener('click', ()=>{ st.place = {}; st.marks = {}; st.sel = null; st.msg = ''; render(); });
+  }
+  render(); return el;
+}
+
+
+/* ---------- Matching ---------- */
+function match(b){
+  const el = document.createElement('div'); el.className = 'block';
+  if (!state.order[b.id]) state.order[b.id] = { t: shuffle(b.pairs.map((_,i)=>i)), d: shuffle(b.pairs.map((_,i)=>i)) };
+  const ord = state.order[b.id];
+  const st = state.match[b.id] || (state.match[b.id] = { link: {}, sel: null, marks: {}, msg: '', good: false, recorded: false });
+  function render(){
+    const termOfDef = {}; Object.entries(st.link).forEach(([ti,di])=>termOfDef[di] = +ti);
+    el.innerHTML = `<div class="head"><p class="qstem">${esc(b.title)}</p></div>
+      <p class="hint">Tap a term, then tap the definition that matches it. Tap a matched definition to undo it.</p>
+      <div class="match">
+        <div class="mcol" role="group" aria-label="Terms">${ord.t.map(i=>{
+          const linked = i in st.link; const n = linked ? ord.d.indexOf(st.link[i]) + 1 : '';
+          return `<button class="mterm ${st.marks[i]||''}" data-t="${i}" aria-pressed="${st.sel===i}">${esc(b.pairs[i][0])}${linked?`<span class="mnum" aria-label="matched to definition ${n}">${n}</span>`:''}</button>`; }).join('')}</div>
+        <div class="mcol" role="group" aria-label="Definitions">${ord.d.map((i,k)=>{
+          const ti = termOfDef[i]; const has = ti !== undefined;
+          return `<button class="mdef ${has && st.marks[ti] ? st.marks[ti] : ''} ${has?'linked':''}" data-d="${i}"><span class="mnum">${k+1}</span><span>${esc(b.pairs[i][1])}${has?`<span class="mlink">Matched: ${esc(b.pairs[ti][0])}</span>`:''}</span></button>`; }).join('')}</div>
+      </div>
+      <div class="row"><button class="btn primary" data-a="check">Check</button><button class="btn" data-a="show">Show answers</button><button class="btn" data-a="reset">Reset</button></div>
+      <div class="fb" ${st.msg?'':'hidden'}>${st.msg}</div>`;
+    if (st.msg) $('.fb', el).className = 'fb ' + (st.good?'good':'bad');
+    el.querySelectorAll('.mterm').forEach(x=>x.addEventListener('click', ()=>{
+      const i = +x.dataset.t; st.sel = (st.sel===i ? null : i); render();
+      const f = el.querySelector(`.mterm[data-t="${i}"]`); if (f) f.focus();
+      if (st.sel!==null) live(`${b.pairs[i][0]} selected. Now choose a definition.`);
+    }));
+    el.querySelectorAll('.mdef').forEach(x=>x.addEventListener('click', ()=>{
+      const di = +x.dataset.d;
+      const owner = Object.keys(st.link).find(ti=>st.link[ti]===di);
+      if (st.sel===null) { if (owner!==undefined) { delete st.link[owner]; delete st.marks[owner]; st.msg=''; render(); live('Match removed.'); } return; }
+      if (owner!==undefined) { delete st.link[owner]; delete st.marks[owner]; }
+      st.link[st.sel] = di; delete st.marks[st.sel]; const tname = b.pairs[st.sel][0]; st.sel = null; st.msg = ''; render();
+      live(`${tname} matched to definition ${ord.d.indexOf(di)+1}.`);
+      const nx = el.querySelector('.mterm:not(:has(.mnum))') || el.querySelector('[data-a="check"]'); if (nx) nx.focus();
+    }));
+    el.querySelector('[data-a="check"]').addEventListener('click', ()=>{
+      const n = Object.keys(st.link).length;
+      if (n < b.pairs.length) { st.good = false; st.msg = `<span class="v">${b.pairs.length - n} term(s) still to match.</span> Match them all, then check.`; render(); live(`${b.pairs.length - n} terms still to match.`); return; }
+      let right = 0; const wrong = [];
+      b.pairs.forEach((p,i)=>{ const ok = st.link[i]===i; st.marks[i] = ok?'right':'wrong'; if (ok) right++; else wrong.push(i); if (!st.recorded) record(b.id+'-'+i, p[2], ok); });
+      st.recorded = true;
+      st.good = right === b.pairs.length;
+      st.msg = st.good
+        ? `<span class="v">All ${right} correct.</span><ul class="clues">${b.pairs.map(p=>`<li><b>${esc(p[0])}:</b> ${esc(p[3])}</li>`).join('')}</ul>`
+        : `<span class="v">${right} of ${b.pairs.length} correct.</span> Read why the red ones don’t fit, then re-match and check again.<ul class="clues">${wrong.map(i=>{ const chosen = b.pairs[st.link[i]]; return `<li><b>${esc(b.pairs[i][0])}</b>: you chose “${esc(chosen[1])}.” That describes <b>${esc(chosen[0])}</b>. ${esc(b.pairs[i][0])} means: ${esc(b.pairs[i][1].charAt(0).toLowerCase()+b.pairs[i][1].slice(1))}. <span class="hint">${esc(b.pairs[i][3])}</span></li>`; }).join('')}</ul>`;
+      render(); live(st.good ? 'All correct.' : `${right} of ${b.pairs.length} correct.`);
+    });
+    el.querySelector('[data-a="show"]').addEventListener('click', ()=>{
+      if (!st.recorded) { b.pairs.forEach((p,i)=>record(b.id+'-'+i, p[2], false)); st.recorded = true; }
+      b.pairs.forEach((p,i)=>{ st.link[i] = i; st.marks[i] = 'right'; }); st.sel = null; st.good = true;
+      st.msg = `<span class="v">Here are the matches.</span><ul class="clues">${b.pairs.map(p=>`<li><b>${esc(p[0])}:</b> ${esc(p[1])}. <span class="hint">${esc(p[3])}</span></li>`).join('')}</ul>`;
+      render(); live('Answers shown.');
+    });
+    el.querySelector('[data-a="reset"]').addEventListener('click', ()=>{ st.link = {}; st.marks = {}; st.sel = null; st.msg = ''; render(); });
+  }
+  render(); return el;
+}
+
+/* ---------- Confidence ---------- */
+function confidence(b){
+  const el = document.createElement('div'); el.className = 'block';
+  const store = state.conf[b.when];
+  const intro = b.when==='before' ? 'Before you start: how confident are you with each topic?' : 'Now that you’ve worked through it: how confident are you?';
+  el.innerHTML = `<p class="qstem">${intro}</p>
+    <div class="scale-legend" aria-hidden="true"><span>1 = I still mix it up</span><span>5 = I could teach it</span></div>
+    <div class="conf">${Object.entries(TOPICS).map(([k,v])=>`<div class="crow"><span id="cf-${b.when}-${k}">${esc(v)}</span>
+      <div class="scale" role="group" aria-labelledby="cf-${b.when}-${k}">${[1,2,3,4,5].map(n=>`<button data-k="${k}" data-n="${n}" aria-pressed="${store[k]===n}" aria-label="${n} of 5">${n}</button>`).join('')}</div></div>`).join('')}</div>`;
+  el.querySelectorAll('.scale button').forEach(x=>x.addEventListener('click', ()=>{
+    store[x.dataset.k] = +x.dataset.n;
+    el.querySelectorAll(`.scale button[data-k="${x.dataset.k}"]`).forEach(y=>y.setAttribute('aria-pressed', y===x ? 'true':'false'));
+    if (b.when==='after') renderSummary();
+  }));
+  return el;
+}
+
+/* ---------- Summary ---------- */
+let summaryEl = null;
+function totals(){
+  const t = {}; Object.keys(TOPICS).forEach(k=>t[k] = { n:0, ok:0, total:0 });
+  STEPS.forEach(s=>s.blocks.forEach(b=>{ if (b.topic) t[b.topic].total++; if (b.type==='match') b.pairs.forEach(p=>t[p[2]].total++); }));
+  Object.values(state.first).forEach(r=>{ t[r.topic].n++; if (r.ok) t[r.topic].ok++; });
+  return t;
+}
+function renderSummary(){
+  if (!summaryEl) return;
+  const t = totals();
+  const rows = Object.entries(TOPICS).map(([k,v])=>{
+    const r = t[k]; const pct = r.n ? r.ok / r.n : null;
+    const b = state.conf.before[k], a = state.conf.after[k];
+    let flag = '';
+    if (r.n && b >= 4 && pct < .7) flag = '<span class="flag">Felt sure, but missed: study this first</span>';
+    else if (r.n && pct < .7) flag = '<span class="flag">Review this</span>';
+    else if (r.n && pct >= .7 && b && b <= 2) flag = '<span class="flag ok">Better than you thought</span>';
+    else if (r.n) flag = '<span class="flag ok">On track</span>';
+    return `<tr><td>${esc(v)}</td><td>${b||'–'}</td><td>${a||'–'}</td><td>${r.n ? `${r.ok} of ${r.n}` : 'Not tried yet'}${r.n && r.n < r.total ? ` <span class="hint">(${r.total - r.n} not tried)</span>` : ''}</td><td>${flag}</td></tr>`;
+  }).join('');
+  summaryEl.innerHTML = `<p class="qstem">Your first tries, by topic</p>
+    <div class="tablewrap"><table class="sum"><thead><tr><th scope="col">Topic</th><th scope="col">Confidence before</th><th scope="col">Confidence now</th><th scope="col">Correct on first try</th><th scope="col">What it means</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="hint">Only your first answer to each question counts here. Nothing is saved or sent anywhere.</p>`;
+}
+function summary(){ const el = document.createElement('div'); el.className = 'block'; summaryEl = el; renderSummary(); return el; }
+
+/* ---------- Steps ---------- */
+const rail = $('#rail'), stage = $('#stage');
+function renderRail(){
+  rail.innerHTML = STEPS.map((s,i)=>`<button data-i="${i}" ${i===state.step?'aria-current="step"':''}><span class="n">${i+1}</span>${esc(s.rail)}</button>`).join('');
+  rail.querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>go(+b.dataset.i)));
+}
+function go(i){
+  state.step = Math.max(0, Math.min(STEPS.length-1, i));
+  const s = STEPS[state.step]; summaryEl = null;
+  stage.innerHTML = '';
+  const wrap = document.createElement('div'); wrap.className = 'step';
+  wrap.innerHTML = `<div class="eyebrow">${esc(s.eyebrow)}</div>${state.step===0?`<h1 tabindex="-1">${esc(s.title)}</h1>`:`<h2 tabindex="-1">${esc(s.title)}</h2>`}`;
+  s.blocks.forEach(b=>{
+    if (b.type==='html') { const d = document.createElement('div'); d.innerHTML = b.html; wrap.appendChild(d); }
+    else if (b.type==='mcq') wrap.appendChild(mcq(b));
+    else if (b.type==='seq') wrap.appendChild(seq(b));
+    else if (b.type==='sort') wrap.appendChild(sort(b));
+    else if (b.type==='match') wrap.appendChild(match(b));
+    else if (b.type==='confidence') wrap.appendChild(confidence(b));
+    else if (b.type==='summary') wrap.appendChild(summary());
+  });
+  stage.appendChild(wrap);
+  renderRail();
+  $('#count').textContent = `Step ${state.step+1} of ${STEPS.length}`;
+  $('#back').disabled = state.step===0;
+  $('#next').textContent = state.step===STEPS.length-1 ? 'Finished' : 'Next →';
+  $('#next').disabled = state.step===STEPS.length-1;
+  const h = wrap.querySelector('h1,h2'); if (h) h.focus({preventScroll:true});
+  window.scrollTo(0,0);
+  if (window.scormStep) window.scormStep(state.step, STEPS.length);
+}
+$('#back').addEventListener('click', ()=>go(state.step-1));
+$('#next').addEventListener('click', ()=>go(state.step+1));
+go(0);
+})();
+</script>
+<style id="reviewer-feedback-style">
+.reviewer-feedback-link{position:fixed;right:18px;bottom:24px;z-index:40;display:flex;flex-direction:column;gap:2px;padding:12px 16px;background:#302d75;color:#fff!important;border:2px solid #f2e2a3;border-radius:12px;box-shadow:0 4px 18px #24234440;text-decoration:none;font:700 15px/1.4 system-ui,sans-serif}
+.reviewer-feedback-link small{font-size:11px;font-weight:500;color:#fff}
+.reviewer-feedback-link:hover{background:#45438d}.reviewer-feedback-link:focus-visible{outline:3px solid #a84b14;outline-offset:4px}
+body{padding-bottom:100px}
+@media(max-width:600px){.reviewer-feedback-link{right:10px;bottom:12px;padding:10px 12px;font-size:14px}}
+@media print{.reviewer-feedback-link{display:none}}
+</style><a class="reviewer-feedback-link" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=GUsqSzXRDkKLsrHNI4mYzGBD0rUWEWNFvPF-3Q-HW29UNUdWTzY2WlI1NDFJUUVNNE85VUNIN1U4US4u" target="_blank" rel="noopener noreferrer" aria-label="Reviewer Feedback (opens Microsoft Forms in a new tab)"><span>Reviewer Feedback ↗</span><small>For prototype reviewers</small></a></body>
+</html>

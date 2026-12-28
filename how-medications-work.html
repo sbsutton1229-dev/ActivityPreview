@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 2 · How Medications Work</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+body{margin:0}[hidden]{display:none!important}
+:root{
+  --bg:#f3f5f8; --surface:#fff; --ink:#16202b; --muted:#536071; --line:#d3dae3;
+  --sym:#b5382c; --para:#2d5c9c; --accent:#d99a00; --accent-ink:#7a5600;
+  --good:#2b7a4b; --good-bg:#e3f2e8; --bad:#b5382c; --bad-bg:#f8e4e1; --side:#9a5b00; --side-bg:#fdf0d8;
+  --chip:#eef1f5; --sel:#ffe7a3;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0f141b; --surface:#171f29; --ink:#e7ecf2; --muted:#9ba8b8; --line:#2b3644;
+  --sym:#ef7a6d; --para:#6f9ce0; --accent:#f0b429; --accent-ink:#f6cf6a;
+  --good:#5cc489; --good-bg:#16301f; --bad:#ef7a6d; --bad-bg:#3a1c19; --side:#f0b429; --side-bg:#3a2d12;
+  --chip:#222c38; --sel:#5a4a12; color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 16px 32px;display:flex;flex-direction:column;gap:16px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px}
+.brand{font-family:var(--display);font-weight:800;font-size:1.35rem}
+.brand small{display:block;font-family:var(--body);font-weight:400;font-size:.9rem;color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:700}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.small{padding:4px 10px;font-size:.88rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+nav.rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+nav.rail button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.9rem;display:flex;gap:6px;align-items:center;white-space:nowrap}
+nav.rail button .n{font-family:var(--display);font-weight:800;color:var(--muted)}
+nav.rail button[aria-current="step"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.rail button[aria-current="step"] .n{color:var(--bg)}
+main.stage{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,32px);min-height:60vh}
+footer.nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.count{color:var(--muted);font-weight:700}
+.step{display:flex;flex-direction:column;gap:18px}
+.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;font-weight:700;color:var(--muted)}
+h1,h2{font-family:var(--display);font-weight:800;letter-spacing:-.015em;line-height:1.1;margin:0}
+h1{font-size:clamp(2rem,5vw,3.2rem)} h2{font-size:clamp(1.5rem,3.4vw,2.2rem)}
+h3{font-family:var(--display);font-weight:600;font-size:1.2rem;margin:0}
+p{margin:0;max-width:70ch}
+.lead{font-size:1.15rem;color:var(--muted)}
+.hint{color:var(--muted);font-size:.95rem}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stack{display:flex;flex-direction:column;gap:10px}
+.note{border-left:6px solid var(--accent);background:var(--chip);border-radius:0 12px 12px 0;padding:12px 16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.goal{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+.goal b{font-family:var(--display)}
+/* receptor cards */
+.rcard{border:1.5px solid var(--line);border-left-width:8px;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--surface)}
+.rcard.sym{border-left-color:var(--sym)} .rcard.para{border-left-color:var(--para)} .rcard.both{border-left-color:var(--muted)}
+.rcard .k{font-family:var(--display);font-weight:800;font-size:1.25rem}
+.rcard .div{font-size:.85rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.rcard[data-open="false"] .a{display:none}
+.rcard[data-open="false"]::after{content:"Tap to reveal where it is and what it does";font-size:.85rem;color:var(--muted)}
+.rcard ul{margin:0;padding-left:20px}
+/* MCQ */
+.q{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.q .stem{font-weight:700}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--muted)}
+.opt.right{background:var(--good-bg);border-color:var(--good)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{border-radius:10px;padding:10px 12px;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--good-bg)} .fb.no{background:var(--bad-bg)}
+.fb b{display:block}
+/* switchboard */
+.druglist{display:flex;flex-wrap:wrap;gap:8px}
+.drug{border:1.5px solid var(--line);background:var(--chip);border-radius:999px;padding:7px 14px;font-weight:700}
+.drug[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.drug .done{font-weight:400;font-size:.85rem;margin-left:4px}
+.profile{border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.profile .k{font-family:var(--display);font-weight:800;font-size:1.3rem}
+.organs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.organ{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;background:var(--surface);display:flex;flex-direction:column;gap:4px;min-height:70px}
+.organ .on{font-weight:700}
+.organ[aria-pressed="true"]{border-color:var(--accent);background:var(--sel)}
+.organ.hit-i{border-color:var(--good);background:var(--good-bg)}
+.organ.hit-s{border-color:var(--side);background:var(--side-bg)}
+.organ.miss{border-style:dashed}
+.organ.false{border-color:var(--bad);background:var(--bad-bg)}
+.organ .eff{font-size:.95rem}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.8rem;font-weight:700;border:1.5px solid var(--line);background:var(--chip);width:max-content}
+.tag.i{background:var(--good-bg);border-color:var(--good)} .tag.s{background:var(--side-bg);border-color:var(--side)}
+.tag.x{background:var(--bad-bg);border-color:var(--bad)}
+/* sorter */
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:1.5px dashed var(--line);border-radius:12px}
+.chip{border:1.5px solid var(--line);background:var(--chip);border-radius:999px;padding:7px 14px;text-align:left}
+.chip[aria-pressed="true"]{background:var(--sel);border-color:var(--accent)}
+.chip.right{background:var(--good-bg);border-color:var(--good)}
+.chip.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.bin{border:1.5px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:150px;background:var(--bg);cursor:pointer}
+.bin.ready{border-color:var(--accent)}
+.bin .bh{font-family:var(--display);font-weight:800}
+.bin .bs{font-size:.88rem;color:var(--muted)}
+.bin .items{display:flex;flex-wrap:wrap;gap:8px}
+.whys{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+/* compare */
+.cmp{width:100%;border-collapse:collapse}
+.cmp th,.cmp td{border-bottom:1.5px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.cmp thead th{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.scroll{width:100%;overflow-x:auto}
+textarea{width:100%;min-height:90px;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px}
+label.rq{font-weight:700;display:block;margin-bottom:6px}
+/* summary */
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.sum-box{border:1.5px solid var(--line);border-left-width:6px;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.sum-box.good{border-left-color:var(--good)} .sum-box.gap{border-left-color:var(--accent)}
+.sum-box ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.refl{border:1.5px solid var(--line);border-radius:10px;padding:10px 14px}
+.refl .rt{white-space:pre-wrap}
+.refl .blank{color:var(--muted);font-style:italic}
+.print-only{display:none}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--ink:#000;--muted:#444;--line:#999;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  nav.rail,footer.nav,.noprint{display:none!important}
+  .print-only{display:block}
+  main.stage{border:none;padding:0;min-height:0}
+  .sum-box,.refl{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<script>
+(function(){
+  function findAPI(w){ var n=0; while(w && !w.API && w.parent && w.parent!==w && n<10){ w=w.parent; n++; } return w && w.API ? w.API : null; }
+  var api = findAPI(window) || (window.opener ? findAPI(window.opener) : null);
+  var done = false;
+  if (api) { try { api.LMSInitialize(""); var st = api.LMSGetValue("cmi.core.lesson_status");
+    if (st !== "completed") { api.LMSSetValue("cmi.core.lesson_status","incomplete"); api.LMSCommit(""); } } catch(e){} }
+  window.scormStep = function(i, total){
+    if (!api || done) return;
+    if (i === total - 1) { try { api.LMSSetValue("cmi.core.lesson_status","completed"); api.LMSCommit(""); done = true; } catch(e){} }
+  };
+  var finished = false;
+  function finish(){ if (api && !finished) { finished = true; try { api.LMSCommit(""); api.LMSFinish(""); } catch(e){} } }
+  window.addEventListener("pagehide", finish); window.addEventListener("beforeunload", finish);
+})();
+</script><style>
+.lab{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}}
+.cellbox{width:100%;max-width:560px;margin:0 auto;touch-action:none}
+.cellbox svg{width:100%;height:auto;display:block}
+.membrane{fill:#f6dfe3;stroke:#e2b36a;stroke-width:16}
+@media (prefers-color-scheme: dark){.membrane{fill:#3a2a2f;stroke:#8a6a3a}}
+.inner{fill:none;stroke:#e9c88a;stroke-width:3;stroke-dasharray:3 7}
+.site{cursor:pointer}
+.site .shape{stroke:#16202b;stroke-width:2.5}
+.site.g .shape{fill:#2f9e44}.site.b .shape{fill:#2f6fd6}.site.y .shape{fill:#f2c200}.site.r .shape{fill:#d9412b}
+.site:focus-visible .ring,.site.over .ring{stroke:var(--accent);stroke-width:5;opacity:1}
+.site .ring{fill:none;stroke:transparent;stroke-width:5;opacity:0}
+.site.want .ring{stroke:var(--good);opacity:1;stroke-dasharray:6 5}
+.mol{fill:#7b3fbf;stroke:#fff;stroke-width:3}
+.mol-label{fill:#fff;font:700 13px var(--body);pointer-events:none}
+.ctext{fill:var(--muted);font:700 15px var(--body)}
+.tray{border:2px dashed var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.tray .th{font-family:var(--display);font-weight:800;font-size:1.15rem}
+.molecules{display:flex;flex-wrap:wrap;gap:10px;min-height:52px}
+.mbtn{width:46px;height:46px;border-radius:50%;background:#7b3fbf;border:3px solid #fff;box-shadow:0 0 0 2px #7b3fbf;color:#fff;font-weight:800;touch-action:none;cursor:grab}
+.mbtn[aria-pressed="true"]{box-shadow:0 0 0 4px var(--accent)}
+.drag-ghost{position:fixed;width:46px;height:46px;border-radius:50%;background:#7b3fbf;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none;z-index:99;transform:translate(-50%,-50%);color:#fff;font-weight:800;display:grid;place-items:center}
+.chip-ghost{position:fixed;pointer-events:none;z-index:99;transform:translate(-50%,-50%);max-width:260px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.legend{display:grid;grid-template-columns:1fr;gap:6px;font-size:.95rem}
+.legend div{display:flex;gap:8px;align-items:center}
+.sw{width:20px;height:20px;flex:0 0 20px;border:2px solid #16202b}
+.sw.g{background:#2f9e44;border-radius:6px 6px 10px 10px}.sw.b{background:#2f6fd6}.sw.y{background:#f2c200;clip-path:polygon(0 0,35% 0,50% 35%,65% 0,100% 0,62% 55%,62% 100%,38% 100%,38% 55%);border:none}.sw.r{background:#d9412b;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%);border:none}
+.feel{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.feel ul{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.tag.b{background:var(--chip)}
+.counts{font-size:.95rem}
+.counts td,.counts th{padding:4px 8px}
+.chunk{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.chunk .cn{font-family:var(--display);font-weight:800;color:var(--muted);font-size:.9rem;text-transform:uppercase;letter-spacing:.06em}
+.medcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.medcard{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.medcard b{font-family:var(--display);font-size:1.1rem}
+.locked{opacity:.45;pointer-events:none}
+.big2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.pkpd{border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--bg)}
+.pkpd .k{font-family:var(--display);font-weight:800;font-size:1.3rem}
+
+.anim{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.anim svg{width:100%;height:auto;max-height:300px;display:block}
+.anim .cap{font-weight:700;min-height:3em}
+.ak{transition:transform .9s cubic-bezier(.4,.1,.2,1), opacity .5s;transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion: reduce){.ak{transition:none}}
+.lockbody{stroke:#16202b;stroke-width:3}
+.shackle{fill:none;stroke:#7a8594;stroke-width:12;stroke-linecap:round}
+.keyhole{fill:#16202b}
+.keytxt{font:700 15px var(--body);fill:var(--ink)}
+.locklbl{font:700 15px var(--body);fill:#fff}
+.burst{font:800 20px var(--display);fill:var(--bad)}
+.okmsg{font:800 20px var(--display);fill:var(--good)}
+/* journey */
+.stn{fill:var(--surface);stroke:var(--line);stroke-width:2.5}
+.stnl{font:800 15px var(--display);fill:var(--ink)}
+.stns{font:700 12px var(--body);fill:var(--muted)}
+.pipe{stroke:var(--line);stroke-width:6;fill:none;stroke-linecap:round}
+.dot{fill:#7b3fbf;stroke:#fff;stroke-width:2.5}
+.alb{fill:#f2c200;stroke:#16202b;stroke-width:2}
+/* bars */
+.barrow{display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:center}
+.bar{height:22px;border-radius:6px;background:var(--chip);overflow:hidden;border:1.5px solid var(--line)}
+.bar span{display:block;height:100%;background:#7b3fbf}
+.bar span.ghost{background:repeating-linear-gradient(45deg,#c9b3e6,#c9b3e6 6px,transparent 6px,transparent 12px)}
+/* chart */
+.chart{border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.chart svg{width:100%;height:auto;display:block}
+.ax{stroke:var(--muted);stroke-width:1.5}
+.axl{font:700 12px var(--body);fill:var(--muted)}
+.zone-t{fill:#d9412b;opacity:.12}.zone-g{fill:#2f9e44;opacity:.12}
+.zl{font:700 12px var(--body)}
+.curve{fill:none;stroke-width:3.5;stroke-linejoin:round}
+.curve.dim{opacity:.18}
+.curve.sel{stroke-dasharray:1;stroke-dashoffset:1}.curve.sel.drawn{stroke-dashoffset:0;transition:stroke-dashoffset 2.2s ease}
+@media (prefers-reduced-motion: reduce){.curve.sel.drawn{transition:none}}
+.mk{font:700 12px var(--body);fill:var(--ink)}
+.routes{display:flex;flex-wrap:wrap;gap:8px}
+.hl{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;align-items:end;height:130px}
+.hl div{background:#7b3fbf;border-radius:6px 6px 0 0;opacity:.25;position:relative}
+.hl div.on{opacity:1}
+.hl-l{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;text-align:center;font-size:.85rem;color:var(--muted)}
+input[type=range]{width:100%;accent-color:#7b3fbf}
+/* relay */
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;border:1.5px dashed var(--line);border-radius:12px}
+.chip{border:1.5px solid var(--line);background:var(--chip);border-radius:12px;padding:8px 12px;text-align:left;max-width:320px;touch-action:none;cursor:grab}
+.chip[aria-pressed="true"]{background:var(--sel);border-color:var(--accent)}
+.chip.right{background:var(--good-bg);border-color:var(--good)}
+.chip.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.stations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:860px){.stations{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.station{border:1.5px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:150px;background:var(--bg);cursor:pointer}
+.station.over,.station.ready{border-color:var(--accent);background:var(--sel)}
+.station .bh{font-family:var(--display);font-weight:800;font-size:1.1rem}
+.station .bs{font-size:.85rem;color:var(--muted)}
+.station .items{display:flex;flex-direction:column;gap:6px}
+.pred{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.pred .pt{font-weight:700}
+</style>
+</head>
+<body><nav aria-label="Activity navigation" style="padding:10px clamp(16px,4vw,48px);background:#efecfa;border-bottom:1px solid #c7cedc"><a href="./index.html" style="display:inline-block;padding:6px 10px;color:#302d75;font:700 16px/1.5 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px">← Return to home page</a></nav>
+<div class="wrap" id="app">
+  <header class="top">
+    <div class="brand">How Medications Work: PK, PD &amp; Selectivity<small>NURS 711 · Module 2 Homework · Medicines you already know</small></div>
+  </header>
+  <nav class="rail" id="rail" aria-label="Activity steps"></nav>
+  <main class="stage" id="stage" aria-live="polite"></main>
+  <footer class="nav">
+    <button class="btn" id="back">← Back</button>
+    <span class="count" id="count"></span>
+    <button class="btn primary" id="next">Next →</button>
+  </footer>
+</div>
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const QUIZ='Module 2 Homework Reflection: How Medications Work';
+const T=(()=>{ const SK='hmw711-results'; let d={r:{},n:{},p:{}};
+  try{ const s=JSON.parse(sessionStorage.getItem(SK)||'null'); if(s&&s.r) d=Object.assign({r:{},n:{},p:{}},s); }catch(e){}
+  const save=()=>{ try{ sessionStorage.setItem(SK,JSON.stringify(d)); }catch(e){} };
+  return {rec(sec,i,v){ const s=d.r[sec]||(d.r[sec]={}); if(!(i in s)){ s[i]=v; save(); } }, get:sec=>d.r[sec]||{},
+   note(id,v){ d.n[id]=v; save(); }, notes:()=>d.n, place(k,v){ d.p[k]=v; save(); }, places:()=>d.p, clear(){ d={r:{},n:{},p:{}}; save(); }}; })();
+
+/* ================= CONTENT ================= */
+const PKQ=[
+ {pos:2, s:'Pharmacokinetics (PK) is best described as…', o:['What the drug does to the body, such as its effects and side effects','What the body does to the drug: absorption, distribution, metabolism, excretion','How a drug binds to its receptor and turns it on or blocks it','How strongly a drug works compared with other drugs in its class'], a:1,
+  fb:['That is pharmacodynamics (PD). PK is the other direction: the body acting on the drug.','','Receptor binding is PD. PK is the journey: getting in, getting around, getting changed, getting out.','How strongly a drug works is efficacy or potency, which are PD ideas.'],
+  why:'PK = the body moving and handling the drug (ADME). PD = the drug acting on the body.'},
+ {pos:0, s:'Morphine is an opioid pain medicine that can be given by mouth or IV. Why does an oral dose of morphine need to be about three times larger than an IV dose for the same pain relief?', o:['Stomach acid destroys most of the morphine before it can be absorbed','The liver breaks down much of the oral dose before it reaches the body','Oral morphine binds more tightly to albumin, so less of it is free','The kidneys excrete oral drugs faster than drugs given IV'], a:1,
+  fb:['Morphine survives the stomach and is absorbed. The loss happens one stop later. Replay the animation.','','Protein binding is the same no matter how the drug got into the blood. The difference happens before it reaches the blood.','Once a drug is in the blood, the kidneys clear it the same way regardless of route.'],
+  why:'Oral drug passes through the liver first (first-pass effect). IV drug skips the gut and liver and goes straight into the bloodstream.'},
+ {pos:3, s:'A client has a low albumin level and takes a drug that is highly protein-bound. What happens?', o:['Less drug can travel in the blood, so less reaches the tissues','More of the drug is free, so the effect and the risk of toxicity go up','The drug is bound more tightly to the albumin that is left, so the effect goes down','The total drug level drops, so the dose needs to be increased'], a:1,
+  fb:['Albumin is a holding seat, not a delivery truck. Free drug travels and works on its own.','','The remaining albumin cannot hold extra drug. Fewer seats means more drug left standing (free).','The total may look normal. The FREE part is what goes up, and that is the part that acts.'],
+  why:'Only free drug can leave the blood and reach receptors. Less albumin means fewer "seats," so more drug is free and active.'}
+];
+const TIMEQ=[
+ {pos:3, s:'Morphine is an opioid pain medicine; too much causes oversedation and slowed breathing. A client swallows a morphine tablet. When is the risk of oversedation and slowed breathing usually highest?', o:['At onset, when the drug first starts to work','Around the peak, when the drug level is highest','Near the end of the duration, as the drug wears off','About one half-life after the drug is fully gone'], a:1,
+  fb:['At onset the level is just reaching the therapeutic range. It keeps rising after that.','','As the drug wears off the level is falling, so effects are getting weaker.','After the drug is gone there is nothing left to cause an effect.'],
+  why:'Peak = highest level = strongest effect and the highest risk of side effects. That is a key time to assess the client.'},
+ {keep:true, s:'A drug has a half-life of 6 hours. A client receives 200 mg. About how much is left in the body after 18 hours?', o:['100 mg','50 mg','25 mg','12.5 mg'], a:2,
+  fb:['100 mg is what is left after ONE half-life (6 hours). 18 hours is more than that.','50 mg is after two half-lives (12 hours). Count how many 6-hour periods fit in 18 hours.','','12.5 mg is after four half-lives (24 hours). Count again: 18 ÷ 6 = ?'],
+  why:'18 hours = 3 half-lives: 200 → 100 → 50 → 25 mg.'},
+ {pos:0, s:'Drug A has a long half-life. Drug B has a short half-life. Which statement is true?', o:['Drug A is usually given more often, because it stays in the body longer','Drug B is usually given more often, and its effect wears off sooner','Drug A always has a stronger effect, because more of it stays in the body','Drug B is safer in kidney disease, because it leaves the body quickly'], a:1,
+  fb:['A drug that stays longer needs FEWER doses, not more. More doses would make it build up.','','Half-life tells you how long a drug lasts, not how strong it is. Strength is a PD idea (efficacy, potency).','If the kidneys are impaired, a short half-life can become a long one. Kidney disease is a risk for both.'],
+  why:'Short half-life = leaves quickly = shorter duration = more frequent doses. Long half-life = lasts longer and can build up if elimination slows.'}
+];
+const STN={A:['Absorption','Getting into the blood'],D:['Distribution','Traveling to tissues'],M:['Metabolism','Being chemically changed (liver)'],E:['Excretion','Leaving the body (kidneys)']};
+const RELAY=[
+ {id:'c0',t:'Client has liver cirrhosis (a badly scarred liver). The drug\'s label says it is broken down mainly by the liver.',st:'M',dir:'up',why:'Fewer working liver enzymes, so the drug is inactivated slowly and builds up. Watch for toxicity; the dose may need to be lowered.'},
+ {id:'c1',t:'Client has chronic kidney disease. The drug\'s label says it is removed from the body mainly by the kidneys, in urine.',st:'E',dir:'up',why:'The drug is not cleared between doses, so each dose stacks on the last. Monitor kidney labs (creatinine, GFR) and signs of toxicity.'},
+ {id:'c2',t:'Older adult with weeks of poor eating and a low albumin level. She takes warfarin, a blood thinner taken by mouth that travels almost entirely bound to albumin.',st:'D',dir:'up',why:'Fewer albumin "seats," so more free drug. With warfarin, that means a higher risk of bleeding even at the same dose.'},
+ {id:'c3',t:'Client drinks a lot of grapefruit juice with a blood pressure pill taken by mouth. The pill\'s label warns: avoid grapefruit.',st:'M',dir:'up',why:'Grapefruit blocks the gut-wall enzymes that normally break down part of the dose during first pass. More drug gets through: low BP, dizziness.'},
+ {id:'c4',t:'Client takes levothyroxine (a thyroid hormone pill taken by mouth once a day) with breakfast.',st:'A',dir:'down',why:'Food reduces how much levothyroxine is absorbed. Teach: take it on an empty stomach, 30 to 60 minutes before breakfast.'},
+ {id:'c5',t:'Client takes an oral antibiotic whose label says to avoid antacids and dairy, but swallows it with an antacid and milk.',st:'A',dir:'down',why:'Calcium, magnesium, and aluminum bind the antibiotic in the gut, so less is absorbed. Separate the doses by a few hours.'},
+ {id:'c6',t:'Client in shock receives an IM (intramuscular: injected into a muscle) injection. Blood flow to the muscle is very low.',st:'A',dir:'down',why:'Absorption depends on blood flow at the site. Poor perfusion means slow, unpredictable absorption. That is why IV is preferred in shock.'}
+];
+
+const TYPES={
+ g:{h:'Green cup · H1 in the body (periphery)', short:'Allergy relief', feel:'Less sneezing, itching, and runny nose'},
+ b:{h:'Blue block · H1 deep in the brain', short:'Alertness', feel:'Drowsy, slower reactions'},
+ y:{h:'Yellow Y · H1 in the brainstem (CTZ)', short:'Vomiting center', feel:'Less nausea and motion sickness'},
+ r:{h:'Red cross · Muscarinic (cholinergic)', short:'Cholinergic', feel:'Dry mouth, blurred vision, constipation, trouble urinating'}
+};
+const ORDER=['g','b','y','r'];
+const MEDS=[
+ {n:'Diphenhydramine',b:'Benadryl',who:'Jordan takes diphenhydramine for itchy hives before bed.',key:{g:3,b:3,y:1,r:2},role:{g:'i',b:'s',y:'x',r:'s'},
+  note:'Diphenhydramine is not selective. It crosses into the brain and also blocks muscarinic receptors.'},
+ {n:'Loratadine',b:'Claritin',who:'Sam takes loratadine every morning for seasonal allergies before class.',key:{g:3,b:0,y:0,r:0},role:{g:'i'},
+  note:'Loratadine is selective. It stays mostly in the body and barely enters the brain, which is why the box says "non-drowsy."'},
+ {n:'Promethazine',b:'Phenergan',who:'Ana receives promethazine for nausea after surgery.',key:{g:1,b:3,y:3,r:2},role:{g:'x',b:'s',y:'i',r:'s'},
+  note:'Promethazine is given for its brainstem effect. Its drowsiness and drying effects come along with it.'}
+];
+const ROLE={i:['i','Intended'],s:['s','Side effect'],x:['b','Extra effect']};
+
+const PDQ=[
+ {pos:2, s:'Histamine turns the H1 receptor on. An antihistamine sits in the receptor and keeps histamine out. The antihistamine is a(n)…', o:['Agonist, because it binds to the H1 receptor','Antagonist, because it binds without turning the receptor on','Partial agonist, because it turns the receptor on only a little','Enzyme, because it breaks down histamine before it binds'], a:1,
+  fb:['Agonists and antagonists BOTH bind. What matters is whether the receptor turns on.','','A partial agonist still turns the receptor on a little. An antihistamine turns it on not at all.','Antihistamines do not destroy histamine. They block its receptor, like gum in a lock.'],
+  why:'Agonist = turns the receptor on (like a doorbell press). Antagonist = blocks it (like gum in a lock).'},
+ {pos:1, s:'Why does diphenhydramine (Benadryl) make many people sleepy, while loratadine (Claritin) usually does not?', o:['Diphenhydramine blocks more H1 receptors in the nose, which slows breathing and causes sleepiness','Diphenhydramine crosses into the brain and blocks H1 receptors that keep us alert','Loratadine is an agonist at H1 receptors, which keeps people awake','Loratadine is broken down so fast that it never reaches any receptors'], a:1,
+  fb:['Blocking H1 in the nose relieves allergy symptoms; it does not cause sleepiness. Think about where else H1 receptors are.','','Loratadine is also an antihistamine (an antagonist). It just stays out of the brain.','Loratadine does reach H1 receptors in the body; that is how it relieves allergies.'],
+  why:'Same receptor (H1), different location. Diphenhydramine reaches brain H1 receptors; loratadine mostly does not.'},
+ {pos:3, s:'Diphenhydramine also causes dry mouth and trouble urinating. What explains this?', o:['It blocks H1 receptors in the salivary glands and bladder','It is less selective and also blocks muscarinic (cholinergic) receptors','It causes mild dehydration by increasing urine output','It is an agonist at muscarinic receptors in the mouth and bladder'], a:1,
+  fb:['Those drying effects come from a different receptor type. Look at the red cross in the cell lab.','','It does not increase urine output. In fact it makes urinating harder.','It does act at muscarinic receptors, but as a blocker (antagonist), not an agonist. Blocking them dries things up.'],
+  why:'It fits more than one kind of lock. Low selectivity = more kinds of receptors blocked = more side effects.'},
+ {pos:0, s:'A client takes the maximum recommended dose of codeine (a milder opioid pain pill) and still has severe pain. What does this show?', o:['Codeine has low efficacy; more codeine will mostly add side effects, not relief','Codeine has low potency; a bigger dose will eventually control the pain','The client has developed tolerance and needs the codeine dose doubled','Codeine is not reaching the blood because of first-pass metabolism'], a:0,
+  fb:['','Low potency means you need more drug for an effect, but the limit here is the ceiling, and that is efficacy. Think of the 40-watt bulb.','Nothing in the case suggests long-term use. And going above the maximum dose adds risk.','Codeine is absorbed and works for mild pain. The problem is the most it can ever do.'],
+  why:'Efficacy = the most effect a drug can ever produce (the 40-watt bulb). Past the ceiling, more drug adds risk, not relief. A higher-efficacy drug is needed.'}
+];
+
+const CASES=[
+ {pos:2, s:'A 72-year-old has eaten poorly for weeks and has a low albumin level. She takes warfarin, a blood thinner pill that slows blood clotting. Normally about 99% of warfarin rides bound to albumin, and only the free 1% works. She takes her usual dose. What should the nurse watch for most closely?',
+  o:['Clots, because without enough albumin to carry it, less warfarin reaches the places it works','Clots, because drug that is not bound to albumin is cleared by the kidneys much faster','Bleeding, because more of the same dose is now free and active','No change, because the total amount of warfarin in her blood is the same as before'], a:2,
+  fb:['Albumin is a holding seat, not a delivery truck. Free drug travels and works on its own; bound drug is inactive.','Free drug is what gets cleared, but the bigger change here is how much free drug is active right now. Think about effect first.','','The total is the same, but the FREE part is what works. Same total + less albumin = more free drug.'],
+  tag:'PK · Distribution', again:'Warfarin returns in Module 13 (antithrombotics).', why:'Low albumin leaves more warfarin free and active, so the same dose acts like a bigger one. Watch for bruising, bleeding gums, and blood in urine or stool.'},
+ {pos:1, s:'Opioid pain medicines (like morphine) are agonists at opioid receptors: they relieve pain, but too much slows breathing. A client who takes an opioid every day for chronic pain takes too much by accident and is hard to wake. He receives naloxone, given IV or as a nasal spray, to reverse the overdose. Within minutes he wakes up and reports severe pain. Why?',
+  o:['Naloxone makes the liver break down the opioid faster, so all of its effects wear off early','Naloxone blocks the opioid receptors, so pain relief is reversed along with the slowed breathing','Naloxone turns on a different type of receptor that increases how strongly pain is felt','The overdose damaged his opioid receptors, so they can no longer respond to pain medicine'], a:1,
+  fb:['That would be a PK change. Naloxone works in minutes at the receptor itself, not by speeding up metabolism.','','Naloxone does not add a new effect. It takes away the opioid\'s effect at the same receptor.','The receptors are fine. They are simply occupied by naloxone, which keeps the opioid from turning them on.'],
+  tag:'PD · Antagonist', again:'Opioids and naloxone return in Module 5 (analgesics).', why:'Naloxone is an antagonist. It takes the opioid\'s place on the receptor and blocks every effect at that receptor, the dangerous ones and the helpful ones. Expect pain to return and plan how to manage it.'},
+ {pos:3, s:'A client with chronic kidney disease receives the standard dose of an IV antibiotic every 12 hours. The drug\'s label says it is removed from the body almost entirely by the kidneys. After several days she shows signs of toxicity. What explains this?',
+  o:['Her kidney disease caused the liver to change the drug into a more toxic form','IV drugs skip first pass, so the full standard dose was too strong for her from the start','Her receptors became more sensitive to the drug after several days of exposure','Each new dose was given before the last one was cleared, so the drug built up'], a:3,
+  fb:['This drug is removed by the kidneys, not changed by the liver. Look at which organ is impaired.','If the dose were too strong, toxicity would show after the first dose. It took several days. What builds up over time?','That would be a PD change. The problem here is the drug\'s journey out of the body.',''],
+  tag:'PK · Excretion', again:'Kidney-cleared antibiotics return in Module 8 (antibiotics).', why:'Doses stack when they cannot be cleared. Nurses check kidney function (creatinine, GFR) before and during therapy and expect a lower dose or a longer time between doses.'},
+ {pos:0, s:'A client has taken the same dose of an opioid pain pill (an agonist at opioid receptors) every day for months. He says it "barely works anymore" and denies taking extra. What best explains this?',
+  o:['His gut now absorbs less of the pill, so less of each dose reaches his blood','His albumin has risen, so more of each dose is bound and inactive','His opioid receptors have become less responsive after months of repeated activation','The opioid has gradually begun to act as an antagonist at its own receptors'], a:2,
+  fb:['Daily use does not train the gut to absorb less. Look at the receptor instead.','Nothing in the case suggests a change in albumin. What happens to receptors that are turned on day after day?','','A drug does not switch from agonist to antagonist. The drug stays the same; the receptors change.'],
+  tag:'PD · Receptors change', again:'Opioid tolerance returns in Module 5 (analgesics).', why:'Receptors are dynamic. Repeated agonist exposure leads to tolerance: same dose, less effect. This is also why some drugs must be tapered rather than stopped suddenly.'},
+ {pos:2, s:'An 84-year-old takes diphenhydramine (Benadryl, the antihistamine from the cell lab) by mouth every night to help her sleep. Her liver and kidneys work more slowly than they did when she was younger. In the morning she is confused, unsteady, and has trouble urinating. Which explanation uses BOTH PK and PD correctly?',
+  o:['Slow clearance keeps it in her body, and it turns on H1 receptors in the brain','Slow clearance keeps it in her body, and it blocks brain H1 and muscarinic receptors','Age speeds up absorption, and it blocks only H1 receptors in the nose and skin','Slow clearance keeps it in her body, and the symptoms are an allergic reaction to it'], a:1,
+  fb:['The PK half is right. But antihistamines block H1 receptors; they do not turn them on.','','Age usually slows things down, not speeds them up. And diphenhydramine is not selective: it reaches the brain and muscarinic receptors too.','The PK half is right. But these are predictable receptor effects (side effects), not an immune reaction.'],
+  tag:'PK + PD', again:'Diphenhydramine returns in Module 7 (respiratory) and with older-adult safety all semester.', why:'Age slows elimination, so the drug lasts into the morning (PK). Blocking brain H1 and muscarinic receptors causes confusion and urinary retention (PD). Together: high fall risk. A more selective option is usually safer.'},
+ {pos:1, s:'In the emergency department, a client in severe pain has no IV in place. The pain medicine ordered comes in several forms. The provider wants the fastest effect from a route that avoids first-pass metabolism in the liver. Which form fits best?',
+  o:['A tablet that dissolves under the tongue (sublingual)','A liquid swallowed by mouth, because liquids absorb faster than tablets','A skin patch, because drug absorbed through the skin skips the liver','A rectal suppository, because it is absorbed low in the gut'], a:0,
+  fb:['','A liquid may start a little sooner, but anything swallowed still goes to the liver first.','A patch does skip the liver, but it absorbs very slowly over hours to days. Not the fastest.','Rectal absorption is slow and unpredictable, and part of it still reaches the liver first.'],
+  tag:'PK · Absorption', again:'Routes and first pass come back with almost every drug you learn.', why:'Sublingual drug absorbs through the blood-rich lining under the tongue directly into the bloodstream, skipping the gut and the liver, so it works quickly.'}
+];
+
+const REFL=[
+ {id:'r0', q:'PK is what the body does to a drug; PD is what the drug does to the body. Pick one medicine you or someone you know has taken. Describe one PK idea and one PD idea that explain how it worked or why it caused a side effect.'},
+ {id:'r1', q:'Choose one patient factor from the relay (for example, liver disease, kidney disease, low albumin, or food). How does it change the drug\'s journey, and what would you monitor as the nurse?'},
+ {id:'r2', q:'What surprised or confused you most about first-pass, half-life, or selectivity? (Your answer helps shape class time.)'}
+];
+
+/* ================= ANIMATION ENGINE ================= */
+function runAnim(box, svgInner, scenes, vb){
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  box.innerHTML=`<svg viewBox="${vb||'0 0 640 230'}" role="img" aria-label="${esc(scenes.map(s=>s.cap).join(' '))}">${svgInner}</svg>
+    <div class="cap" aria-live="polite">Press Play to watch.</div>
+    <div class="row"><button class="btn primary small" data-play>▶ Play</button><button class="btn small" data-stepb>Step through</button></div>
+    <p class="hint">${reduce?'Your device is set to reduce motion, so this animation shows as still steps. Press Play, or use Step through to go at your own pace.':'Prefer to go at your own pace? Use Step through. If your device is set to reduce motion, this animation shows as still steps instead.'}</p>`;
+  const els={}; box.querySelectorAll('[data-id]').forEach(e=>els[e.dataset.id]=e);
+  const base = scenes[0].reset; let timers=[], si=-1;
+  const apply=st=>Object.entries(st).forEach(([k,v])=>{ const e=els[k]; if(!e) return; e.style.transform=`translate(${v.x||0}px,${v.y||0}px) scale(1,${v.sy==null?1:v.sy})`; if(v.o!=null) e.style.opacity=v.o; });
+  const cap=box.querySelector('.cap');
+  apply(base);
+  const show=i=>{ const sc=scenes[i]; if(sc.reset) apply(sc.reset); if(sc.set) apply(sc.set); cap.textContent=sc.cap; };
+  const play=()=>{ timers.forEach(clearTimeout); timers=[]; apply(base); si=-1; let t=reduce?0:300;
+    scenes.forEach((sc,i)=>{ timers.push(setTimeout(()=>show(i), t)); t += reduce? 2800 : (sc.ms||1600); });
+    box.querySelector('[data-play]').textContent='↺ Replay'; };
+  box.querySelector('[data-play]').onclick=play;
+  box.querySelector('[data-stepb]').onclick=()=>{ timers.forEach(clearTimeout); si=(si+1)%scenes.length; if(si===0) apply(base); show(si); };
+}
+
+/* Journey of an oral dose (ADME) */
+function animJourney(box){
+  const st=(x,w,l,s)=>`<rect class="stn" x="${x}" y="70" width="${w}" height="110" rx="14"/><text class="stnl" x="${x+w/2}" y="58" text-anchor="middle">${l}</text><text class="stns" x="${x+w/2}" y="198" text-anchor="middle">${s}</text>`;
+  let inner=`<path class="pipe" d="M110,125 H140 M230,125 H260 M380,125 H410 M510,125 H540"/>`+
+   st(15,95,'Gut','A: absorbed')+st(140,90,'Liver','first pass · M')+st(260,120,'Blood','D: albumin')+st(410,100,'Tissue','receptors (PD)')+st(540,90,'Kidney','E: urine')+
+   `<ellipse class="alb" cx="318" cy="150" rx="34" ry="16"/><text class="stns" x="318" y="154" text-anchor="middle" style="fill:#16202b">albumin</text>`+
+   `<path d="M445,92 h30 v20 a15,10 0 0 1 -30,0 z" fill="#2f9e44" stroke="#16202b" stroke-width="2"/>`+
+   `<g class="ak" data-id="fp" style="opacity:0"><text class="burst" x="185" y="26" text-anchor="middle" style="font-size:16px">First pass: part of the dose is broken down</text></g>`+
+   `<g class="ak" data-id="fr" style="opacity:0"><text class="okmsg" x="390" y="26" text-anchor="middle" style="font-size:16px">Only FREE drug can leave the blood</text></g>`+
+   `<g class="ak" data-id="ex" style="opacity:0"><text class="okmsg" x="470" y="26" text-anchor="middle" style="font-size:16px">Drug leaves the body</text></g>`;
+  for(let i=0;i<6;i++) inner+=`<g class="ak" data-id="d${i}"><circle class="dot" r="9" cx="0" cy="0"/></g>`;
+  const P=(arr)=>{ const o={}; arr.forEach((p,i)=>{ if(p) o['d'+i]=p; }); return o; };
+  const gut=[[40,100],[62,100],[84,100],[40,128],[62,128],[84,128]].map(([x,y])=>({x,y,o:1}));
+  const base=Object.assign(P(gut),{fp:{o:0},fr:{o:0},ex:{o:0}});
+  runAnim(box, inner, [
+   {reset:base, cap:'1. A tablet dissolves in the gut. Absorption (A) moves the drug into the blood vessels of the gut.', ms:2400},
+   {set:P([{x:162,y:100},{x:185,y:100},{x:208,y:100},{x:162,y:128},{x:185,y:128},{x:208,y:128}]), cap:'2. Blood from the gut goes to the liver FIRST, through the portal vein.', ms:2200},
+   {set:Object.assign(P([0,0,0,0,{x:185,y:128,o:0},{x:208,y:128,o:0}]),{fp:{o:1}}), cap:'3. First-pass effect: the liver breaks down part of the dose before it ever reaches the body. Less active drug is left.', ms:2800},
+   {set:Object.assign(P([{x:282,y:100},{x:306,y:100},{x:330,y:100},{x:354,y:100}]),{fp:{o:0}}), cap:'4. The rest enters the bloodstream, the body\'s superhighway. Distribution (D) begins.', ms:2200},
+   {set:Object.assign(P([0,0,{x:304,y:142},{x:332,y:142}]),{fr:{o:1}}), cap:'5. Some drug rides on albumin (bound = inactive, a reservoir). Only free drug can leave the blood.', ms:2800},
+   {set:P([{x:450,y:140},{x:476,y:140}]), cap:'6. Free drug reaches receptors in the tissue. This is where pharmacodynamics (PD) happens: the drug acts on the body.', ms:2800},
+   {set:Object.assign(P([{x:568,y:110},{x:594,y:110},{x:568,y:140},{x:594,y:140}]),{fr:{o:0}}), cap:'7. Metabolism (M, mostly liver) makes the drug easier to remove. Excretion (E, mostly kidneys) removes it in urine.', ms:2600},
+   {set:Object.assign(P([{x:568,y:110,o:0},{x:594,y:110,o:0},{x:568,y:140,o:0},{x:594,y:140,o:0}]),{ex:{o:1}}), cap:'8. If the liver or kidneys are not working well, drug stays in the body longer and can build up to toxic levels.', ms:2800}
+  ], '0 0 640 215');
+}
+
+
+/* Route + first pass */
+function animRoute(box){
+  const bx=(x,y,w,h,l)=>`<rect class="stn" x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/><text class="stnl" x="${x+w/2}" y="${y-8}" text-anchor="middle">${l}</text>`;
+  let inner=`<text class="stnl" x="20" y="62">IV</text><text class="stnl" x="12" y="165">Oral</text>`+
+   `<path class="pipe" d="M120,58 H440 M200,158 H230 M330,158 H440"/>`+
+   bx(70,30,60,56,'Syringe')+bx(90,130,110,56,'Gut')+bx(230,130,100,56,'Liver')+bx(440,30,180,170,'Bloodstream')+
+   `<g class="ak" data-id="fp" style="opacity:0"><text class="burst" x="280" y="208" text-anchor="middle" style="font-size:15px">First pass</text></g>`+
+   `<g class="ak" data-id="msg" style="opacity:0"><text class="okmsg" x="530" y="215" text-anchor="middle" style="font-size:15px">IV ≈ 10 mg · Oral ≈ 3 mg</text></g>`;
+  for(let i=0;i<6;i++) inner+=`<g class="ak" data-id="i${i}"><circle class="dot" r="8" cx="0" cy="0" style="fill:#d9412b"/></g><g class="ak" data-id="o${i}"><circle class="dot" r="8" cx="0" cy="0"/></g>`;
+  const L=(p,a,b)=>{ const o={}; a.forEach((q,i)=>{ if(q) o[p+i]=q; }); return o; };
+  const iv0=[[86,48],[100,48],[114,48],[86,68],[100,68],[114,68]], or0=[[115,148],[135,148],[155,148],[115,168],[135,168],[155,168]];
+  const base=Object.assign(L('i',iv0.map(([x,y])=>({x,y,o:1}))),L('o',or0.map(([x,y])=>({x,y,o:1}))),{fp:{o:0},msg:{o:0}});
+  runAnim(box, inner, [
+   {reset:base, cap:'Same drug (morphine), same 10 mg dose, two routes. Each dot is part of the dose.', ms:2200},
+   {set:L('i',[[470,48],[500,48],[530,48],[470,72],[500,72],[530,72]].map(([x,y])=>({x,y}))), cap:'IV: the whole dose goes straight into the bloodstream. Bioavailability is 100%, and onset is within minutes.', ms:2600},
+   {set:L('o',[[250,148],[280,148],[310,148],[250,168],[280,168],[310,168]].map(([x,y])=>({x,y}))), cap:'Oral: the dose is absorbed from the gut and carried to the liver first.', ms:2400},
+   {set:Object.assign(L('o',[0,0,{x:310,y:148,o:0},{x:250,y:168,o:0},{x:280,y:168,o:0},{x:310,y:168,o:0}]),{fp:{o:1}}), cap:'First pass: the liver breaks down most of the oral morphine before it reaches the body.', ms:2600},
+   {set:Object.assign(L('o',[{x:480,y:160},{x:512,y:160}]),{fp:{o:0}}), cap:'Only about one-third of the oral dose reaches the bloodstream.', ms:2400},
+   {set:{msg:{o:1}}, cap:'That is why an oral morphine dose is about 3 times the IV dose. Never treat oral and IV doses as equal.', ms:2800}
+  ], '0 0 640 225');
+}
+
+/* Albumin seats: normal vs low albumin */
+function animAlbumin(box){
+  const panel=(x,l)=>`<text class="stnl" x="${x+140}" y="20" text-anchor="middle">${l}</text><rect class="stn" x="${x}" y="30" width="280" height="96" rx="12"/><text class="stns" x="${x+10}" y="46">Blood</text>`+
+    `<rect class="stn" x="${x}" y="150" width="280" height="56" rx="12"/><text class="stns" x="${x+10}" y="200">Tissue receptors</text>`+
+    [40,80,120,160,200,240].map(dx=>`<path d="M${x+dx-14},160 h28 v14 a14,9 0 0 1 -28,0 z" fill="#2f9e44" stroke="#16202b" stroke-width="2"/>`).join('');
+  const alb=(cx,cy)=>`<ellipse class="alb" cx="${cx}" cy="${cy}" rx="34" ry="13"/>`;
+  let inner=panel(20,'Normal albumin')+panel(340,'Low albumin')+alb(80,100)+alb(160,100)+alb(240,100)+alb(500,100)+
+   `<g class="ak" data-id="mL" style="opacity:0"><text class="okmsg" x="160" y="222" text-anchor="middle" style="font-size:15px">Expected effect</text></g>`+
+   `<g class="ak" data-id="mR" style="opacity:0"><text class="burst" x="480" y="222" text-anchor="middle" style="font-size:15px">Too much effect: toxicity risk</text></g>`;
+  for(let i=0;i<8;i++) inner+=`<g class="ak" data-id="a${i}"><circle class="dot" r="8"/></g><g class="ak" data-id="b${i}"><circle class="dot" r="8"/></g>`;
+  const L=(p,a)=>{ const o={}; a.forEach((q,i)=>{ if(q) o[p+i]={x:q[0],y:q[1],o:q[2]==null?1:q[2]}; }); return o; };
+  const fl=x0=>[[x0+50,60],[x0+90,70],[x0+130,58],[x0+170,72],[x0+210,60],[x0+250,70],[x0+70,82],[x0+190,84]];
+  const base=Object.assign(L('a',fl(20)),L('b',fl(340)),{mL:{o:0},mR:{o:0}});
+  runAnim(box, inner, [
+   {reset:base, cap:'Two clients get the same dose of a highly protein-bound drug (for example, warfarin).', ms:2400},
+   {set:Object.assign(L('a',[[68,92],[92,92],[148,92],[172,92],[228,92],[252,92]]),L('b',[[488,92],[512,92]])), cap:'Drug takes the albumin "seats." Bound drug is inactive. The client with low albumin has far fewer seats.', ms:2800},
+   {set:Object.assign(L('a',[0,0,0,0,0,0,[60,166],[100,166]]),L('b',[0,0,[380,166],[420,166],[460,166],[500,166],[540,166],[580,166]])), cap:'Only FREE drug leaves the blood and reaches receptors: 2 free on the left, 6 free on the right.', ms:2800},
+   {set:{mL:{o:1},mR:{o:1}}, cap:'Same dose, very different effect. Low albumin (poor nutrition, liver disease, older age) means more free drug and higher toxicity risk.', ms:3000}
+  ], '0 0 640 232');
+}
+
+/* Half-life */
+function animHalf(box){
+  let inner=`<rect class="stn" x="20" y="40" width="420" height="130" rx="14"/><text class="stnl" x="230" y="30" text-anchor="middle">Drug in the body</text>`+
+   `<rect class="stn" x="500" y="60" width="120" height="90" rx="14"/><text class="stnl" x="560" y="50" text-anchor="middle">Kidney / liver</text><text class="stns" x="560" y="170" text-anchor="middle">cleared</text>`;
+  const lbl=['Start: 16 units (100%)','After 1 half-life: 8 left (50%)','After 2 half-lives: 4 left (25%)','After 3 half-lives: 2 left (12.5%)','After 4 half-lives: 1 left (about 6%)'];
+  lbl.forEach((t,i)=>inner+=`<g class="ak" data-id="L${i}" style="opacity:0"><text class="okmsg" x="230" y="205" text-anchor="middle" style="font-size:17px">${t}</text></g>`);
+  const pos=[]; for(let i=0;i<16;i++){ pos.push([60+(i%8)*48, 80+Math.floor(i/8)*50]); inner+=`<g class="ak" data-id="h${i}"><circle class="dot" r="11"/></g>`; }
+  const st=(keep)=>{ const o={}; for(let i=0;i<16;i++) o['h'+i]= i<keep?{x:pos[i][0],y:pos[i][1],o:1}:{x:560,y:105,o:0}; return o; };
+  const lab=k=>{ const o={}; lbl.forEach((_,i)=>o['L'+i]={o:i===k?1:0}); return o; };
+  runAnim(box, inner, [
+   {reset:Object.assign(st(16),lab(0)), cap:'Half-life = the time it takes for half of the drug to leave the body. Start with 16 units.', ms:2400},
+   {set:Object.assign(st(8),lab(1)), cap:'One half-life later, the liver and kidneys have cleared half. 8 units remain.', ms:2400},
+   {set:Object.assign(st(4),lab(2)), cap:'Each half-life cuts what is LEFT in half, not the original amount. 4 units remain.', ms:2400},
+   {set:Object.assign(st(2),lab(3)), cap:'After 3 half-lives: 2 units (12.5%).', ms:2200},
+   {set:Object.assign(st(1),lab(4)), cap:'After 4 to 5 half-lives, most of the drug is gone. If the liver or kidneys slow down, each half-life takes longer and the drug builds up.', ms:3200}
+  ], '0 0 640 220');
+}
+
+/* Tolerance: receptor downregulation */
+function animTol(box){
+  let inner=`<rect class="stn" x="60" y="90" width="520" height="110" rx="40"/><text class="stns" x="320" y="180" text-anchor="middle">Nerve cell</text>`+
+   `<g class="ak" data-id="mS" style="opacity:0"><text class="okmsg" x="320" y="26" text-anchor="middle">Strong pain relief</text></g>`+
+   `<g class="ak" data-id="mW" style="opacity:0"><text class="burst" x="320" y="26" text-anchor="middle">Same dose, less relief: tolerance</text></g>`;
+  const rx=[120,200,280,360,440,520];
+  rx.forEach((x,i)=>inner+=`<g class="ak" data-id="r${i}"><path d="M-16,0 h32 v16 a16,10 0 0 1 -32,0 z" fill="#2f9e44" stroke="#16202b" stroke-width="2"/></g>`);
+  for(let i=0;i<6;i++) inner+=`<g class="ak" data-id="k${i}"><circle class="dot" r="9" style="fill:#e8590c"/></g>`;
+  const R=down=>{ const o={}; rx.forEach((x,i)=>o['r'+i]= (down&&i%2)?{x,y:140,o:.15}:{x,y:76,o:1}); return o; };
+  const K=(arr)=>{ const o={}; arr.forEach((p,i)=>o['k'+i]={x:p[0],y:p[1],o:p[2]==null?1:p[2]}); return o; };
+  const out=rx.map((x,i)=>[x,30,0]), on=rx.map(x=>[x,70]);
+  runAnim(box, inner, [
+   {reset:Object.assign(R(false),K(out),{mS:{o:0},mW:{o:0}}), cap:'Opioid receptors on a nerve cell. Morphine is an agonist at these receptors.', ms:2200},
+   {set:Object.assign(K(on),{mS:{o:1}}), cap:'At first, the dose turns on many receptors: strong pain relief.', ms:2400},
+   {set:Object.assign(K(out),{mS:{o:0}}), cap:'The drug is given again and again for weeks…', ms:1800},
+   {set:R(true), cap:'…so the cell protects itself and pulls some receptors inside (downregulation).', ms:2600},
+   {set:Object.assign(K(rx.map((x,i)=>i%2?[x,46]:[x,70])),{mW:{o:1}}), cap:'Now the SAME dose can only turn on half as many receptors. Less effect = tolerance. This is a PD change, not a PK change.', ms:3000},
+   {cap:'Receptor changes are why doses change over time and why some drugs must be tapered instead of stopped suddenly.', ms:2600}
+  ], '0 0 640 210');
+}
+
+/* Efficacy: two bulbs and a dimmer */
+function animEff(box){
+  const bulb=(x,l,id)=>`<g class="ak" data-id="${id}" style="opacity:.08"><circle cx="${x}" cy="85" r="62" fill="#f2c200"/></g><circle cx="${x}" cy="85" r="30" fill="#fff7cc" stroke="#16202b" stroke-width="2.5"/><rect x="${x-14}" y="113" width="28" height="22" fill="#7a8594" stroke="#16202b" stroke-width="2"/><text class="stnl" x="${x}" y="160" text-anchor="middle">${l}</text>`;
+  let inner=bulb(170,'40-watt bulb · codeine','g1')+bulb(470,'100-watt bulb · morphine','g2')+
+   `<line x1="120" y1="195" x2="520" y2="195" stroke="var(--line)" stroke-width="8" stroke-linecap="round"/><text class="stns" x="120" y="216">low dose</text><text class="stns" x="520" y="216" text-anchor="end">high dose</text>`+
+   `<g class="ak" data-id="knob"><circle cx="0" cy="195" r="12" fill="var(--ink)"/></g>`+
+   `<g class="ak" data-id="ceil" style="opacity:0"><text class="burst" x="170" y="14" text-anchor="middle" style="font-size:15px">Ceiling: more dose = more side effects</text></g>`;
+  runAnim(box, inner, [
+   {reset:{knob:{x:120},g1:{o:.08},g2:{o:.08},ceil:{o:0}}, cap:'The dimmer is the dose. The bulb is the drug. Brightness is the effect.', ms:2200},
+   {set:{knob:{x:240},g1:{o:.35},g2:{o:.4}}, cap:'Turn up the dose: both bulbs get brighter.', ms:2200},
+   {set:{knob:{x:360},g1:{o:.55},g2:{o:.7}}, cap:'Turn it up more. The 40-watt bulb is already at its maximum.', ms:2400},
+   {set:{knob:{x:510},g2:{o:1},ceil:{o:1}}, cap:'Turn the dimmer all the way: the 40-watt bulb never gets brighter (low efficacy). Extra dose only adds side effects. The 100-watt bulb keeps going (high efficacy).', ms:3400}
+  ], '0 0 640 225');
+}
+
+/* Key & lock */
+function keyG(id,color,label,dir,notch){
+  const d=dir; const head=-d*92;
+  const teeth = notch==='round' ? `<circle cx="${-d*22}" cy="10" r="6" fill="${color}"/><circle cx="${-d*40}" cy="10" r="6" fill="${color}"/>`
+    : notch==='cross' ? `<rect x="${Math.min(-d*30,-d*18)}" y="5" width="12" height="14" fill="${color}"/>` : `<rect x="${Math.min(-d*28,-d*16)}" y="5" width="10" height="12" fill="${color}"/><rect x="${Math.min(-d*46,-d*36)}" y="5" width="10" height="9" fill="${color}"/>`;
+  return `<g class="ak" data-id="${id}"><text class="keytxt" x="${head}" y="-30" text-anchor="middle">${label}</text><g class="ak" data-id="${id}t">
+    <rect x="${Math.min(0,-d*70)}" y="-6" width="70" height="12" rx="3" fill="${color}" stroke="#16202b" stroke-width="2"/>${teeth}
+    <circle cx="${head}" cy="0" r="22" fill="${color}" stroke="#16202b" stroke-width="2.5"/><circle cx="${head}" cy="0" r="7" fill="var(--bg)"/></g></g>`;
+}
+function lockG(id,x,color,label,hole){
+  const kh = hole==='cross' ? `<path class="keyhole" d="M${x-5},140 h10 v8 h8 v10 h-8 v8 h-10 v-8 h-8 v-10 h8 z"/>` : `<circle class="keyhole" cx="${x}" cy="148" r="9"/><rect class="keyhole" x="${x-4}" y="150" width="8" height="16"/>`;
+  return `<g data-lock="${id}"><g class="ak" data-id="${id}s"><path class="shackle" d="M${x-28},112 v-26 a28,28 0 0 1 56,0 v26"/></g>
+    <rect class="lockbody" x="${x-46}" y="108" width="92" height="84" rx="12" fill="${color}"/>${kh}
+    <text class="locklbl" x="${x}" y="186" text-anchor="middle" style="font-size:${label.length>6?12:15}px">${label}</text></g>`;
+}
+const H='#e8590c', AH='#7b3fbf', CL='#1c8a8a';
+function anim1(box){
+  const inner = lockG('L',320,'#2f9e44','H1','round') + keyG('hist',H,'Histamine',1,'round') + keyG('anti',AH,'Antihistamine',-1,'round') +
+   `<g class="ak" data-id="burst" style="opacity:0"><text class="burst" x="320" y="26" text-anchor="middle">Sneezing! Itching! Swelling!</text></g>
+    <g class="ak" data-id="ok" style="opacity:0"><text class="okmsg" x="320" y="26" text-anchor="middle">Blocked: no allergy symptoms</text></g>`;
+  const base={hist:{x:130,y:148,sy:1},anti:{x:760,y:148,sy:1,o:1},Ls:{y:0},burst:{o:0},ok:{o:0},histt:{sy:1}};
+  const fix=o=>{ const c={}; Object.entries(o).forEach(([k,v])=>c[k]=Object.assign({},v)); return c; };
+  runAnim(box, inner, [
+   {reset:base, cap:'Histamine (orange key) is the body\'s own AGONIST. It is released during an allergic reaction.', ms:1600},
+   {set:{hist:{x:300,y:148}}, cap:'Histamine fits the H1 lock…', ms:1300},
+   {set:{histt:{sy:.4},Ls:{y:-18}}, cap:'…turns it, and the receptor switches ON. Agonists turn receptors on.', ms:1600},
+   {set:{burst:{o:1}}, cap:'Result: allergy symptoms like sneezing, itching, and swelling.', ms:1900},
+   {reset:fix(base), set:{burst:{o:0}}, cap:'Now the antihistamine (purple key) arrives first.', ms:1300},
+   {set:{anti:{x:340,y:148}}, cap:'It fits the same H1 lock, but it is shaped so it cannot turn. The lock stays closed.', ms:2200},
+   {set:{hist:{x:262,y:148}}, cap:'Histamine tries to get in…', ms:1000},
+   {set:{hist:{x:150,y:148}}, cap:'…but the lock is already taken. Histamine bounces off.', ms:1300},
+   {set:{ok:{o:1}}, cap:'The antihistamine is an ANTAGONIST: it blocks the receptor, so no allergy symptoms.', ms:2400}
+  ]);
+}
+function anim3(box){
+  const inner = lockG('A',190,'#2f9e44','H1','round') + lockG('B',460,'#d9412b','Muscarinic','cross') +
+   keyG('c1',CL,'Claritin',1,'round') + keyG('c2',CL,'Claritin',-1,'round') + keyG('b1',AH,'Benadryl',1,'round') + keyG('b2',AH,'Benadryl',-1,'cross') +
+   `<g class="ak" data-id="m1" style="opacity:0"><text class="okmsg" x="320" y="26" text-anchor="middle">Selective: one kind of lock</text></g>
+    <g class="ak" data-id="m2" style="opacity:0"><text class="burst" x="460" y="26" text-anchor="middle">Dry mouth, blurred vision</text></g>
+    <g class="ak" data-id="m3" style="opacity:0"><text class="burst" x="190" y="26" text-anchor="middle">Allergy relief</text></g>`;
+  const off={c1:{x:-120,y:150,o:1},c2:{x:760,y:150,o:1},b1:{x:-120,y:150,o:0},b2:{x:760,y:150,o:0},As:{y:0},Bs:{y:0},m1:{o:0},m2:{o:0},m3:{o:0}};
+  runAnim(box, inner, [
+   {reset:off, cap:'Two different kinds of locks: H1 and muscarinic.', ms:1300},
+   {set:{c1:{x:170,y:150}}, cap:'Claritin fits the H1 lock and blocks it.', ms:1500},
+   {set:{c2:{x:470,y:150}}, cap:'Claritin tries the muscarinic lock…', ms:1100},
+   {set:{c2:{x:548,y:150}}, cap:'…but its shape does not fit. It bounces off.', ms:1300},
+   {set:{m1:{o:1}}, cap:'Claritin is SELECTIVE: it fits only one kind of lock, so it has fewer side effects.', ms:2300},
+   {reset:Object.assign({},off,{c1:{x:-120,y:150,o:0},c2:{x:760,y:150,o:0},b1:{x:-120,y:150,o:1},b2:{x:760,y:150,o:1}}), cap:'Now Benadryl.', ms:1100},
+   {set:{b1:{x:170,y:150},m3:{o:1}}, cap:'Benadryl fits the H1 lock: allergy relief.', ms:1600},
+   {set:{b2:{x:480,y:150}}, cap:'Benadryl ALSO fits the muscarinic lock…', ms:1400},
+   {set:{m2:{o:1},m3:{o:0}}, cap:'…so it also causes dry mouth and blurred vision. Less selective = more kinds of locks = more side effects.', ms:2600}
+  ]);
+}
+
+/* ================= HELPERS ================= */
+/* auto-scroll while dragging near the top or bottom of the screen */
+const AS=(()=>{ let vy=0, raf=null; const loop=()=>{ if(!vy){ raf=null; return; } window.scrollBy(0,vy); raf=requestAnimationFrame(loop); };
+  return { edge(y){ const h=window.innerHeight; vy = y>h-80 ? Math.min(22,(y-(h-80))/2+6) : y<80 ? -Math.min(22,(80-y)/2+6) : 0; if(vy&&!raf) raf=requestAnimationFrame(loop); }, stop(){ vy=0; } }; })();
+
+function shuf(it){ // fixed, per-question shuffle so the right answer is not always in the same spot
+  let h=0; for(const c of it.s) h=(h*31+c.charCodeAt(0))>>>0;
+  const idx=it.o.map((_,i)=>i); for(let i=idx.length-1;i>0;i--){ h=(h*1103515245+12345)>>>0; const j=h%(i+1); [idx[i],idx[j]]=[idx[j],idx[i]]; }
+  if(it.keep) return it;
+  if(it.pos!=null){ const k=idx.indexOf(it.a); [idx[k],idx[it.pos]]=[idx[it.pos],idx[k]]; }
+  return Object.assign({},it,{o:idx.map(i=>it.o[i]), fb:it.fb?idx.map(i=>it.fb[i]):null, a:idx.indexOf(it.a)}); }
+function mcq(root,sec,items,offset=0,hint){
+  items=items.map(shuf);
+  root.innerHTML=items.map((it,i)=>`<div class="q" data-i="${i}">${it.tag?`<span class="tag">${esc(it.tag)}</span>`:''}<div class="stem">${esc(it.s)}</div><div class="opts">${it.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div><div class="fb" role="status"></div></div>`).join('');
+  root.querySelectorAll('.q').forEach(q=>{ const i=+q.dataset.i, it=items[i];
+   q.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ const ok=+b.dataset.j===it.a; T.rec(sec,i+offset,ok?1:0);
+    q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong')); b.classList.add(ok?'right':'wrong');
+    const fb=q.querySelector('.fb'); fb.className='fb show '+(ok?'ok':'no');
+    fb.innerHTML=ok?`<b>Correct.</b>${esc(it.why)}`:`<b>Not quite. Try another answer.</b>${esc((it.fb&&it.fb[+b.dataset.j])||hint||'Reread the chunk above, then try again.')}`;
+    if(ok){ q.querySelectorAll('.opt').forEach(x=>x.disabled=true); q.dispatchEvent(new CustomEvent('solved',{bubbles:true})); } }); });
+}
+function chunked(r,sec,qs){ qs.forEach((q,i)=>{ const box=r.querySelector('#k'+i); mcq(box,sec,[q],i); const done=i in T.get(sec);
+   box.addEventListener('solved',()=>{ const nx=r.querySelector('#c'+(i+1)); if(nx) nx.classList.remove('locked'); });
+   if(done){ for(let j=0;j<=i+1;j++){ const c=r.querySelector('#c'+j); if(c) c.classList.remove('locked'); } } }); }
+
+/* ================= STEPS ================= */
+const steps=[];
+steps.push({name:'Start', html:()=>`
+ <div class="eyebrow">Module 2 homework</div><h1>How Medications Work</h1>
+ <p class="lead">Every medicine you give has two stories. This activity walks you through both, using medicines you have probably taken or seen a family member take.</p>
+ <div class="big2">
+  <div class="pkpd"><span class="k">PK: Pharmacokinetics</span><p><b>What the body does to the drug.</b> Absorption, distribution, metabolism, excretion (ADME). It decides <i>how much</i> drug gets to the target, <i>how fast</i>, and <i>for how long</i>.</p></div>
+  <div class="pkpd"><span class="k">PD: Pharmacodynamics</span><p><b>What the drug does to the body.</b> Receptors, agonists, antagonists, and selectivity. It decides <i>which effects</i> you see, the intended ones and the side effects.</p></div>
+ </div>
+ <div class="medcards">
+  <div class="medcard"><b>Morphine</b><p>An opioid pain medicine, given by mouth or IV. Why are the doses so different?</p></div>
+  <div class="medcard"><b>Benadryl</b> (diphenhydramine)<p>Hives, itching, and many "PM" sleep aids.</p></div>
+  <div class="medcard"><b>Claritin</b> (loratadine)<p>Daily allergies. The box says "non-drowsy."</p></div>
+  <div class="medcard"><b>Phenergan</b> (promethazine)<p>Nausea and motion sickness, often after surgery.</p></div>
+ </div>
+ <div class="note"><b>Why these medicines?</b> We use a few common medicines as examples because you will see them again. Right now the goal is the <b>concepts</b> (how drugs move and how they act), not the details of any one drug. When a drug appears, the activity tells you what it does and how it is given.</div>
+ <div class="note"><b>The plan (about 30 minutes):</b> PK mini-lesson → drug levels over time → patient-factor relay → PD and selectivity mini-lesson → cell lab → clinical cases → reflection. Answers inside the activity are practice. Your reflection goes in a short Blackboard quiz.</div>
+ <div class="note"><b>To get credit:</b> (1) reach the Summary page so Blackboard marks this activity complete, and (2) submit the quiz <b>${QUIZ}</b>.</div>
+ <p class="hint"><b>About the animations:</b> there are several short animations. If motion bothers you, turn on "reduce motion" in your device settings and they will show as still steps. You can also use the Step through button to go one step at a time.</p>`});
+
+steps.push({name:'PK lesson', sec:'pk', label:'PK mini-lesson checks', tip:'Review ADME, first-pass, and free vs. bound drug.', html:()=>`
+ <div class="eyebrow">Step 2 · Pharmacokinetics · chunk and check</div><h2>Follow the dose</h2>
+ <div class="chunk" id="c0"><span class="cn">Chunk 1 · The journey: ADME</span>
+  <p>A drug has to <b>get in</b> (Absorption), <b>get around</b> (Distribution), <b>get changed</b> (Metabolism), and <b>get out</b> (Excretion). Watch one oral dose make the trip.</p>
+  <div class="anim" id="aj"></div>
+  <div id="k0"></div></div>
+ <div class="chunk locked" id="c1"><span class="cn">Chunk 2 · Route and the first-pass effect</span>
+  <p>The <b>route</b> decides how fast and how much drug reaches the blood. IV goes straight in. Oral drug must be absorbed from the gut and then passes through the <b>liver first</b>, which breaks down part of the dose. The share that reaches the blood is the <b>bioavailability</b>.</p>
+  <div class="anim" id="ar"></div>
+  <p>Routes that skip the gut and liver (IV, sublingual, inhaled, many injections) avoid first pass. <b>Nursing point:</b> never assume an oral dose and an IV dose of the same drug are equal.</p>
+  <div id="k1"></div></div>
+ <div class="chunk locked" id="c2"><span class="cn">Chunk 3 · Free vs. bound drug</span>
+  <p>In the blood, some drug rides on <b>albumin</b>, like passengers in bus seats. <b>Bound</b> drug is inactive and waits in reserve. Only <b>free</b> drug can leave the blood, reach receptors, and be metabolized or excreted.</p>
+  <div class="anim" id="aa"></div>
+  <p>Low albumin (poor nutrition, liver disease, older age) means fewer seats, so <b>more free drug</b> and a stronger effect from the same dose.</p>
+  <div id="k2"></div></div>
+ <p class="hint">Each chunk opens when you answer the check above it.</p>`,
+ init:r=>{ animJourney(r.querySelector('#aj')); animRoute(r.querySelector('#ar')); animAlbumin(r.querySelector('#aa')); chunked(r,'pk',PKQ); }});
+
+/* ----- drug levels over time ----- */
+const KE=Math.log(2)/3; // half-life 3 h (illustrative)
+const ROUTES=[
+ {id:'iv',n:'IV',c:'#d9412b',f:t=>10*Math.exp(-KE*t)},
+ {id:'im',n:'IM',c:'#e8590c',f:t=>{const ka=3;return 10*ka/(ka-KE)*(Math.exp(-KE*t)-Math.exp(-ka*t));}},
+ {id:'po',n:'Oral, same dose',c:'#2f6fd6',f:t=>{const ka=1.5;return 3*ka/(ka-KE)*(Math.exp(-KE*t)-Math.exp(-ka*t));}},
+ {id:'po3',n:'Oral, 3× dose',c:'#7b3fbf',f:t=>{const ka=1.5;return 9*ka/(ka-KE)*(Math.exp(-KE*t)-Math.exp(-ka*t));}}
+];
+const MEC=3, TOX=11, X=t=>50+t/12*570, Y=c=>255-c/12*230;
+function chartSVG(sel){
+  let s=`<svg viewBox="0 0 640 290" role="img" aria-label="Drug level over 12 hours by route">`;
+  s+=`<rect class="zone-t" x="50" y="${Y(12)}" width="570" height="${Y(TOX)-Y(12)}"/><rect class="zone-g" x="50" y="${Y(TOX)}" width="570" height="${Y(MEC)-Y(TOX)}"/>`;
+  s+=`<text class="zl" x="615" y="${Y(TOX)-6}" text-anchor="end" fill="var(--bad)">Toxic range</text><text class="zl" x="615" y="${Y(MEC)-6}" text-anchor="end" fill="var(--good)">Therapeutic range (drug works)</text><text class="zl" x="615" y="${Y(MEC)+16}" text-anchor="end" fill="var(--muted)">Too low to work</text>`;
+  s+=`<line class="ax" x1="50" y1="255" x2="620" y2="255"/><line class="ax" x1="50" y1="20" x2="50" y2="255"/>`;
+  for(let t=0;t<=12;t+=2) s+=`<text class="axl" x="${X(t)}" y="272" text-anchor="middle">${t} h</text>`;
+  s+=`<text class="axl" transform="translate(16,140) rotate(-90)" text-anchor="middle">Drug level in blood</text>`;
+  ROUTES.forEach(r=>{ let p=[]; for(let i=0;i<=240;i++){ const t=i/20; p.push(`${X(t).toFixed(1)},${Y(Math.min(12,r.f(t))).toFixed(1)}`); }
+    s+=`<polyline class="curve ${r.id===sel?'sel':'dim'}" pathLength="1" stroke="${r.c}" points="${p.join(' ')}"/>`; });
+  const r=ROUTES.find(x=>x.id===sel); const m=marks(r);
+  if(m.on!=null){ s+=`<g class="ak" data-m="1" style="opacity:0"><line x1="${X(m.on)}" x2="${X(m.on)}" y1="${Y(MEC)}" y2="255" stroke="var(--ink)" stroke-dasharray="4 4"/><text class="mk" x="${X(m.on)+4}" y="248">onset</text></g>`;
+    s+=`<g class="ak" data-m="3" style="opacity:0"><line x1="${X(m.off)}" x2="${X(m.off)}" y1="${Y(MEC)}" y2="255" stroke="var(--ink)" stroke-dasharray="4 4"/><text class="mk" x="${X(m.off)+4}" y="248">wears off</text><line x1="${X(m.on)}" x2="${X(m.off)}" y1="235" y2="235" stroke="var(--ink)" stroke-width="2"/><text class="mk" x="${(X(m.on)+X(m.off))/2}" y="230" text-anchor="middle">duration</text></g>`; }
+  s+=`<g class="ak" data-m="2" style="opacity:0"><circle cx="${X(m.tp)}" cy="${Y(m.cp)}" r="7" fill="${r.c}" stroke="#fff" stroke-width="2"/><text class="mk" x="${X(m.tp)+10}" y="${Y(m.cp)-8}">peak</text></g>`;
+  return s+`</svg>`;
+}
+function marks(r){ let on=null,off=null,tp=0,cp=0; for(let i=0;i<=1200;i++){ const t=i/100,c=r.f(t); if(c>cp){cp=c;tp=t;} if(c>=MEC){ if(on==null) on=t; off=t; } } return {on,off,tp,cp}; }
+const RTXT={
+ iv:'IV: onset is immediate and the peak comes right away. Fast relief, and side effects (sedation, slowed breathing) can also come fast. Assess within minutes.',
+ im:'IM: absorbed from muscle, so onset is slower than IV but fairly quick. Depends on blood flow to the muscle.',
+ po:'Oral, same dose as IV: first pass removes most of it. The level never reaches the therapeutic range, so the client gets little relief.',
+ po3:'Oral, three times the dose: now enough gets through to work. Onset and peak are slower than IV, and the effect lasts longer. This is why oral and IV doses differ.'};
+steps.push({name:'Levels over time', sec:'time', label:'Onset, peak, half-life checks', tip:'Peak = highest level and highest side-effect risk. Each half-life cuts the amount in half.', html:()=>`
+ <div class="eyebrow">Step 3 · PK in time</div><h2>Onset, peak, duration, and half-life</h2>
+ <p>PK decides <b>when</b> a drug starts working (onset), when it is strongest (peak), and how long it lasts (duration). Choose a route for the same 10 mg dose of morphine, an opioid pain medicine, and watch the curve.</p>
+ <div class="routes" role="group" aria-label="Choose a route">${ROUTES.map((r,i)=>`<button class="drug" data-r="${r.id}" aria-pressed="${i===0}">${r.n}</button>`).join('')}</div>
+ <div class="chart" id="chart">${chartSVG('iv')}</div>
+ <div class="anim"><div class="cap" id="ccap" aria-live="polite">Press Play to watch this route's drug level rise and fall.</div>
+  <div class="row"><button class="btn primary small" id="cplay">▶ Play</button><button class="btn small" id="cstep">Step through</button></div>
+  <p class="hint">Use Step through to go at your own pace. Pick another route above, then play it again to compare.</p></div>
+ <div class="note" id="rtxt">${RTXT.iv}</div>
+ <p class="hint">Illustrative curves to show the ideas, not real dosing. The peak is the time to watch most closely for side effects.</p>
+ <h3>Half-life: the "cut in half" clock</h3>
+ <p><b>Half-life</b> is the time it takes for half of the drug to leave the body. It is set mostly by metabolism and excretion.</p>
+ <div class="anim" id="ah"></div>
+ <p class="hint">After about 4 to 5 half-lives, most of the drug is gone. With repeated doses, it also takes about 4 to 5 half-lives to reach a steady level. If the liver or kidneys slow down, the half-life gets longer.</p>
+ <div class="stack" id="tq"></div>`,
+ init:r=>{ let route='iv', timers=[], si=-1;
+  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cap=r.querySelector('#ccap');
+  const caps=()=>{ const m=marks(ROUTES.find(x=>x.id===route)); return [
+    'The dose is given at time 0. Watch the drug level in the blood.',
+    m.on==null?'This curve never reaches the therapeutic range: there is no onset of relief.':`Onset: the level reaches the therapeutic range at about ${m.on<1?Math.round(m.on*60)+' minutes':m.on.toFixed(1)+' hours'}. Relief begins.`,
+    `Peak: the highest level, at about ${m.tp<0.05?'the moment it is given':m.tp<1?Math.round(m.tp*60)+' minutes':m.tp.toFixed(1)+' hours'}. Strongest effect and highest risk of side effects. Assess the client here.`,
+    m.on==null?'The drug is metabolized and excreted without ever working. Same dose, wrong route.':`Wears off at about ${m.off.toFixed(1)} hours as the liver and kidneys clear it. Duration = onset to wearing off. This sets how often doses are given.`]; };
+  const show=i=>{ const ch=r.querySelector('#chart'); if(i===0){ const c=ch.querySelector('.curve.sel'); c.style.strokeDasharray=''; c.classList.remove('drawn'); void c.getBoundingClientRect(); c.classList.add('drawn'); ch.querySelectorAll('[data-m]').forEach(g=>g.style.opacity=0); }
+    else ch.querySelectorAll('[data-m]').forEach(g=>{ if(+g.dataset.m<=i) g.style.opacity=1; }); cap.textContent=caps()[i]; };
+  const stop=()=>{ timers.forEach(clearTimeout); timers=[]; };
+  r.querySelector('#cplay').onclick=e=>{ stop(); si=-1; [0,1,2,3].forEach((k,n)=>timers.push(setTimeout(()=>show(k), (reduce?2800:2600)*n))); e.target.textContent='↺ Replay'; };
+  r.querySelector('#cstep').onclick=()=>{ stop(); si=(si+1)%4; show(si); };
+  r.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ stop(); si=-1; r.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed','true'); route=b.dataset.r;
+    r.querySelector('#chart').innerHTML=chartSVG(route); r.querySelector('#rtxt').textContent=RTXT[route]; r.querySelector('#cplay').textContent='▶ Play'; cap.textContent='Press Play to watch this route\'s drug level rise and fall.';
+    const c=r.querySelector('#chart .curve.sel'); c.style.strokeDasharray='none'; r.querySelectorAll('#chart [data-m]').forEach(g=>g.style.opacity=1); });
+  const c0=r.querySelector('#chart .curve.sel'); c0.style.strokeDasharray='none'; r.querySelectorAll('#chart [data-m]').forEach(g=>g.style.opacity=1);
+  animHalf(r.querySelector('#ah'));
+  mcq(r.querySelector('#tq'),'time',TIMEQ); }});
+
+/* ----- relay ----- */
+steps.push({name:'Patient relay', sec:'relay', label:'Relay: which ADME step', tip:'Ask: is the problem getting in, getting around, getting changed, or getting out?', html:()=>`
+ <div class="eyebrow">Step 4 · Follow-the-pill relay</div><h2>Why do people respond differently to the same dose?</h2>
+ <div class="note"><b>Focus on the concept, not the drug.</b> Each card uses a common medication to show how one ADME step can change. The card tells you what you need to know about the drug; you'll learn the drugs themselves later.</div>
+ <p><b>Part 1.</b> Drag each patient card to the ADME station it affects most. <span class="hint">(No mouse? Tap a card, then tap a station. Tap a placed card to send it back.)</span></p>
+ <div class="pool" id="pool" aria-label="Patient cards"></div>
+ <div class="stations" id="stns">${Object.entries(STN).map(([k,v])=>`<div class="station" data-st="${k}" tabindex="0" role="button" aria-label="${v[0]} station"><span class="bh">${k} · ${v[0]}</span><span class="bs">${v[1]}</span><div class="items"></div></div>`).join('')}</div>
+ <div class="row"><button class="btn primary" id="rchk">Check stations</button><button class="btn" id="rrst">Try again</button></div>
+ <div id="rout"></div>
+ <div id="part2"></div>`,
+ init:r=>relay(r)});
+function relay(r){
+  const placed={}; let sel=null, checked=false; const pool=r.querySelector('#pool');
+  const card=c=>`<button class="chip" data-c="${c.id}" aria-pressed="${sel===c.id}">${esc(c.t)}</button>`;
+  function draw(){
+    pool.innerHTML=RELAY.filter(c=>!placed[c.id]).map(card).join('')||'<span class="hint">All cards placed. Press Check stations.</span>';
+    r.querySelectorAll('.station').forEach(s=>{ s.querySelector('.items').innerHTML=RELAY.filter(c=>placed[c.id]===s.dataset.st).map(card).join(''); s.classList.toggle('ready',sel!==null&&!checked); });
+    r.querySelectorAll('.chip').forEach(b=>{ const id=b.dataset.c;
+      if(checked){ const c=RELAY.find(x=>x.id===id); if(placed[id]) b.classList.add(placed[id]===c.st?'right':'wrong'); }
+      b.onclick=e=>{ e.stopPropagation(); if(checked) return; if(placed[id] && sel!==null && sel!==id){ placed[sel]=placed[id]; sel=null; } else if(placed[id]){ delete placed[id]; sel=null; } else sel= sel===id?null:id; draw(); };
+      b.onpointerdown=e=>{ if(!checked) startDrag(e,id); }; });
+  }
+  r.querySelectorAll('.station').forEach(s=>{ const act=()=>{ if(checked||sel===null) return; placed[sel]=s.dataset.st; sel=null; draw(); };
+    s.addEventListener('click',act); s.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); act(); } }); });
+  function stAt(x,y){ const el=document.elementFromPoint(x,y); const s=el&&el.closest&&el.closest('.station'); return s?s.dataset.st:null; }
+  function startDrag(e,id){ const src=e.currentTarget; const sx=e.clientX, sy=e.clientY; let moved=false, g=null;
+    const mv=ev=>{ if(!moved && Math.hypot(ev.clientX-sx,ev.clientY-sy)>8){ moved=true; g=src.cloneNode(true); g.classList.add('chip-ghost'); document.body.appendChild(g); src.style.opacity=.35; }
+      if(!moved) return; ev.preventDefault(); g.style.left=ev.clientX+'px'; g.style.top=ev.clientY+'px'; AS.edge(ev.clientY);
+      const st=stAt(ev.clientX,ev.clientY); r.querySelectorAll('.station').forEach(s=>s.classList.toggle('over',s.dataset.st===st)); };
+    const up=ev=>{ AS.stop(); document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); if(!moved) return;
+      g.remove(); src.style.opacity=''; r.querySelectorAll('.station.over').forEach(s=>s.classList.remove('over'));
+      const st=stAt(ev.clientX,ev.clientY); if(st){ placed[id]=st; sel=null; } draw(); src.dataset.dragged='1'; };
+    document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up); }
+  pool.addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(b&&b.dataset.dragged){ e.stopPropagation(); } },true);
+  r.querySelector('#rchk').onclick=()=>{ const left=RELAY.filter(c=>!placed[c.id]).length; const out=r.querySelector('#rout');
+    if(left){ out.innerHTML=`<p class="hint">Place all the cards first (${left} left).</p>`; return; }
+    checked=true; let n=0; RELAY.forEach((c,i)=>{ const ok=placed[c.id]===c.st; if(ok) n++; T.rec('relay',i,ok?1:0); }); draw();
+    out.innerHTML=`<div class="note"><b>${n} of ${RELAY.length} at the right station.</b> Green = right, red = recheck. ${n<RELAY.length?'Press Try again to move the red cards, or go on to Part 2, which explains each one.':''}</div>`;
+    part2(r); };
+  r.querySelector('#rrst').onclick=()=>{ checked=false; RELAY.forEach(c=>{ if(placed[c.id]&&placed[c.id]!==c.st) delete placed[c.id]; }); r.querySelector('#rout').innerHTML=''; draw(); };
+  draw(); if(Object.keys(T.get('relay')).length) part2(r);
+}
+function part2(r){ const box=r.querySelector('#part2'); if(box.dataset.on) return; box.dataset.on='1';
+  box.innerHTML=`<h3 style="margin-top:8px">Part 2 · Predict: will the drug's level or effect go up or down?</h3><div class="stack">${RELAY.map((c,i)=>`<div class="pred" data-i="${i}"><span class="pt">${esc(c.t)}</span><span class="hint">Station: ${c.st} · ${STN[c.st][0]}</span>
+   <div class="row"><button class="opt" data-d="up">↑ Higher level or stronger effect</button><button class="opt" data-d="down">↓ Lower level or weaker effect</button></div><div class="fb" role="status"></div></div>`).join('')}</div>`;
+  box.querySelectorAll('.pred').forEach(p=>{ const i=+p.dataset.i, c=RELAY[i];
+    p.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ const ok=b.dataset.d===c.dir; T.rec('pred',i,ok?1:0);
+      p.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong')); b.classList.add(ok?'right':'wrong');
+      const fb=p.querySelector('.fb'); fb.className='fb show '+(ok?'ok':'no'); fb.innerHTML=ok?`<b>Correct.</b>${esc(c.why)}`:'<b>Not quite.</b>Think: does this make more drug stay in the body, or less get in?';
+      if(ok) p.querySelectorAll('.opt').forEach(x=>x.disabled=true); }); });
+}
+
+steps.push({name:'PD lesson', sec:'pd', label:'PD mini-lesson checks', tip:'Review agonist vs. antagonist, receptor location, selectivity, and efficacy.', html:()=>`
+ <div class="eyebrow">Step 5 · Pharmacodynamics · chunk and check</div><h2>What the drug does once it arrives</h2>
+ <div class="chunk" id="c0"><span class="cn">Chunk 1 · Receptors, agonists, antagonists</span>
+  <p><b>Receptors are locks</b> on cells. The body's own chemicals are keys. A drug either acts like the key or jams the lock.</p>
+  <p><b>Agonist</b> = turns the receptor <b>on</b>, like pressing a doorbell (morphine at opioid receptors → less pain). <b>Antagonist</b> = sits in the receptor and <b>blocks</b> it, like gum in a lock (antihistamines at H1 receptors; naloxone, which reverses an opioid overdose, at opioid receptors).</p>
+  <div class="anim" id="a1"></div>
+  <div id="k0"></div></div>
+ <div class="chunk locked" id="c1"><span class="cn">Chunk 2 · Location matters</span>
+  <p>H1 receptors are not only in the nose and skin. They are also <b>deep in the brain</b>, where histamine keeps you awake, and in the <b>brainstem</b>, where it helps trigger nausea.</p>
+  <p>Benadryl and Phenergan cross into the brain easily (that is distribution, a PK idea). Claritin barely gets in. <b>Same lock, different location, different effect.</b></p>
+  <div id="k1"></div></div>
+ <div class="chunk locked" id="c2"><span class="cn">Chunk 3 · Selectivity</span>
+  <p><b>Selectivity</b> = how many <i>kinds</i> of locks a drug fits. Think of a phone charger: the right charger fits only your phone. A selective drug fits one kind of receptor; a less selective drug fits several.</p>
+  <p>Benadryl also fits <b>muscarinic</b> (cholinergic) locks, which causes dry mouth, blurred vision, constipation, and trouble urinating. <b>More kinds of locks = more side effects.</b></p>
+  <div class="anim" id="a3"></div>
+  <div id="k2"></div></div>
+ <div class="chunk locked" id="c3"><span class="cn">Chunk 4 · Efficacy, potency, and receptors that change</span>
+  <p><b>Efficacy</b> = the most effect a drug can ever produce. A 40-watt bulb never gets as bright as a 100-watt bulb, no matter how far you turn the dimmer. Morphine (a strong opioid) has high efficacy; codeine (a milder opioid pain medicine) has low efficacy, with a ceiling.</p>
+  <div class="anim" id="ae"></div>
+  <p><b>Potency</b> = how much drug it takes to get an effect. Fentanyl, an opioid used in hospitals and as a skin patch, is very potent (dosed in micrograms); morphine is dosed in milligrams. More potent does not mean better, but it does mean small dosing errors matter more.</p>
+  <p><b>Receptors change.</b> Repeated agonist use → <b>tolerance</b> (same dose, less effect). Long-term blocking → receptors become extra sensitive, so stopping suddenly can cause rebound. That is why some drugs are tapered.</p>
+  <div class="anim" id="at"></div>
+  <div id="k3"></div></div>
+ <p class="hint">Each chunk opens when you answer the check above it.</p>`,
+ init:r=>{ anim1(r.querySelector('#a1')); anim3(r.querySelector('#a3')); animEff(r.querySelector('#ae')); animTol(r.querySelector('#at')); chunked(r,'pd',PDQ); }});
+
+/* ----- cell lab ----- */
+const SITES=[]; (()=>{ const pattern=['g','b','y','r','g','b','y','r','g','b','y','r'];
+  pattern.forEach((t,i)=>{ const a=(-90+i*30)*Math.PI/180; SITES.push({i,t,x:300+232*Math.cos(a),y:300+232*Math.sin(a)}); }); })();
+function shape(t){
+  if(t==='g') return '<path class="shape" d="M-17,-18 h34 v26 a17,12 0 0 1 -34,0 z"/><ellipse cx="0" cy="-18" rx="17" ry="6" fill="#1f6e2e" stroke="#16202b" stroke-width="2"/>';
+  if(t==='b') return '<rect class="shape" x="-18" y="-18" width="36" height="36" rx="5"/><g fill="#cfe0ff"><rect x="-9" y="-9" width="7" height="7"/><rect x="2" y="-9" width="7" height="7"/><rect x="-9" y="2" width="7" height="7"/><rect x="2" y="2" width="7" height="7"/></g>';
+  if(t==='y') return '<path class="shape" d="M-20,-20 h12 l8,12 l8,-12 h12 l-14,20 v20 h-12 v-20 z"/>';
+  return '<path class="shape" d="M-7,-21 h14 v14 h14 v14 h-14 v14 h-14 v-14 h-14 v-14 h14 z"/>';
+}
+function cellSVG(){
+  return `<svg viewBox="0 0 600 600" role="group" aria-label="Cell with 12 receptor sites">
+   <circle class="membrane" cx="300" cy="300" r="232"/><circle class="inner" cx="300" cy="300" r="205"/>
+   <text class="ctext" x="300" y="292" text-anchor="middle">Drag molecules onto</text><text class="ctext" x="300" y="314" text-anchor="middle">the receptors they block</text>
+   ${SITES.map(s=>`<g class="site ${s.t}" data-site="${s.i}" tabindex="0" role="button" aria-label="${TYPES[s.t].short} receptor, empty" transform="translate(${s.x.toFixed(1)},${s.y.toFixed(1)})">
+     <circle r="38" fill="transparent"/><circle class="ring" r="31"/>${shape(s.t)}<g class="slot" transform="translate(${((300-s.x)/232*36).toFixed(1)},${((300-s.y)/232*36).toFixed(1)})"></g></g>`).join('')}
+  </svg>`;
+}
+steps.push({name:'Cell lab', sec:'lab', label:'Cell lab predictions', tip:'Ask: body, brain, brainstem, or other receptor types? Count the kinds of locks.', html:()=>`
+ <div class="eyebrow">Step 6 · Selectivity cell lab</div><h2>Where does each antihistamine bind?</h2>
+ <p>Pick a client. Drag the purple drug molecules onto the receptors you think the drug blocks. More molecules on a color = a stronger effect. Leave molecules in the bottle if they have nowhere to bind. <span class="hint">(No mouse? Tap a molecule, then tap a receptor.)</span></p>
+ <div class="druglist">${MEDS.map((m,i)=>`<button class="drug" data-i="${i}" aria-pressed="false">${m.b} (${m.n})<span class="done" id="ld${i}"></span></button>`).join('')}</div>
+ <div id="labbox"><p class="hint">Choose a medication to start. Try all three.</p></div>`,
+ init:r=>{ const res=T.get('lab'); MEDS.forEach((m,i)=>{ if(i in res) r.querySelector('#ld'+i).textContent='✓'; });
+  r.querySelectorAll('.drug').forEach(btn=>btn.onclick=()=>{ r.querySelectorAll('.drug').forEach(x=>x.setAttribute('aria-pressed','false')); btn.setAttribute('aria-pressed','true'); lab(r,+btn.dataset.i); }); }});
+function lab(r,mi){
+  const m=MEDS[mi], box=r.querySelector('#labbox'); const N=10; const placed={}; let sel=null, checked=false;
+  box.innerHTML=`<div class="note"><b>Client:</b> ${esc(m.who)}</div>
+   <div class="lab"><div class="cellbox" id="cell">${cellSVG()}</div>
+    <div class="stack">
+     <div class="tray" id="tray"><span class="th">${m.b} bottle</span><span class="hint">${N} molecules</span><div class="molecules" id="mols"></div></div>
+     <div class="legend">${ORDER.map(t=>`<div><span class="sw ${t}" aria-hidden="true"></span><span><b>${TYPES[t].h.split(' · ')[0]}</b> · ${TYPES[t].h.split(' · ')[1]}</span></div>`).join('')}</div>
+     <div class="row"><button class="btn primary" id="chk">Check</button><button class="btn" id="rst">Try again</button></div>
+    </div></div><div id="out"></div>`;
+  const svg=box.querySelector('svg'), mols=box.querySelector('#mols');
+  const free=()=>{ const used=new Set(Object.values(placed)); return [...Array(N).keys()].filter(k=>!used.has(k)); };
+  function draw(){
+    mols.innerHTML=free().map(k=>`<button class="mbtn" data-m="${k}" aria-pressed="${sel===k}" aria-label="Drug molecule">${m.b[0]}</button>`).join('');
+    svg.querySelectorAll('.site').forEach(g=>{ const s=+g.dataset.site, has=(s in placed);
+      g.querySelector('.slot').innerHTML=has?`<circle class="mol" r="14" cx="0" cy="0"/><text class="mol-label" text-anchor="middle" y="5">${m.b[0]}</text>`:'';
+      g.setAttribute('aria-label',`${TYPES[SITES[s].t].short} receptor, ${has?'blocked by drug':'empty'}`); });
+    mols.querySelectorAll('.mbtn').forEach(b=>{ b.onclick=()=>{ if(checked) return; sel= sel===+b.dataset.m?null:+b.dataset.m; draw(); }; b.onpointerdown=e=>startDrag(e,+b.dataset.m); });
+  }
+  function putOn(site,k){ if(checked||site in placed) return false; placed[site]=k; sel=null; draw(); return true; }
+  svg.querySelectorAll('.site').forEach(g=>{ const s=+g.dataset.site;
+    const act=()=>{ if(checked) return; if(s in placed){ delete placed[s]; draw(); } else if(sel!==null) putOn(s,sel); };
+    g.addEventListener('click',act); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); act(); } }); });
+  function siteAt(x,y){ const el=document.elementFromPoint(x,y); const g=el&&el.closest&&el.closest('.site'); if(g) return +g.dataset.site;
+    const pt=svg.createSVGPoint(); pt.x=x; pt.y=y; const ctm=svg.getScreenCTM(); if(!ctm) return null; const p=pt.matrixTransform(ctm.inverse());
+    let best=null,bd=48; SITES.forEach(s=>{ const d=Math.hypot(s.x-p.x,s.y-p.y); if(d<bd && !(s.i in placed)){ bd=d; best=s.i; } }); return best; }
+  function startDrag(e,k){ if(checked) return; e.preventDefault(); const src=e.currentTarget; let moved=false; const g=document.createElement('div'); g.className='drag-ghost'; g.textContent=m.b[0];
+    const sx=e.clientX, sy=e.clientY;
+    const mv=ev=>{ if(!moved && Math.hypot(ev.clientX-sx,ev.clientY-sy)>6){ moved=true; document.body.appendChild(g); }
+      if(!moved) return; g.style.left=ev.clientX+'px'; g.style.top=ev.clientY+'px'; AS.edge(ev.clientY);
+      const s=siteAt(ev.clientX,ev.clientY); svg.querySelectorAll('.site.over').forEach(x=>x.classList.remove('over')); if(s!==null && !(s in placed)) svg.querySelector(`[data-site="${s}"]`).classList.add('over'); };
+    const up=ev=>{ AS.stop(); document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); g.remove();
+      svg.querySelectorAll('.site.over').forEach(x=>x.classList.remove('over'));
+      if(!moved){ src.click(); return; } const s=siteAt(ev.clientX,ev.clientY); if(s!==null) putOn(s,k); };
+    document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up); }
+  box.querySelector('#chk').onclick=()=>{ if(checked) return; checked=true;
+    const cnt={g:0,b:0,y:0,r:0}; Object.keys(placed).forEach(s=>cnt[SITES[s].t]++);
+    let good=0; ORDER.forEach(t=>{ if(Math.abs(cnt[t]-m.key[t])<=1) good++; });
+    const want={g:0,b:0,y:0,r:0}; svg.querySelectorAll('.site').forEach(g=>{ const t=SITES[g.dataset.site].t; if(want[t]<m.key[t]){ want[t]++; g.classList.add('want'); } });
+    const ok=good===4; T.rec('lab',mi,ok?1:0); T.place(m.n,cnt); r.querySelector('#ld'+mi).textContent='✓';
+    const feels=ORDER.filter(t=>m.key[t]>0).map(t=>{ const [c,l]=ROLE[m.role[t]]; const strength=m.key[t]>=3?'strong':m.key[t]===2?'moderate':'mild'; return `<li><span class="tag ${c}">${l}</span> ${esc(TYPES[t].feel)} <span class="hint">(${strength})</span></li>`; }).join('');
+    box.querySelector('#out').innerHTML=`<div class="lab" style="margin-top:14px">
+      <div class="feel"><h3>What ${esc(m.who.split(' ')[0])} feels</h3><ul>${feels}</ul><p>${esc(m.note)}</p></div>
+      <div class="feel"><h3>${ok?'Reasonable prediction':'Compare with the key'}</h3>
+       <table class="counts"><thead><tr><th>Receptor</th><th>You</th><th>Key</th></tr></thead><tbody>${ORDER.map(t=>`<tr><td><span class="sw ${t}" style="display:inline-block;vertical-align:middle"></span> ${TYPES[t].short}</td><td>${cnt[t]}</td><td>${m.key[t]}</td></tr>`).join('')}</tbody></table>
+       <p class="hint">Dashed green rings on the cell show where ${m.b} binds. Within one molecule of the key counts as reasonable (${good} of 4).</p></div></div>`;
+  };
+  box.querySelector('#rst').onclick=()=>lab(r,mi);
+  draw();
+}
+
+steps.push({name:'Cases', sec:'cases', label:'Clinical cases (PK + PD)', tip:'For each case, ask first: is this about the drug\'s journey (PK) or its action at the receptor (PD)? Sometimes it is both.', html:()=>`
+ <div class="eyebrow">Step 7 · Put it together</div><h2>Clinical cases: PK, PD, or both?</h2>
+ <div class="note"><b>These cases are about PK and PD, not about the drugs.</b> Each one uses a common medication to show a single concept (free vs. bound drug, excretion, antagonists, tolerance, route). You don't need to know these drugs yet. Each case tells you what the drug does and how it is given. You'll study the drugs themselves in later modules; for now, focus on the concept.</div>
+ <p>Before you choose, ask yourself: is this about the drug's journey (PK) or what it does at the receptor (PD)? Each case is labeled after you answer.</p>
+ <div class="scroll"><table class="cmp"><thead><tr><th>Antihistamine</th>${ORDER.map(t=>`<th><span class="sw ${t}" style="display:inline-block;vertical-align:middle"></span> ${TYPES[t].short}</th>`).join('')}<th>Kinds of receptors</th></tr></thead><tbody>
+ ${MEDS.map(m=>`<tr><th>${m.b}<br><span class="hint">${m.n}</span></th>${ORDER.map(t=>`<td>${'●'.repeat(m.key[t])||'–'}</td>`).join('')}<td>${ORDER.filter(t=>m.key[t]).length}</td></tr>`).join('')}
+ </tbody></table></div>
+ <div class="stack" id="cq"></div>`,
+ init:r=>{ const items=CASES.map(c=>Object.assign({},c,{tag:null,why:`Concept: ${c.tag}. ${c.why} You'll meet this drug again later: ${c.again}`})); mcq(r.querySelector('#cq'),'cases',items,0,'Decide first: journey (PK) or receptor (PD)? Then try again.'); }});
+
+function copyRefl(btn){ const txt=REFL.map((x,i)=>`${i+1}. ${x.q}\n${(T.notes()[x.id]||'').trim()||'(not answered yet)'}`).join('\n\n');
+  const done=()=>{ btn.textContent='Copied. Now paste into the Blackboard quiz.'; };
+  const fb=()=>{ const t=document.createElement('textarea'); t.value=txt; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); done(); }catch(e){ btn.textContent='Copy did not work. Select your answers and copy them by hand.'; } t.remove(); };
+  try{ navigator.clipboard.writeText(txt).then(done,fb); }catch(e){ fb(); } }
+steps.push({name:'Reflect', html:()=>`
+ <div class="eyebrow">Step 8 · Make it personal</div><h2>Reflect</h2>
+ <div class="note"><b>Your reflection is graded in Blackboard.</b> After this activity, open the quiz <b>${QUIZ}</b>. It has these same three questions. Draft your answers here, press <b>Copy my answers</b>, and paste them into the quiz. The quiz is graded complete or incomplete.</div>
+ ${REFL.map(x=>`<div><label class="rq" for="${x.id}">${esc(x.q)}</label><textarea id="${x.id}">${esc(T.notes()[x.id]||'')}</textarea></div>`).join('')}
+ <p class="hint">A few sentences each is plenty. Please don't include anyone's name or private health details.</p>
+ <div class="row"><button class="btn primary" id="cp">Copy my answers</button></div>`,
+ init:r=>{ REFL.forEach(x=>{ const t=r.querySelector('#'+x.id); t.oninput=()=>T.note(x.id,t.value); }); const c=r.querySelector('#cp'); c.onclick=()=>copyRefl(c); }});
+
+steps.push({name:'Summary', html:()=>{
+  const notes=T.notes(), pl=T.places();
+  const rows=[
+   {s:steps[1],sec:'pk',t:PKQ.length},{s:steps[2],sec:'time',t:TIMEQ.length},{s:steps[3],sec:'relay',t:RELAY.length,label:'Relay: which ADME step'},
+   {s:steps[3],sec:'pred',t:RELAY.length,label:'Relay: up or down',tip:'More drug stays in = higher level. Less gets in = lower level.'},
+   {s:steps[4],sec:'pd',t:PDQ.length},{s:steps[5],sec:'lab',t:MEDS.length},{s:steps[6],sec:'cases',t:CASES.length}
+  ].map(x=>{ const v=Object.values(T.get(x.sec)); return Object.assign(x,{n:v.length,c:v.filter(y=>y).length,label:x.label||x.s.label,tip:x.tip||x.s.tip}); });
+  const g=r=>`<button class="btn small noprint" data-go="${steps.indexOf(r.s)}">Go to this step</button>`;
+  return `<div class="eyebrow">Your results</div><h2>Summary</h2>
+  <p class="print-only">NURS 711 · Module 2 · How Medications Work · Name: ____________________ · Date: __________</p>
+  <div class="note"><b>Reaching this page marks the activity complete in Blackboard.</b> To finish the homework, submit the quiz <b>${QUIZ}</b>.</div>
+  <p>First-try results, for your own review. Not a grade.</p>
+  <div class="sum-grid">${rows.map(r=>`<section class="sum-box ${r.n&&r.c/r.n>=0.8?'good':'gap'}"><h3>${r.label}</h3><p>${r.n?`${r.c} of ${r.n} on first try`:'Not started'}${r.n<r.t?` · ${r.t-r.n} still to do ${g(r)}`:''}</p>${r.n&&r.c/r.n<0.8?`<p>${esc(r.tip)}</p>`:''}</section>`).join('')}</div>
+  ${Object.keys(pl).length?`<h3>My cell lab predictions</h3><div class="scroll"><table class="cmp"><thead><tr><th>Medication</th>${ORDER.map(t=>`<th>${TYPES[t].short}</th>`).join('')}</tr></thead><tbody>${MEDS.filter(m=>pl[m.n]).map(m=>`<tr><th>${m.b}</th>${ORDER.map(t=>`<td>${pl[m.n][t]} (key ${m.key[t]})</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}
+  <h3>Big ideas to carry forward</h3>
+  <ul class="whys"><li><b>PK</b> decides how much drug reaches the receptor, how fast, and for how long. Liver, kidneys, albumin, route, and food all change it.</li>
+   <li><b>PD</b> decides what happens at the receptor: agonist (on) or antagonist (block), and how selective the drug is.</li>
+   <li>The nurse watches at the <b>peak</b>, checks <b>liver and kidney function</b>, and expects <b>more side effects from less selective drugs</b>.</li></ul>
+  <h3>My reflections</h3>
+  ${REFL.map(x=>`<div class="refl"><b>${esc(x.q)}</b><div class="${notes[x.id]?'rt':'blank'}">${notes[x.id]?esc(notes[x.id]):'(not answered yet)'}</div></div>`).join('')}
+  <div class="note"><b>Coming up:</b> these ideas return all semester. Selectivity explains beta blockers and albuterol in Module 6. Narrow therapeutic ranges and kidney or liver clearance come back with aminoglycosides, digoxin, warfarin, and phenytoin.</div>
+  <div class="row noprint"><button class="btn" id="pr">Save for studying (optional PDF)</button><button class="btn" id="clr">Clear my results and start over</button></div>`; },
+ init:r=>{ r.querySelector('#pr').onclick=()=>window.print(); r.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+  const c=r.querySelector('#clr'); c.onclick=()=>{ if(c.dataset.confirm){ T.clear(); go(0);} else { c.dataset.confirm='1'; c.textContent='Tap again to clear everything'; } }; }});
+
+let cur=0; const rail=$('#rail');
+rail.innerHTML=steps.map((s,i)=>`<button data-i="${i}"><span class="n">${i+1}</span>${s.name}</button>`).join('');
+rail.querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.i));
+function go(i){ const old=$('#stage'); old.replaceWith(old.cloneNode(false));
+  cur=Math.max(0,Math.min(steps.length-1,i)); const st=steps[cur]; const el=$('#stage');
+  el.innerHTML=`<section class="step">${st.html()}</section>`; if(st.init) st.init(el);
+  rail.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',j===cur?'step':'false'));
+  $('#back').disabled=cur===0; $('#next').disabled=cur===steps.length-1; $('#count').textContent=`${cur+1} / ${steps.length}`;
+  if(window.scormStep) window.scormStep(cur,steps.length); try{ localStorage.setItem('hmw711-step',String(cur)); }catch(e){} window.scrollTo(0,0); }
+window.go=go;
+$('#back').onclick=()=>go(cur-1); $('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{ if(e.target.closest('textarea,input,.site,.station')) return; if(e.key==='ArrowRight') go(cur+1); if(e.key==='ArrowLeft') go(cur-1); });
+let start=0; try{ start=+(localStorage.getItem('hmw711-step')||0); }catch(e){} go(start||0);
+})();
+</script>
+<style id="reviewer-feedback-style">
+.reviewer-feedback-link{position:fixed;right:18px;bottom:24px;z-index:40;display:flex;flex-direction:column;gap:2px;padding:12px 16px;background:#302d75;color:#fff!important;border:2px solid #f2e2a3;border-radius:12px;box-shadow:0 4px 18px #24234440;text-decoration:none;font:700 15px/1.4 system-ui,sans-serif}
+.reviewer-feedback-link small{font-size:11px;font-weight:500;color:#fff}
+.reviewer-feedback-link:hover{background:#45438d}.reviewer-feedback-link:focus-visible{outline:3px solid #a84b14;outline-offset:4px}
+body{padding-bottom:100px}
+@media(max-width:600px){.reviewer-feedback-link{right:10px;bottom:12px;padding:10px 12px;font-size:14px}}
+@media print{.reviewer-feedback-link{display:none}}
+</style><a class="reviewer-feedback-link" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=GUsqSzXRDkKLsrHNI4mYzGBD0rUWEWNFvPF-3Q-HW29UNUdWTzY2WlI1NDFJUUVNNE85VUNIN1U4US4u" target="_blank" rel="noopener noreferrer" aria-label="Reviewer Feedback (opens Microsoft Forms in a new tab)"><span>Reviewer Feedback ↗</span><small>For prototype reviewers</small></a></body>
+</html>

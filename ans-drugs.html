@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Autonomic Nervous System Drugs: Alert Mode, Calm Mode, and Your Role</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap">
+<style>
+/* Layout: matches Starting Strong — gradient header band, step rail on top, one working panel, Back/Next below. Colorful accents in light mode (teal, indigo, gold, coral, green). */
+:root{
+  --bg:#faf6ec; --surface:#ffffff; --ink:#16202b; --muted:#536071; --line:#d3dae3;
+  --break:#d99a00; --good:#2b7a4b; --good-bg:#e3f2e8; --bad:#b5382c; --bad-bg:#f8e4e1;
+  --chip:#eef1f5; --sel:#ffe7a3; --paper:#fbfcfd;
+  --accent:#1d3a5f; --accent-bg:#e3ecf8; --head:#16202b; --sub:#16202b; --eyebrow:#536071;
+  --c-teal:#0f6b4f; --c-indigo:#1d3a5f; --c-gold:#e8a317; --c-coral:#d9822b; --c-green:#2f9e6b; --c-sky:#e6f0fa;
+  --display:"Fraunces",Georgia,"Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --surface:#171f29; --ink:#e7ecf2; --muted:#9ba8b8; --line:#2b3644;
+  --break:#f0b429; --good:#5cc489; --good-bg:#16301f; --bad:#ef7a6d; --bad-bg:#3a1c19;
+  --chip:#222c38; --sel:#5a4a12; --paper:#1b2430; --accent:#7fa9e8; --accent-bg:#1b2d47; --head:#e7ecf2; --sub:#e7ecf2; --eyebrow:#9ba8b8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --surface:#171f29; --ink:#e7ecf2; --muted:#9ba8b8; --line:#2b3644;
+  --break:#f0b429; --good:#5cc489; --good-bg:#16301f; --bad:#ef7a6d; --bad-bg:#3a1c19;
+  --chip:#222c38; --sel:#5a4a12; --paper:#1b2430; --accent:#7fa9e8; --accent-bg:#1b2d47; --head:#e7ecf2; --sub:#e7ecf2; --eyebrow:#9ba8b8; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.55}
+img{max-width:100%}
+[hidden]{display:none!important}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--surface);padding:8px;z-index:9}
+.wrap{max-width:1180px;margin:0 auto;padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.brand{font-family:var(--display);font-weight:800;font-size:1.35rem;letter-spacing:-.01em;margin:0}
+.brand small{display:block;font-family:var(--body);font-weight:400;font-size:.9rem;color:var(--muted);letter-spacing:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 14px;font-weight:700}
+.btn:hover{border-color:var(--muted)}
+.btn.primary,.btn.check{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.sm{padding:6px 12px;font-size:.92rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.toggle[aria-pressed=true]{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+:focus-visible{outline:3px solid var(--break);outline-offset:2px}
+a{color:var(--accent);font-weight:700}
+
+nav.rail{overflow-x:auto;padding-bottom:4px}
+nav.rail ol{list-style:none;margin:0;padding:0;display:flex;gap:6px}
+nav.rail li{flex:0 0 auto}
+nav.rail button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.9rem;display:flex;gap:6px;align-items:center;white-space:nowrap}
+nav.rail button .n{font-family:var(--display);font-weight:800;color:var(--muted)}
+nav.rail button[aria-current="step"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.rail button[aria-current="step"] .n{color:var(--bg)}
+nav.rail button:disabled{opacity:.45;cursor:not-allowed}
+nav.rail button.doneitem .n::after{content:" ✓";color:var(--good)}
+
+main.stage{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,32px);min-height:60vh;display:flex;flex-direction:column;gap:16px}
+main.stage:focus{outline:none}
+main.stage > *{margin-top:0;margin-bottom:0}
+.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;font-weight:700;color:var(--eyebrow);margin:0}
+h1,h2{font-family:var(--display);font-weight:800;letter-spacing:-.015em;line-height:1.1;margin:0;text-wrap:balance;color:var(--head)}
+h1{font-size:clamp(2rem,5vw,3.2rem)}
+h2{font-size:clamp(1.6rem,3.6vw,2.3rem)}
+h1:focus,h2:focus{outline:none}
+h3{font-family:var(--display);font-weight:600;font-size:1.2rem;margin:.4rem 0 0;color:var(--sub)}
+h4{margin:0 0 .3rem;font-family:var(--display);font-weight:600}
+p{max-width:72ch}
+.teach{display:flex;flex-direction:column;gap:12px}
+.teach > *{margin:0}
+.lead{font-size:1.15rem;color:var(--muted)}
+.hint{color:var(--muted);font-size:.92rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.panel{border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.panel > *{margin:0}
+.panel ul,.panel ol{padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.here-tag{display:inline-block;margin-left:6px;border-radius:999px;padding:1px 9px;font-size:.78rem;font-weight:700;background:var(--sel);border:1.5px solid var(--break);vertical-align:1px}
+li.here{font-weight:700}
+
+.lo{border-left:6px solid var(--break);background:var(--chip);border-radius:0 12px 12px 0;padding:12px 16px;margin:0}
+.note,.tip{background:var(--accent-bg);border-radius:10px;padding:10px 14px}
+.warn{background:var(--bad-bg);border-left:5px solid var(--bad);padding:10px 14px;border-radius:0 10px 10px 0}
+.callout{border-left:6px solid var(--break);background:var(--chip);border-radius:0 12px 12px 0;padding:14px 16px}
+table.def{border-collapse:collapse;width:100%;font-size:.97rem}
+table.def th,table.def td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+table.def thead th{background:var(--chip)}
+table.def tbody th{background:var(--paper);width:30%}
+.teach table.def{display:block;overflow-x:auto}
+@media (min-width:600px){.teach table.def{display:table}}
+.two,.helpers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.two>div{background:var(--paper);border:1.5px solid var(--line);padding:10px 14px;border-radius:10px}
+.words,.hooks{border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--surface)}
+.words dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0}
+.words dt{font-weight:700;color:var(--accent)}
+.words dd{margin:0}
+.hooks{background:var(--chip)}
+.hooks ul{margin:0;padding-left:1.1rem}
+.video{border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.video h4{margin:0}
+.vframe{position:relative;width:100%;padding-top:56.25%;border-radius:12px;overflow:hidden;border:1.5px solid var(--line)}
+.vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+figure.anim{margin:0;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fff;color:#16202b}
+.atitle{font-weight:700;font-family:var(--display);margin-bottom:6px}
+.svgwrap svg{width:100%;height:auto;display:block;font-family:"Segoe UI",Roboto,Arial,sans-serif}
+.svgwrap [data-s]{transition:opacity .6s ease}
+.svgwrap svg *{transition:transform 1.2s ease}
+.reduce .svgwrap [data-s],.reduce .svgwrap svg *{transition:none!important;animation:none!important}
+.acap{min-height:3.2em;background:#faf6ec;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:1rem}
+.actrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+figure.anim .btn{background:#fff;color:#16202b;border-color:#d3dae3}
+figure.anim .btn.toggle[aria-pressed=true]{background:#e3f2e8;border-color:#2b7a4b;color:#2b7a4b}
+select{font:inherit;font-size:.95rem;padding:6px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+.checkhead{border-top:1.5px solid var(--line);padding-top:16px}
+.item{margin:0}
+.item fieldset{border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;margin:0}
+.item legend{font-weight:700;padding:0 6px}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:8px;cursor:pointer}
+label.opt:hover{background:var(--chip)}
+label.opt input{margin-top:.3rem;width:1.1rem;height:1.1rem;flex:none}
+.btn.check{margin-top:8px}
+.fb{margin-top:8px}
+.fb.ok{background:var(--good-bg);border-left:5px solid var(--good);padding:8px 12px;border-radius:0 8px 8px 0}
+.fb.no{background:var(--bad-bg);border-left:5px solid var(--bad);padding:8px 12px;border-radius:0 8px 8px 0}
+.fb ul{margin:.4rem 0 0;padding-left:1.1rem}
+.mtable{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.mrow{display:grid;grid-template-columns:minmax(140px,1fr) minmax(200px,1.6fr) 1.6rem;gap:10px;align-items:center}
+.mleft{font-weight:600}
+.mark{font-weight:800;font-size:1.1rem}.mark.ok{color:var(--good)}.mark.no{color:var(--bad)}
+.rfb{color:var(--bad);font-size:.92rem;margin:2px 0 4px}
+.rfb:empty{display:none}
+ol.olist{padding-left:1.4rem;list-style:decimal}
+ol.olist li{display:list-item;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0}
+ol.olist li .otext{display:inline-block;min-width:70%}
+ol.olist button{border:1.5px solid var(--line);background:var(--surface);border-radius:6px;padding:2px 8px;margin-left:4px}
+.refl{display:flex;flex-direction:column;gap:6px}
+textarea{width:100%;font:inherit;padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+fieldset.conf{border:1.5px solid var(--line);border-radius:12px;margin:0;padding:8px 14px}
+fieldset.conf legend{font-weight:700}
+label.pill{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;margin:4px 6px 4px 0;cursor:pointer}
+label.pill:has(input:checked){background:var(--sel);border-color:var(--break);font-weight:700}
+.linkbtn{background:none;border:0;color:var(--accent);text-decoration:underline;font-size:1rem;padding:2px 0}
+ul.review{margin:0}
+.printonly{display:none}
+.refs{border-top:1.5px solid var(--line);padding-top:12px;font-size:.92rem;color:var(--muted)}
+.refs summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.reflist{padding-left:0}
+.reflist li{margin:.4rem 0;padding-left:2em;text-indent:-2em;list-style:none}
+.refs .small{font-size:.88rem}
+
+footer.nav{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mid{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.count{color:var(--muted);font-variant-numeric:tabular-nums}
+#navmsg{color:var(--bad);font-size:.9rem;font-weight:700}
+#navmsg:empty{display:none}
+@media (max-width:820px){.two,.helpers{grid-template-columns:minmax(0,1fr)}.mrow{grid-template-columns:minmax(0,1fr) 1.6rem}.mrow select{grid-column:1}}
+@media print{header.top,nav.rail,footer.nav,button{display:none!important}.printonly{display:block}main.stage{border:0;padding:0}body{background:#fff}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Colorful theme, light mode only (as in Starting Strong) */
+@media all{
+  :root:not([data-theme="dark"]){ --bg:#eef7f7; --line:#cfe0d6; --head:var(--c-indigo); --sub:var(--c-teal); --eyebrow:var(--c-coral); --accent:var(--c-indigo); --accent-bg:var(--c-sky); }
+  header.top{background:linear-gradient(110deg,var(--c-teal),var(--c-indigo));color:#fff;border-radius:14px;padding:14px 18px}
+  header.top .brand small{color:#e9f4ff}
+  header.top button{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.6)}
+  main.stage{border:2px solid #b9dde2;box-shadow:0 4px 18px rgba(15,107,79,.08)}
+  .btn.primary,.btn.check{background:var(--c-teal);border-color:var(--c-teal);color:#fff}
+  nav.rail button{border-color:#b9dde2}
+  nav.rail button .n{color:var(--c-teal)}
+  nav.rail button[aria-current="step"]{background:var(--c-indigo);border-color:var(--c-indigo);color:#fff}
+  nav.rail button[aria-current="step"] .n{color:#ffe08a}
+  .panel{border-top:5px solid var(--c-teal)}
+  .cards > .panel:nth-child(4n+2){border-top-color:var(--c-indigo)}
+  .cards > .panel:nth-child(4n+3){border-top-color:var(--c-coral)}
+  .cards > .panel:nth-child(4n+4){border-top-color:var(--c-green)}
+  .lo,.callout{background:#fff8e1;border-left-color:var(--c-gold)}
+  .hooks{background:#fff8e1;border-color:#f3dc8a}
+  .words{border-top:5px solid var(--c-indigo)}
+  .video{border-color:var(--c-coral);background:#fff4ec}
+  .refs{background:var(--c-sky);border-radius:12px;padding:12px 16px;border-top:0}
+  table.def thead th{background:#e1f3ec}
+}
+
+</style><style id="rs-summary">
+.summary{border:2px solid #cfd8f6;border-radius:16px;padding:16px 18px;background:linear-gradient(160deg,#f7f5ff,#fff);display:flex;flex-direction:column;gap:10px}
+.summary h3{margin:0}.summary h4{margin:.2rem 0}.sum-meta{color:var(--muted);font-size:.9rem;margin:0}
+.sum-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.sum-strong,.sum-grow{border-radius:12px;padding:10px 14px;background:#fff}
+.sum-strong{border:2px solid #b2f2bb;border-top:6px solid #2f9e6b}.sum-grow{border:2px solid #ffd8a8;border-top:6px solid #d9822b}
+.sum-two ul{padding-left:1.1rem;margin:.3rem 0;display:flex;flex-direction:column;gap:6px}
+.sum-refl{border:2px solid #dbe4ee;border-radius:12px;padding:6px 14px;background:#fff}
+.sum-refl p{max-width:none}
+@media (max-width:700px){.sum-two{grid-template-columns:1fr}}
+@media print{body.print-summary *{visibility:hidden}body.print-summary .summary,body.print-summary .summary *{visibility:visible}
+body.print-summary .summary{position:absolute;left:0;top:0;width:100%;border:0;background:#fff}body.print-summary .linkbtn{display:none}}
+.fac-banner{background:#fff3bf;border:2px solid #f59f00;border-radius:12px;padding:8px 14px;font-weight:700;color:#5c3b00}
+.tbfig{margin:0}.tbfig img{display:block;max-width:100%;height:auto;margin:0 auto;max-height:560px}.tbfig figcaption{font-size:.88rem;color:var(--muted);margin-top:.5rem;line-height:1.4}
+.small{font-size:.88rem;color:var(--muted)}
+.patho{margin:1.2rem 0;padding:14px 18px;border-radius:16px;border:2px dashed #b9a5f0;background:linear-gradient(135deg,#f6f1ff,#eefaf6)}.patho .pp-tag{margin:0 0 .4rem;font-weight:800;color:#5b3fc4;font-size:.85rem;letter-spacing:.03em;text-transform:uppercase}.patho .pp-q{margin:.2rem 0 .6rem}.patho summary{cursor:pointer;font-weight:700;color:#0b6b5a;list-style:none;display:inline-flex;gap:8px;align-items:center;padding:6px 12px;border-radius:999px;background:#fff;border:2px solid #a8dccf}.patho summary::-webkit-details-marker{display:none}.patho details[open] .pp-chev{transform:rotate(90deg)}.pp-chev{display:inline-block;transition:transform .3s}.patho .pp-a{margin-top:.7rem;animation:rsUp .35s ease both}.patho .pp-link{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
+
+/* ===== Pharmacology skin: forest, navy, brick, amber on cream; capsule track, pill buttons, Rx tags ===== */
+:root{--c-magenta:#b83a4b;--acc-soft:#e1f3ec;--bg:#faf6ec}
+body{background:radial-gradient(1100px 480px at 0 -10%,#e1f3ec 0,transparent 60%),radial-gradient(900px 480px at 100% 0,#e6edf6 0,transparent 55%),#faf6ec;background-attachment:fixed}
+header.top{background:linear-gradient(115deg,#0f6b4f,#1d3a5f 55%,#0f6b4f);background-size:200% 100%;border-radius:14px;border-bottom:5px solid #e8a317;box-shadow:0 6px 18px rgba(29,58,95,.2)}
+header.top h1,header.top .brand{font-family:var(--display);letter-spacing:.01em}
+header.top::after{content:"Rx";position:absolute;right:92px;top:2px;font-family:var(--display);font-weight:800;font-size:2.4rem;color:rgba(255,255,255,.14);pointer-events:none}
+h1,h2,h3{font-family:var(--display)}
+.rs-prog{height:20px;border-radius:999px;background:#fff;border:2px solid #1d3a5f;margin:6px 4px 10px;box-shadow:inset 0 2px 3px rgba(0,0,0,.08)}
+.rs-prog .rs-fill{background:linear-gradient(90deg,#0f6b4f,#2f9e6b 55%,#e8a317);border-radius:999px 0 0 999px}
+.rs-prog .rs-fill::after{background:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 6px,transparent 6px 12px)}
+.rs-prog .rs-runner{transform:translate(-50%,-52%) rotate(-35deg);font-size:1.7rem}
+.rs-prog.rs-bounce .rs-runner{animation:rxHop .55s ease}
+@keyframes rxHop{0%,100%{transform:translate(-50%,-52%) rotate(-35deg)}50%{transform:translate(-50%,-110%) rotate(325deg)}}
+.rs-prog .rs-pct{color:#1d3a5f}
+nav.rail button{border-radius:999px;border:2px solid #cfe0d6;background:#fff}
+nav.rail button[aria-current="step"]{background:linear-gradient(120deg,#0f6b4f,#1d3a5f);box-shadow:0 4px 14px rgba(29,58,95,.28)}
+nav.rail button[aria-current="step"] .n{color:#1d3a5f}
+main.stage{border-radius:22px 22px 22px 6px;border-top-width:8px}
+main.stage .eyebrow{border-radius:6px;text-transform:uppercase;font-size:.75rem;font-weight:800;border:1.5px dashed currentColor}
+main.stage .eyebrow::before{content:"Rx ";font-family:var(--display);font-weight:800}
+main.stage h3::before{border-radius:50%;transform:none;width:.6em;height:.6em;background:linear-gradient(90deg,var(--acc) 50%,#fff 50%);border:2px solid var(--acc)}
+.btn,.btn.primary{border-radius:999px}
+.btn.primary{background:linear-gradient(120deg,#0f6b4f,#1d3a5f);border-color:#1d3a5f}
+.two>div{border-top-color:#0f6b4f}.two>div:nth-child(2){border-top-color:#b83a4b}
+.cc{margin:.8rem 0 .6rem;padding:10px 14px;border-radius:14px 14px 14px 4px;background:linear-gradient(90deg,#e1f3ec,#fbf7ee);border:2px solid #b9dccb}
+.cc .cc-tag{display:inline-block;font-weight:800;color:#fff;background:#0f6b4f;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;padding:1px 10px;border-radius:999px;margin:0 8px 2px 0}
+.hooks{background:linear-gradient(160deg,#fff5dc,#fffdf5);border-color:#f0d58a}
+.words{border-top-color:#1d3a5f}
+.words dt{background:#e6edf6;color:#1d3a5f}
+</style></head>
+<body><nav aria-label="Activity navigation" style="padding:10px clamp(16px,4vw,48px);background:#efecfa;border-bottom:1px solid #c7cedc"><a href="./index.html" style="display:inline-block;padding:6px 10px;color:#302d75;font:700 16px/1.5 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px">← Return to home page</a></nav>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header class="top"><p class="brand"><span id="pkgtitle"></span><small id="pkgsub"></small></p>
+<button type="button" class="btn sm" id="motionBtn" aria-pressed="false">Motion: on</button></header>
+<nav class="rail" aria-label="Review steps"><ol id="toc"></ol></nav>
+<main class="stage" id="main" tabindex="-1"></main>
+<footer class="nav"><button type="button" class="btn" id="backBtn">← Back</button>
+<span class="mid"><span class="count" id="count"></span><span id="navmsg" aria-live="polite"></span></span>
+<button type="button" class="btn primary" id="nextBtn">Next →</button></footer>
+</div>
+<script>window.PKG= {"id": "rs-ans-drugs-v1", "title": "Autonomic Nervous System Drugs: Alert Mode, Calm Mode, and Your Role", "subtitle": "NURS 711 Pharmacology · Module 6 · Homework Review", "eyebrow": "Pharmacology · Module 6 · ANS Drugs", "estTime": "about 55 minutes", "quizNote": "Next in Blackboard: the Module 6 quiz. Its questions are drawn at random from question blocks, and your score is the average of your two attempts.", "introLead": "", "throwback": "<span class=\"cc-tag\">Throwback: Module 2<\/span>Remember the receptor cards and mat, and the antihistamine activity? A drug fits a receptor the way a part fits a switch. A drug that fits mainly one type of receptor is <strong>selective<\/strong>. A drug that fits several types is <strong>non-selective<\/strong>, so it affects more organs and causes more side effects. This module puts names on the receptors of the autonomic nervous system, so you can use selectivity to predict what a drug will do.", "finishLead": "Nice work. You've reviewed how ANS drug classes copy or block alert mode and calm mode, and how to check, monitor, and teach for each.", "whyMatters": "Drugs that affect the autonomic nervous system show up in almost every body system you'll study: blood pressure, the heart, the lungs, the bladder, the gut, and the eyes. If you know which mode a drug class copies or blocks, you can predict its effects, spot side effects early, and teach patients what to watch for. This is the foundation for the heart, lung, and GU modules that follow. In this review you learn classes only. Specific drug names come later.", "videoNote": "<li><strong>Use this alongside Module 6 class and ATI Engage Pharmacology.<\/strong> This review does not replace them.<\/li>", "warmIntro": "<strong>Calibrate your knowledge.<\/strong> Answer these six without notes. It's a quick snapshot of what you remember from A&amp;P, not a test. You'll see the answers right away.", "objectives": ["Review the autonomic nervous system (ANS), including its role in regulating involuntary body functions, the differences between the sympathetic and parasympathetic divisions, their primary neurotransmitters and receptors, and the major target organs and expected physiologic responses associated with each system.", "Explain receptor selectivity and how medications can selectively stimulate or block specific receptors within the ANS.", "Classify commonly used autonomic medications as agonists or antagonists and describe their general pharmacologic effects.", "Recognize how understanding ANS function supports nursing monitoring and safe medication administration."], "practice": [{"t": "Complete this guided review", "here": true, "d": "Work through each section and the checks. Write down any check you missed or any idea that felt new. Those are your gaps."}, {"t": "Fill your gaps", "d": "Use your Module 6 class notes and ATI Engage Pharmacology (start with the module Basics of the Autonomic Nervous System) to review the classes you missed."}, {"t": "Take the Module 6 quiz", "d": "Questions are drawn at random from question blocks, so you may see different questions on each attempt. Your score is the average of your two attempts."}], "textbook": "<h3>Your course resources<\/h3><ul><li>Module 6 class notes and slides<\/li><li><a href=\"https://www.atitesting.com/educator/solutions/ati-engage-series/engage-pharmacology\" target=\"_blank\" rel=\"noopener\">ATI Engage Pharmacology<\/a>: the module <em>Basics of the Autonomic Nervous System<\/em>, plus the pharmacology modules and practice items assigned for this week (opens in a new tab)<\/li><\/ul><p class=\"hint\">Check the Blackboard page for the exact ATI assignments.<\/p>", "rail": {"c1": "Autopilot", "c2": "Switches & parts", "c3": "Alert mode", "c4": "Calm mode", "c5": "Mirror rule"}, "videos": {}, "warmup": [{"id": "w1", "type": "mc", "prompt": "Which branch of the autonomic nervous system speeds up the heart?", "choices": [["Somatic", false, "The somatic system controls skeletal muscle."], ["Sensory", false, "Sensory pathways carry information in."], ["Sympathetic", true, "Right. That's alert mode, fight or flight."], ["Parasympathetic", false, "That branch slows the heart."]]}, {"id": "w2", "type": "mc", "prompt": "Which branch is called rest and digest?", "choices": [["Somatic", false, "The somatic system is voluntary."], ["Parasympathetic", true, "Right. That's calm mode."], ["Motor", false, "Motor describes direction, not a branch of the ANS."], ["Sympathetic", false, "That's fight or flight."]]}, {"id": "w3", "type": "mc", "prompt": "What is a receptor?", "choices": [["An organ that stores medicine", false, "No."], ["The part of a nerve that sends signals", false, "That's an axon."], ["A type of blood cell", false, "No; receptors are proteins."], ["A protein on or in a cell that a messenger or drug can attach to", true, "Right. Think of it as a switch."]]}, {"id": "w4", "type": "mc", "prompt": "Which messenger do parasympathetic nerves release at the organ?", "choices": [["Norepinephrine", false, "That's the sympathetic messenger."], ["Insulin", false, "A hormone from the pancreas."], ["Acetylcholine", true, "Right."], ["Glucagon", false, "A hormone from the pancreas."]]}, {"id": "w5", "type": "mc", "prompt": "Throwback to Module 2: a drug is called an agonist. What does that mean?", "choices": [["It destroys a receptor", false, "No."], ["It activates a receptor", true, "Right. You'll build on this in Section 2."], ["It blocks a receptor", false, "That's an antagonist."], ["It makes a receptor stronger forever", false, "No."]]}, {"id": "w6", "type": "mc", "prompt": "Throwback to Module 2: a medicine fits several types of receptors in several organs. Compared with a medicine that fits only one type, what would you expect?", "choices": [["Fewer effects, because it is spread thin", false, "The opposite: more receptor types means more organs affected."], ["The same effects, only slower", false, "Selectivity changes which organs respond, not the speed."], ["More effects, including more side effects", true, "Right. Fitting more receptor types means more organs respond. That is a non-selective drug."], ["No effects, because it cannot choose a receptor", false, "A drug can fit several receptors and work at all of them."]]}], "chunks": [{"id": "c1", "lo": 1, "title": "Command Central's autopilot, and why drugs can steer it", "videos": [], "anim": "A1", "anim2": "A6", "teach": "\n<p>You met the autonomic nervous system (ANS) in A&amp;P. Here is the short version you need for pharmacology: <strong>Command Central<\/strong> (the brain and spinal cord) runs an <strong>autopilot<\/strong> with two modes. Most organs get orders from both modes, and the stronger signal wins.<\/p>\n<table class=\"def\"><thead><tr><th scope=\"col\">Mode<\/th><th scope=\"col\">Everyday picture<\/th><th scope=\"col\">Body's own messenger<\/th><th scope=\"col\">When it runs<\/th><\/tr><\/thead><tbody>\n<tr><th scope=\"row\">Alert mode (sympathetic)<\/th><td>The gas pedal<\/td><td>Norepinephrine<\/td><td>Danger, exercise, pain, stress<\/td><\/tr>\n<tr><th scope=\"row\">Calm mode (parasympathetic)<\/th><td>The brake<\/td><td>Acetylcholine<\/td><td>Rest, eating, sleeping<\/td><\/tr><\/tbody><\/table>\n<table class=\"def\"><thead><tr><th scope=\"col\">Organ<\/th><th scope=\"col\">Alert mode<\/th><th scope=\"col\">Calm mode<\/th><\/tr><\/thead><tbody>\n<tr><th scope=\"row\">Heart<\/th><td>Faster and stronger<\/td><td>Slower<\/td><\/tr>\n<tr><th scope=\"row\">Airways<\/th><td>Open wider<\/td><td>Narrow<\/td><\/tr>\n<tr><th scope=\"row\">Gut<\/th><td>Slows down<\/td><td>Speeds up; more secretions<\/td><\/tr>\n<tr><th scope=\"row\">Bladder<\/th><td>Holds urine<\/td><td>Squeezes and empties<\/td><\/tr>\n<tr><th scope=\"row\">Pupils<\/th><td>Widen<\/td><td>Narrow<\/td><\/tr>\n<tr><th scope=\"row\">Blood vessels<\/th><td>Tighten, so blood pressure rises<\/td><td>Little direct effect<\/td><\/tr><\/tbody><\/table>\n<h3>Messengers and receptors by name<\/h3>\n<p>At the organ, alert mode uses <strong>norepinephrine<\/strong> and calm mode uses <strong>acetylcholine<\/strong>. Each flips a specific type of switch (receptor). Learn where each one sits and what it does.<\/p>\n<table class=\"def\"><thead><tr><th scope=\"col\">Receptor<\/th><th scope=\"col\">Mode<\/th><th scope=\"col\">Where<\/th><th scope=\"col\">When flipped ON<\/th><\/tr><\/thead><tbody>\n<tr><th scope=\"row\">Alpha-1 (α1)<\/th><td>Alert<\/td><td>Blood vessels, bladder neck, pupils<\/td><td>Vessels tighten (pressure rises), bladder neck closes, pupils widen<\/td><\/tr>\n<tr><th scope=\"row\">Alpha-2 (α2)<\/th><td>Alert<\/td><td>Nerve endings and the brain<\/td><td>Turns the alert signal DOWN, so pressure falls<\/td><\/tr>\n<tr><th scope=\"row\">Beta-1 (β1)<\/th><td>Alert<\/td><td>Heart<\/td><td>Faster rate, stronger beat<\/td><\/tr>\n<tr><th scope=\"row\">Beta-2 (β2)<\/th><td>Alert<\/td><td>Airways<\/td><td>Airways open wide<\/td><\/tr>\n<tr><th scope=\"row\">Muscarinic<\/th><td>Calm<\/td><td>Heart, airways, gut, bladder, glands, pupils<\/td><td>Slower heart, narrower airways, busy gut, more secretions, bladder squeezes, small pupils<\/td><\/tr>\n<tr><th scope=\"row\">Nicotinic<\/th><td>Both<\/td><td>Relay stations (ganglia) and skeletal muscle<\/td><td>Passes the signal along; muscle contracts<\/td><\/tr><\/tbody><\/table>\n<p>Both modes use acetylcholine at the relay stations between Command Central and the organ. The difference shows up at the organ itself.<\/p>\n<h3>Why this matters for medications<\/h3>\n<p>Many drugs work by pushing one mode up or holding one mode down. If you know which mode a drug class copies or blocks, you can <strong>predict what it will do<\/strong>, and what to check on your patient, before you look up a single fact.<\/p>\n<p class=\"cc\"><span class=\"cc-tag\">In the pit<\/span>Your engine is the body. Command Central is the autopilot that keeps it running. A drug in this unit is a <strong>part<\/strong> that steers the autopilot. Your job as crew chief is to know what the part does, what to check before and after the pit stop, and what to teach the driver.<\/p>", "words": [["sympath/o", "alert mode (fight or flight)"], ["parasympath/o", "calm mode (rest and digest)"], ["-ergic", "relating to alert-mode messengers (adrenergic)"], ["cholin/o", "acetylcholine; relating to calm-mode messengers (cholinergic)"], ["anti-", "against, blocking"], ["-mimetic", "copying, mimicking"], ["α1, α2, β1, β2", "alert-mode receptors (switches)"], ["muscarinic", "calm-mode receptors at the organs"]], "hooks": ["You have 1 heart and 2 lungs: β1 = heart, β2 = lungs.", "Sympathetic = Stress and action. Parasympathetic = Peaceful.", "Alert mode runs on the gas pedal; calm mode runs on the brake."], "checks": [{"id": "c1a", "type": "sort", "prompt": "Sort each effect into the mode that causes it.", "bins": ["Alert mode (sympathetic)", "Calm mode (parasympathetic)"], "items": [["Gut gets busy digesting", "Calm mode (parasympathetic)", "Calm mode: rest and digest."], ["Heart speeds up", "Alert mode (sympathetic)", "Alert mode presses the gas on the heart."], ["Bladder holds urine", "Alert mode (sympathetic)", "Not the time to stop for a bathroom break."], ["Heart slows", "Calm mode (parasympathetic)", "Calm mode is the brake."], ["Bladder empties", "Calm mode (parasympathetic)", "Calm mode squeezes the bladder."], ["Airways open wider", "Alert mode (sympathetic)", "Open airways bring in more air when you need it."]]}, {"id": "c1b", "type": "mc", "prompt": "A patient is frightened and in pain. Which effect would you expect from alert mode?", "choices": [["A faster heart rate and wider pupils", true, "Right. Alert mode presses the gas."], ["More digestion and more saliva", false, "Digestion speeds up in calm mode."], ["A bladder that empties", false, "Calm mode empties the bladder."], ["A slower heart rate and narrower airways", false, "That's calm mode, the brake."]]}, {"id": "c1c", "type": "mc", "prompt": "Which messenger runs calm mode?", "choices": [["Norepinephrine", false, "Norepinephrine is the alert-mode messenger."], ["Insulin", false, "Insulin is a hormone, not an autonomic messenger."], ["Dopamine", false, "Dopamine is a brain messenger for other jobs."], ["Acetylcholine", true, "Right. The calm-mode messenger is acetylcholine."]]}, {"id": "c1e", "type": "match", "prompt": "Match each receptor to where it sits and what it does.", "rows": [["Beta-2 (β2)", "Airways: open wide"], ["Beta-1 (β1)", "Heart: faster and stronger"], ["Alpha-1 (α1)", "Blood vessels: tighten"], ["Muscarinic", "Calm-mode switches on the organs"]], "distractors": [["Skeletal muscle and relay stations", "That describes nicotinic receptors."]]}, {"id": "c1d", "type": "mc", "prompt": "When both modes send orders to the same organ, what happens?", "choices": [["Calm mode always wins", false, "Alert mode can take over in danger or exercise."], ["Alert mode always wins", false, "Neither mode always wins; the balance shifts with the situation."], ["The stronger signal wins, and each mode keeps the other in check", true, "Right. That balance is what drugs tip."], ["The organ stops working", false, "The organ responds to the net result."]]}], "previews": [{"q": "A patient with a dangerously slow heart rate is given a medicine that speeds the heart up. Before you read anything about it, which mode do you think the medicine is copying, or which mode might it be blocking?", "a": "It is probably copying <strong>alert mode<\/strong>, or blocking <strong>calm mode<\/strong>. Either way, alert mode wins and the heart speeds up. You will use this idea again in the mirror rule.", "link": "Alert mode and calm mode"}]}, {"id": "c2", "lo": 2, "title": "Switches and parts: agonists and antagonists", "videos": [], "anim": "A2", "teach": "\n<p class=\"cc\"><span class=\"cc-tag\">Throwback: Module 2<\/span>You already met agonists, antagonists, and selectivity with the receptor cards. Here they are again, now with the real receptors of the autonomic nervous system.<\/p>\n<p>In the pit crew picture, the body is the car and a drug is a <strong>part<\/strong>. Organ cells have <strong>receptors<\/strong>, which work like <strong>switches<\/strong>. The body's own messengers flip them. A drug part can flip the same switch, or sit over it.<\/p>\n<table class=\"def\"><thead><tr><th scope=\"col\">Drug type<\/th><th scope=\"col\">What it does at the switch<\/th><th scope=\"col\">Result<\/th><\/tr><\/thead><tbody>\n<tr><th scope=\"row\">Agonist<\/th><td>Fits the switch and flips it ON, copying the body's messenger<\/td><td>The cell does its job<\/td><\/tr>\n<tr><th scope=\"row\">Antagonist (blocker)<\/th><td>Covers the switch so the messenger can't reach it<\/td><td>The cell stays quiet<\/td><\/tr><\/tbody><\/table>\n<h3>How the class name tells you the effect<\/h3>\n<ul><li><strong>Adrenergic<\/strong> = the alert-mode messengers. An <em>adrenergic agonist<\/em> copies alert mode. An <em>adrenergic blocker<\/em> blocks it.<\/li>\n<li><strong>Cholinergic<\/strong> = the calm-mode messenger. A <em>cholinergic agonist<\/em> copies calm mode. An <em>anticholinergic<\/em> blocks it.<\/li><\/ul>\n<p>Switches come in types (α1, α2, β1, β2, muscarinic, nicotinic), and each type sits on different organs. A drug that fits only one type is <strong>selective<\/strong>, so it affects fewer organs. A drug that fits several is <strong>non-selective<\/strong>, so it has more effects and more side effects.<\/p>\n<table class=\"def\"><thead><tr><th scope=\"col\">Example<\/th><th scope=\"col\">Which switches<\/th><th scope=\"col\">What follows<\/th><\/tr><\/thead><tbody>\n<tr><th scope=\"row\">β1-selective blocker<\/th><td>Covers β1 only<\/td><td>Mostly slows the heart and lowers pressure; leaves the airways alone<\/td><\/tr>\n<tr><th scope=\"row\">Non-selective beta blocker<\/th><td>Covers β1 and β2<\/td><td>Slows the heart and can also narrow the airways<\/td><\/tr>\n<tr><th scope=\"row\">β2-selective agonist<\/th><td>Flips β2 only<\/td><td>Opens the airways with less effect on the heart<\/td><\/tr><\/tbody><\/table>\n<p><strong>Essential question:<\/strong> why does selectivity matter for patient safety? Because the same drug can help one organ and cause trouble in another. Selectivity shrinks the list of organs you need to watch, but it is never perfect, especially at higher doses.<\/p>\n<p class=\"cc\"><span class=\"cc-tag\">In the pit<\/span>Nobody can add a switch to the car. Drugs only work switches the body already has. When a drug seems to do several things at once, it is usually flipping or covering the same kind of switch in several organs.<\/p>", "words": [["agonist", "a drug that turns a receptor ON"], ["antagonist", "a drug that blocks a receptor"], ["selective", "fits one type of switch, so fewer effects"], ["non-selective", "fits several types of switches, so more effects"]], "hooks": ["Agonist = Activates. Antagonist = Annoys the receptor (blocks it).", "An 'anti' drug opposes the messenger it's named for."], "checks": [{"id": "c2a", "type": "mc", "prompt": "What does an agonist do at a receptor?", "choices": [["Flips the switch ON, like the body's own messenger", true, "Right. An agonist copies the messenger."], ["Covers the switch so nothing can reach it", false, "That describes an antagonist."], ["Destroys the receptor", false, "Drugs don't destroy the receptor."], ["Makes the body produce more messenger", false, "That's a different action. Agonists act directly on the switch."]]}, {"id": "c2b", "type": "match", "prompt": "Match each drug type to what it does.", "rows": [["Adrenergic blocker", "Blocks alert mode"], ["Anticholinergic", "Blocks calm mode"], ["Cholinergic agonist", "Copies calm mode"], ["Adrenergic agonist", "Copies alert mode"]], "distractors": [["Makes new receptors", "Drugs work the switches that are already there."]]}, {"id": "c2c", "type": "mc", "prompt": "A drug is described as selective. What would you expect compared with a non-selective drug?", "choices": [["It only works in the brain", false, "Selective means one switch type, not one organ."], ["No side effects at all", false, "Selective drugs can still cause side effects."], ["Fewer effects, because it fits fewer switch types", true, "Right. Fewer switch types means fewer organs affected."], ["More effects, because it works faster", false, "Selective drugs aren't faster; they're narrower."]]}, {"id": "c2e", "type": "mc", "prompt": "A drug mainly flips β2 switches. Compared with a drug that flips β1 and β2, which effect would be less of a concern?", "choices": [["Airways opening", false, "That is the β2 effect, the reason the drug is used."], ["A pounding, racing heart", true, "Right. β1 is the heart switch, so a β2-selective drug affects the heart less."], ["Both of the above are equally likely", false, "Selectivity changes which organs respond."], ["Nothing, because selective drugs have no effect on any organ", false, "Selective drugs still work their own switch."]]}, {"id": "c2f", "type": "mc", "prompt": "A patient takes a beta blocker that covers both β1 and β2 switches. Which organ besides the heart might you watch?", "choices": [["The airways, because β2 switches help keep them open", true, "Right. Covering β2 can narrow the airways."], ["The bladder, because β2 switches empty it", false, "The bladder's main calm-mode switch is muscarinic."], ["The pupils, because β2 switches widen them", false, "Pupil widening is mainly an α1 effect."], ["The gut, because β2 switches speed it up", false, "Calm mode speeds the gut; β2 is not the main switch there."]]}, {"id": "c2d", "type": "mc", "prompt": "Why can't a drug make an organ do something it has no switch for?", "choices": [["Drugs can't enter cells", false, "Many drugs do reach cells; the point is about receptors."], ["The organ has to be asleep", false, "Not related to the ANS rules here."], ["Drugs can only work receptors the body already has", true, "Right. The effect depends on which switch the drug reaches."], ["The nurse has to approve the receptor", false, "No. Receptors are built into the body."]]}], "previews": [{"q": "A patient in an asthma flare uses an inhaler that opens the airways without making the heart race. Another patient in a severe allergic emergency gets a drug that opens the airways and also speeds up the heart. Both drugs copy alert mode. What explains the difference?", "a": "The inhaler is <strong>selective<\/strong>: it fits mainly the switch type found on the airways. The emergency drug fits more switch types, so more organs respond, including the heart. Watch the heart rate with a non-selective drug.", "link": "Selective and non-selective drugs"}]}, {"id": "c3", "lo": 3, "title": "Alert mode drugs: pressing or covering the gas pedal", "videos": [], "anim": "A3", "teach": "\n<p>Alert-mode drugs fall into two teams. Learn the <strong>pattern<\/strong>, then check the details when you meet an actual drug in a later module.<\/p>\n<table class=\"def\"><thead><tr><th scope=\"col\">Class<\/th><th scope=\"col\">Action<\/th><th scope=\"col\">What you'd expect to see<\/th><\/tr><\/thead><tbody>\n<tr><th scope=\"row\">Adrenergic agonists<\/th><td>Copy alert mode (press the gas)<\/td><td>Faster heart, wider airways, tighter vessels, wider pupils<\/td><\/tr>\n<tr><th scope=\"row\">Beta blockers<\/th><td>Cover the beta switches on the heart<\/td><td>Slower heart, lower blood pressure<\/td><\/tr>\n<tr><th scope=\"row\">Alpha-1 blockers<\/th><td>Cover the alpha-1 switches on vessels (and the bladder neck)<\/td><td>Vessels relax, blood pressure drops, urine flows more easily<\/td><\/tr>\n<tr><th scope=\"row\">Central alpha-2 agonists<\/th><td>Turn down the alert signal at Command Central<\/td><td>Lower blood pressure; sleepiness and dry mouth are common<\/td><\/tr><\/tbody><\/table>\n<h3>What problems are they used for?<\/h3>\n<table class=\"def\"><thead><tr><th scope=\"col\">Class<\/th><th scope=\"col\">Problems your patients may have<\/th><\/tr><\/thead><tbody>\n<tr><th scope=\"row\">Adrenergic agonists<\/th><td>A severe allergic reaction where the airways swell and blood pressure falls (anaphylaxis); wheezing when the airways are tight; blood pressure that is dangerously low; a stuffy nose<\/td><\/tr>\n<tr><th scope=\"row\">Beta blockers<\/th><td>High blood pressure; chest pain when the heart works harder than its blood supply allows (angina); a heartbeat that is too fast or irregular; protecting the heart after a heart attack<\/td><\/tr>\n<tr><th scope=\"row\">Alpha-1 blockers<\/th><td>High blood pressure; trouble starting a urine stream when the prostate (a small gland near the bladder) is enlarged<\/td><\/tr>\n<tr><th scope=\"row\">Central alpha-2 agonists<\/th><td>High blood pressure that needs another option; some are used for other conditions<\/td><\/tr><\/tbody><\/table>\n<p>Notice the link: the drug's effect on the organ is the reason it helps. Opening the airways helps wheezing. Slowing the heart eases the strain that causes angina. Relaxing the bladder neck helps urine flow. You will study these conditions in pathophysiology; for now, reason from what the mode does to the organ. Use the mirror of the benefit to predict the side effect.<\/p>\n<h3>What the nurse checks, monitors, and teaches<\/h3>\n<ul><li><strong>Agonists:<\/strong> check heart rate, blood pressure, and rhythm; ask about shakiness, chest pain, and anxiety. Many decongestants and some other over-the-counter products copy alert mode.<\/li>\n<li><strong>Blockers:<\/strong> check pulse and blood pressure before giving. Watch for dizziness on standing and a slow pulse. Teach the patient to rise slowly.<\/li>\n<li><strong>Beta blockers:<\/strong> teach never to stop suddenly, because the heart can rebound. Non-selective ones can narrow the airways, so ask about asthma. They can also hide the racing heartbeat that warns of low blood sugar.<\/li><\/ul>\n<p class=\"cc\"><span class=\"cc-tag\">In the pit<\/span>Predict first: a drug that copies alert mode will look like alert mode. A drug that covers alert mode will look like the opposite. Then check the facts for the exact drug.<\/p>", "words": [["adrenergic", "relating to alert-mode messengers"], ["tachycardia", "fast heart rate"], ["bradycardia", "slow heart rate"], ["orthostatic hypotension", "blood pressure drop when standing up"]], "hooks": ["Beta blockers slow the Beat; alpha-1 blockers relax the Arteries.", "Never stop a beta blocker suddenly: the gas pedal bounces back."], "checks": [{"id": "c3a", "type": "sort", "prompt": "Sort each effect by the drug class that causes it.", "bins": ["Blocks alert mode", "Copies alert mode"], "items": [["Blood pressure falls", "Blocks alert mode", "Less tightening of the vessels."], ["Heart rate rises", "Copies alert mode", "That's the gas being pressed."], ["Pulse slows", "Blocks alert mode", "The gas pedal is covered."], ["Dizziness when standing up", "Blocks alert mode", "Vessels relax, so pressure can drop on standing."], ["Airways open wider", "Copies alert mode", "A helpful effect when airways are narrowed."], ["Blood pressure rises from tighter vessels", "Copies alert mode", "Vessels tighten in alert mode."]]}, {"id": "c3b", "type": "mc", "prompt": "You give an alpha-1 blocker. Which instruction best protects the patient?", "choices": [["Avoid all fluids", false, "That isn't the teaching point."], ["Rise slowly from lying or sitting", true, "Right. Relaxed vessels can drop the pressure when the patient stands."], ["Take extra doses if dizzy", false, "Never. Dizziness is a reason to report and be assessed."], ["Stay lying down all day", false, "Not needed; the teaching is about rising slowly."]]}, {"id": "c3c", "type": "multi", "prompt": "Select ALL findings you would expect after an adrenergic agonist.", "choices": [["Bladder that empties easily", false, "Alert mode holds urine."], ["Faster heart rate", true, "Yes. Alert mode speeds the heart."], ["Shakiness or nervousness", true, "Yes. Alert mode is a revved-up state."], ["Higher blood pressure", true, "Yes. Vessels tighten."], ["Slow pulse and sleepiness", false, "That fits a blocker or a signal-lowering drug, not an agonist."]]}, {"id": "c3e", "type": "sort", "prompt": "Each patient below has a problem. Think about what each mode does to the organ, then choose which kind of drug would help.", "bins": ["Copies alert mode", "Blocks alert mode"], "items": [["Blood pressure is too high", "Blocks alert mode", "A slower heart and relaxed vessels lower the pressure."], ["The airways are tight and the patient is wheezing", "Copies alert mode", "Alert mode opens the airways."], ["Blood pressure is dangerously low", "Copies alert mode", "Alert mode tightens the vessels and raises the pressure."], ["Urine can't flow easily because the bladder neck is too tight", "Blocks alert mode", "Alert mode holds urine in; blocking it relaxes the bladder neck."], ["The airways are swelling shut in a severe allergic reaction", "Copies alert mode", "Alert mode opens the airways and tightens the vessels, which is what this emergency needs."], ["The heart is working too hard and the patient has chest pain", "Blocks alert mode", "Covering the gas pedal slows the heart, so it needs less oxygen."]]}, {"id": "c3d", "type": "mc", "prompt": "A patient on a beta blocker says, 'I feel fine, I'll skip it.' What is the key teaching point?", "choices": [["Switch to an over-the-counter product", false, "Never swap without asking the prescriber or pharmacist."], ["Double the next dose", false, "Never double a dose."], ["Stopping is safe if you feel well", false, "Feeling well is often the effect of the drug."], ["Don't stop suddenly, because the heart can rebound", true, "Right. Stopping abruptly can cause a sudden fast heart rate or high blood pressure."]]}], "previews": [{"q": "A patient has well-controlled asthma and also has high blood pressure. The prescriber orders a beta blocker for the blood pressure, and it fits several beta switch types, including the ones in the lungs. What might you want to watch for?", "a": "Non-selective beta blockers can <strong>narrow the airways<\/strong>, which matters in a patient with asthma. Ask about asthma before giving it, watch for new wheezing or shortness of breath, and report it. The prescriber may choose a more selective drug.", "link": "Beta blockers and the airways"}]}, {"id": "c4", "lo": 3, "title": "Calm mode drugs: pressing or covering the brake", "videos": [], "anim": "A4", "teach": "\n<p>Calm-mode drugs follow the same pattern. The key class for your patients is the <strong>anticholinergics<\/strong>, because many people take them without knowing it.<\/p>\n<table class=\"def\"><thead><tr><th scope=\"col\">Class<\/th><th scope=\"col\">Action<\/th><th scope=\"col\">What you'd expect to see<\/th><\/tr><\/thead><tbody>\n<tr><th scope=\"row\">Cholinergic agonists<\/th><td>Copy calm mode (press the brake)<\/td><td>Slower heart, bladder empties, more saliva, cramping, loose stool, narrower airways, small pupils<\/td><\/tr>\n<tr><th scope=\"row\">Anticholinergics<\/th><td>Cover the calm-mode switches<\/td><td>Can't see, can't spit, can't pee, can't poop; faster heart<\/td><\/tr><\/tbody><\/table>\n<h3>What problems are they used for?<\/h3>\n<table class=\"def\"><thead><tr><th scope=\"col\">Class<\/th><th scope=\"col\">Problems your patients may have<\/th><\/tr><\/thead><tbody>\n<tr><th scope=\"row\">Cholinergic agonists<\/th><td>A bladder that will not empty (for example after surgery); too much pressure inside the eye (glaucoma), treated with eye drops; a mouth that is too dry because there is too little saliva<\/td><\/tr>\n<tr><th scope=\"row\">Anticholinergics<\/th><td>An overactive bladder that squeezes too often; a heart rate that is too slow; too many secretions (saliva and mucus) before surgery; gut cramping; widening the pupils for an eye exam<\/td><\/tr><\/tbody><\/table>\n<p>Again the benefit and the side effect come from the same action. A drug that dries secretions helps before surgery, but the same action dries the mouth at home.<\/p>\n<h3>The anticholinergic list<\/h3>\n<ul><li><strong>Can't see:<\/strong> pupils widen, vision blurs, and glare bothers the eyes.<\/li>\n<li><strong>Can't spit:<\/strong> dry mouth and thick secretions.<\/li>\n<li><strong>Can't pee:<\/strong> the bladder doesn't empty well. Look for a full bladder, small voids, and discomfort.<\/li>\n<li><strong>Can't poop:<\/strong> constipation.<\/li>\n<li>Also a faster heart and less sweating, so the patient can overheat.<\/li><\/ul>\n<h3>What the nurse checks, monitors, and teaches<\/h3>\n<ul><li><strong>Check first:<\/strong> bladder and bowel pattern, pulse, history of glaucoma (high pressure inside the eye), and age. Older adults are at higher risk of confusion, falls, and retention.<\/li>\n<li><strong>Teach:<\/strong> sip water, use sugar-free gum or lozenges, add fiber and fluids, rise slowly, protect eyes from glare, and avoid overheating.<\/li>\n<li><strong>Ask about over-the-counter products:<\/strong> many cold, allergy, and \"PM\" sleep products have an anticholinergic action.<\/li><\/ul>\n<p class=\"cc\"><span class=\"cc-tag\">In the pit<\/span>A driver who adds a second part that covers the same brake can get more of the effect than expected. Always ask what else the patient takes, including products from the drugstore shelf.<\/p>", "words": [["anticholinergic", "blocks calm-mode (acetylcholine) switches"], ["cholinergic", "relating to the calm-mode messenger"], ["urinary retention", "not being able to empty the bladder"], ["mydriasis", "widened pupils"]], "hooks": ["Can't see, can't spit, can't pee, can't poop.", "Dry as a bone, blind as a bat, full as a flask: the anticholinergic pattern."], "checks": [{"id": "c4a", "type": "match", "prompt": "Match each anticholinergic effect to what the nurse might notice.", "rows": [["Can't pee", "Small voids and a full bladder"], ["Can't see", "Blurred vision or glare sensitivity"], ["Can't spit", "Dry mouth, thick secretions"], ["Can't poop", "Constipation"]], "distractors": [["Loose stool and cramping", "That fits copying calm mode, not blocking it."]]}, {"id": "c4b", "type": "multi", "prompt": "Select ALL patients who need extra caution with an anticholinergic.", "choices": [["A healthy 20-year-old with a mild cold", false, "Lower risk, though side effects still happen."], ["A person with long-standing constipation", true, "Yes. It can worsen it."], ["A person with glaucoma (high pressure inside the eye)", true, "Yes. Wide pupils can raise eye pressure."], ["Someone who is well hydrated and active", false, "Not a risk factor in itself."], ["An older adult who has trouble emptying the bladder", true, "Yes. It can make retention worse."]]}, {"id": "c4c", "type": "mc", "prompt": "An older patient became confused and constipated after starting an over-the-counter sleep aid. Which action fits the nurse's role?", "choices": [["Tell them to stop all their medicines", false, "Never stop medicines without the prescriber."], ["Tell them to take it earlier in the evening", false, "That doesn't address the cause."], ["Ask the patient to list every product they take, including OTC ones, and report the finding", true, "Right. Many sleep and cold products have an anticholinergic action."], ["Tell them it's normal for their age", false, "These are medication effects worth reporting."]]}, {"id": "c4e", "type": "sort", "prompt": "Each patient below has a problem. Think about what each mode does to the organ, then choose which kind of drug would help.", "bins": ["Blocks calm mode", "Copies calm mode"], "items": [["The mouth is too dry because there is too little saliva", "Copies calm mode", "Calm mode increases saliva."], ["There are too many secretions before surgery", "Blocks calm mode", "Blocking calm mode dries secretions."], ["The patient needs the pupil to get smaller", "Copies calm mode", "Calm mode narrows the pupils."], ["The bladder squeezes too often and too strongly", "Blocks calm mode", "Covering the brake means the bladder squeezes less."], ["The heart rate is dangerously slow", "Blocks calm mode", "Calm mode slows the heart, so blocking it lets the heart speed up."], ["The bladder will not empty after surgery", "Copies calm mode", "Calm mode squeezes the bladder."]]}, {"id": "c4d", "type": "mc", "prompt": "A drug copies calm mode. Which finding fits?", "choices": [["Wide pupils and constipation", false, "That fits blocking calm mode."], ["Dry mouth and fast pulse", false, "That fits an anticholinergic."], ["Shakiness and high blood pressure", false, "That fits copying alert mode."], ["Slow pulse and increased saliva", true, "Right. Calm mode slows the heart and increases secretions."]]}], "previews": [{"q": "An older adult takes an anticholinergic for an overactive bladder. During a heat wave, the person feels too hot and stops sweating much. Why might the medicine be part of the problem?", "a": "Calm mode helps drive sweating. Blocking it means less sweating, so the body loses less heat. Teach patients to avoid heat and to drink fluids.", "link": "Anticholinergic effects"}]}, {"id": "c5", "lo": 4, "title": "The mirror rule: predict, then check", "videos": [], "anim": "A5", "teach": "\n<p>Because alert and calm modes balance like a see-saw, drug effects follow a <strong>mirror rule<\/strong>:<\/p>\n<ul><li><strong>Copying one mode looks like blocking the other.<\/strong> An adrenergic agonist and an anticholinergic both tip the see-saw toward alert mode, so both can speed the heart.<\/li>\n<li><strong>Blocking one mode looks like copying the other.<\/strong> A beta blocker and a cholinergic agonist both tip toward calm mode, so both can slow the heart.<\/li><\/ul>\n<h3>One receptor, benefit and side effect<\/h3>\n<p><strong>Essential question:<\/strong> how can one receptor explain both a drug's benefit and its side effects? A drug that covers β1 switches slows the heart, which helps high blood pressure. The same action can slow the heart too much. The benefit and the side effect have the same cause.<\/p>\n<h3>Your three-step habit<\/h3>\n<ol><li>Name the class. Is it copying or blocking? Which mode?<\/li>\n<li>Predict the effect on the heart, vessels, airways, gut, and bladder.<\/li>\n<li>Check the patient: the mirror of the benefit is usually the side effect.<\/li><\/ol>\n<h3>When parts stack up<\/h3>\n<p>If a patient takes two drugs that push the see-saw the same way, the effect can add up. A patient may take a drug that raises alert mode and another that lowers calm mode without realizing it. Your medication history is how you find that.<\/p>\n<p class=\"cc\"><span class=\"cc-tag\">In the pit<\/span>The crew chief checks the whole pit stop: the part going in, the parts already installed, and the warning lights afterward. Ask about prescriptions, over-the-counter products, and supplements, then check pulse, blood pressure, bladder, bowel, and how the patient feels.<\/p>", "words": [["additive effect", "two drugs pushing the same direction"], ["mirror rule", "copying one mode looks like blocking the other"]], "hooks": ["Copy one, block the other: same result.", "Predict first, then check the facts."], "checks": [{"id": "c5a", "type": "mc", "prompt": "Which pair of drugs would tip the see-saw the same way?", "choices": [["An adrenergic agonist and an anticholinergic", true, "Right. Both favor alert mode."], ["A beta blocker and an adrenergic agonist", false, "Those push in opposite directions."], ["An anticholinergic and a cholinergic agonist", false, "Opposite directions."], ["An alpha-1 blocker and an adrenergic agonist", false, "Those push in opposite directions: one covers the gas, the other presses it."]]}, {"id": "c5b", "type": "sort", "prompt": "Sort each drug action by the way it tips the see-saw.", "bins": ["Tips toward alert mode", "Tips toward calm mode"], "items": [["Blocks alert mode", "Tips toward calm mode", "Less gas."], ["Blocks calm mode", "Tips toward alert mode", "Less brake."], ["Copies calm mode", "Tips toward calm mode", "More brake."], ["Copies alert mode", "Tips toward alert mode", "More gas."]]}, {"id": "c5c", "type": "mc", "prompt": "A patient takes a drug that blocks calm mode and a second drug that copies alert mode. What can happen?", "choices": [["Nothing, because the drugs are in different classes", false, "Different classes can still tip the same see-saw."], ["They cancel each other out exactly", false, "They push the same way, so they don't cancel."], ["Only the first drug works", false, "Both work."], ["The effects can add up, such as a fast heart rate and trouble emptying the bladder", true, "Right. Both push toward alert mode."]]}, {"id": "c5e", "type": "mc", "prompt": "A patient has a dry mouth, trouble emptying the bladder, and a new fast pulse. Which receptors are most likely being blocked?", "choices": [["Muscarinic receptors (calm mode)", true, "Right. Blocking calm mode explains all three cues."], ["β2 receptors", false, "Blocking β2 mainly affects the airways."], ["β1 receptors", false, "Blocking β1 would slow the pulse, not speed it up."], ["α1 receptors", false, "Blocking α1 would relax the bladder neck, so urine would flow more easily."]]}, {"id": "c5d", "type": "order", "prompt": "Put the nurse's three-step habit in order.", "steps": ["Name the class: copying or blocking, and which mode", "Predict what the drug will do to each organ", "Check the patient for the benefit and its mirror, the side effect"]}], "previews": [{"q": "A patient takes a beta blocker that was prescribed for high blood pressure, not for the heart. Today the patient says, 'I feel tired and my pulse is in the 50s.' What does the mirror rule tell you about the slow pulse, and what would you do?", "a": "A beta blocker covers the gas pedal on the heart, so a slower pulse is an expected effect of the drug. For this patient it was not the reason the drug was prescribed, so it counts as a side effect. Check the pulse and blood pressure, ask about dizziness and fainting, and report the finding to the prescriber. Don't stop or skip the medicine on your own.", "link": "Predict, then check"}]}], "apply": {"id": "ap", "title": "Put it together: Mr. Alvarez at the clinic", "intro": "<p><strong>Mr. Alvarez, 72,<\/strong> has an enlarged prostate that makes it hard to start urinating. He takes an <strong>alpha-1 blocker<\/strong> for this and a <strong>beta blocker<\/strong> for high blood pressure. This week he also started an <strong>over-the-counter decongestant<\/strong> for a cold and an <strong>over-the-counter \"PM\" sleep aid<\/strong> that has an anticholinergic action.<\/p>\n<table class=\"def\"><thead><tr><th scope=\"col\">Medicine<\/th><th scope=\"col\">Mode it affects<\/th><\/tr><\/thead><tbody>\n<tr><th scope=\"row\">Alpha-1 blocker<\/th><td>Blocks alert mode on vessels and the bladder neck<\/td><\/tr>\n<tr><th scope=\"row\">Beta blocker<\/th><td>Blocks alert mode on the heart<\/td><\/tr>\n<tr><th scope=\"row\">Decongestant<\/th><td>Copies alert mode<\/td><\/tr>\n<tr><th scope=\"row\">\"PM\" sleep aid<\/th><td>Blocks calm mode<\/td><\/tr><\/tbody><\/table>\n<p>Today he tells you he feels dizzy when he stands, has a pounding heart, and can barely urinate. Use the mirror rule to explain what may be happening.<\/p>", "checks": [{"id": "a1", "type": "mc", "prompt": "Which of Mr. Alvarez's medicines is most likely to be adding to his trouble urinating?", "choices": [["The alpha-1 blocker", false, "The alpha-1 blocker relaxes the bladder neck to help urine flow."], ["The sleep aid that blocks calm mode", true, "Right. Blocking calm mode means the bladder doesn't empty well. 'Can't pee.'"], ["The beta blocker", false, "It works mainly on the heart."], ["None of them", false, "Medication effects are a likely contributor and worth reporting."]]}, {"id": "a2", "type": "mc", "prompt": "Why might the decongestant and the beta blocker work against each other?", "choices": [["They are the same class", false, "They are different classes."], ["They can't be taken together under any circumstances", false, "The point is to notice the interaction and ask the prescriber or pharmacist."], ["Both copy calm mode", false, "No."], ["The decongestant copies alert mode while the beta blocker blocks it", true, "Right. They pull in opposite directions."]]}, {"id": "a3", "type": "mc", "prompt": "His heart is pounding and he feels dizzy on standing. Which two ideas from this review might explain both findings?", "choices": [["Dizziness always means a normal reaction", false, "Dizziness on standing is a safety concern, especially for an older adult."], ["The decongestant raises alert mode, and the alpha-1 blocker relaxes vessels so pressure can drop on standing", true, "Right. Different parts, different effects, same patient."], ["The beta blocker speeds the heart", false, "A beta blocker slows the heart."], ["The sleep aid is copying calm mode", false, "The sleep aid blocks calm mode."]]}, {"id": "a4", "type": "multi", "prompt": "Select ALL actions that fit the nurse's role during this visit.", "choices": [["Ask him to list every prescription and over-the-counter product he takes", true, "Yes. The medication history finds the interaction."], ["Tell him it's normal for his age", false, "These findings are worth reporting."], ["Tell him to stop the beta blocker so it won't affect his heart", false, "Never stop a beta blocker suddenly, and never stop one without the prescriber."], ["Teach him to rise slowly and to ask a pharmacist before buying cold or sleep products", true, "Yes. That teaching protects him."], ["Check pulse and blood pressure, including after standing, if your facility allows", true, "Yes. Those are the key checks for these drugs."]]}, {"id": "a5", "type": "mc", "prompt": "What should the nurse do with these findings?", "choices": [["Report them to the prescriber and document what you observed", true, "Right. Reporting is your job; changing the medicines is the prescriber's."], ["Change his medicine list yourself", false, "Nurses do not change prescriptions."], ["Wait to see if it goes away", false, "A patient who can barely urinate needs follow-up."], ["Tell him to double the alpha-1 blocker", false, "Never double a dose."]]}]}, "reflections": [["r1", "Muddiest point", "What is one idea from this review that is still fuzzy? What will you do about it before class?"], ["r2", "Connection", "Think of a time you used an over-the-counter cold or sleep product. Which mode might it have copied or blocked, and what did you notice?"], ["r3", "Strategy check", "Which study strategy did you use while working through this review? How well did it work?"], ["r4", "In your own words", "Explain the mirror rule to a classmate and give one example with a patient."]], "aiStatement": "The explanations, practice questions, feedback, and animations in this activity were drafted with assistance from Claude (Anthropic) and reviewed and edited by University of South Carolina College of Nursing faculty for accuracy.", "references": ["Anthropic. (2026). <em>Claude<\/em> [Large language model]. <a href=\"https://claude.ai\" target=\"_blank\" rel=\"noopener\">https://claude.ai<\/a>", "Assessment Technologies Institute. (n.d.). <em>ATI Engage Pharmacology<\/em>. <a href=\"https://www.atitesting.com/educator/solutions/ati-engage-series/engage-pharmacology\" target=\"_blank\" rel=\"noopener\">https://www.atitesting.com/educator/solutions/ati-engage-series/engage-pharmacology<\/a>"], "anims": {"A1": {"id": "A1", "title": "Animation: Command Central's autopilot", "h": 410, "summary": "Command Central (the brain and spinal cord) feeds two modes. Alert mode, the sympathetic gas pedal, speeds the heart, opens the airways, slows the gut, and holds urine. Calm mode, the parasympathetic brake, slows the heart, narrows the airways, speeds digestion, and empties the bladder. Most organs receive both, and the stronger signal wins.", "svg": "<defs><marker id=\"a1m\" viewBox=\"0 0 10 10\" refX=\"6\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0 0 L10 5 L0 10 z\" fill=\"#1d3a5f\"/><\/marker><\/defs><rect width=\"640\" height=\"410\" fill=\"#fbfdff\"/><text x=\"320\" y=\"22\" font-size=\"15\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d2b3a\" >Command Central's autopilot<\/text><rect x=\"214\" y=\"38\" width=\"212\" height=\"46\" rx=\"12\" fill=\"#e1f3ec\" stroke=\"#0f6b4f\" stroke-width=\"2.5\"/><text x=\"320\" y=\"59\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f6b4f\" >COMMAND CENTRAL<\/text><text x=\"320\" y=\"75\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#495057\" >the brain and spinal cord<\/text><rect x=\"26\" y=\"104\" width=\"248\" height=\"74\" rx=\"14\" fill=\"#fdeee8\" stroke=\"#c9462c\" stroke-width=\"2.4\"/><text x=\"150\" y=\"126\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" >ALERT MODE<\/text><text x=\"150\" y=\"143\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#495057\" >sympathetic: the gas pedal<\/text><text x=\"150\" y=\"160\" font-size=\"10.5\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#495057\" >messenger: norepinephrine<\/text><rect x=\"366\" y=\"104\" width=\"248\" height=\"74\" rx=\"14\" fill=\"#e6f0fa\" stroke=\"#2468a8\" stroke-width=\"2.4\"/><text x=\"490\" y=\"126\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" >CALM MODE<\/text><text x=\"490\" y=\"143\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#495057\" >parasympathetic: the brake<\/text><text x=\"490\" y=\"160\" font-size=\"10.5\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#495057\" >messenger: acetylcholine<\/text><path d=\"M250 84 L170 104\" fill=\"none\" stroke=\"#1d3a5f\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M390 84 L470 104\" fill=\"none\" stroke=\"#1d3a5f\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><g transform=\"translate(95 238)\"><g class=\"org heart\"><path d=\"M0 15 C-24 -2 -15 -23 0 -10 C15 -23 24 -2 0 15 Z\" fill=\"#d6336c\" stroke=\"#7a1c3d\" stroke-width=\"2\"/><\/g><\/g><text x=\"95\" y=\"282\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d2b3a\" >Heart<\/text><g transform=\"translate(245 238)\"><g class=\"org lung\"><path d=\"M0 -20 V-4\" stroke=\"#8a3552\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M-5 -16 C-22 -12 -27 8 -21 17 C-14 21 -8 14 -5 6 Z\" fill=\"#f4a6b8\" stroke=\"#8a3552\" stroke-width=\"2\" stroke-linejoin=\"round\"/><g transform=\"scale(-1 1)\"><path d=\"M-5 -16 C-22 -12 -27 8 -21 17 C-14 21 -8 14 -5 6 Z\" fill=\"#f4a6b8\" stroke=\"#8a3552\" stroke-width=\"2\" stroke-linejoin=\"round\"/><\/g><\/g><\/g><text x=\"245\" y=\"282\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d2b3a\" >Airways<\/text><g transform=\"translate(395 238)\"><g class=\"org gut\"><path d=\"M-24 -10 H20 Q28 -10 28 -2 Q28 4 20 4 H-20 Q-28 4 -28 11 Q-28 18 -20 18 H24\" fill=\"none\" stroke=\"#f2a65a\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-24 -10 H20 Q28 -10 28 -2 Q28 4 20 4 H-20 Q-28 4 -28 11 Q-28 18 -20 18 H24\" fill=\"none\" stroke=\"#8a5a1c\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path class=\"food\" d=\"M-24 -10 H20 Q28 -10 28 -2 Q28 4 20 4 H-20 Q-28 4 -28 11 Q-28 18 -20 18 H24\" fill=\"none\" stroke=\"#5a3a10\" stroke-width=\"4\" stroke-linecap=\"round\"/><\/g><\/g><text x=\"395\" y=\"282\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d2b3a\" >Gut<\/text><g transform=\"translate(545 238)\"><g class=\"org blad\"><path d=\"M0 -16 C16 -4 18 12 0 18 C-18 12 -16 -4 0 -16 Z\" fill=\"#ffe08a\" stroke=\"#8a6a00\" stroke-width=\"2\"/><path d=\"M0 -16 V-24\" stroke=\"#8a6a00\" stroke-width=\"3\" stroke-linecap=\"round\"/><\/g><\/g><text x=\"545\" y=\"282\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d2b3a\" >Bladder<\/text><g transform=\"translate(545 238)\"><g class=\"drops\"><circle cx=\"0\" cy=\"22\" r=\"3.2\" fill=\"#e8a317\"/><circle cx=\"0\" cy=\"22\" r=\"3.2\" fill=\"#e8a317\"/><circle cx=\"0\" cy=\"22\" r=\"3.2\" fill=\"#e8a317\"/><\/g><\/g><g data-s=\"0\" data-e=\"1\"><text x=\"320\" y=\"330\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#495057\" >Most organs take orders from both modes. You'll see how each mode changes them.<\/text><\/g><g data-s=\"1\" data-e=\"2\"><rect x=\"26\" y=\"104\" width=\"248\" height=\"74\" rx=\"14\" fill=\"none\" stroke=\"#c9462c\" stroke-width=\"6\" class=\"glow\"/><text x=\"95\" y=\"304\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">Heart: faster and stronger<\/text><text x=\"245\" y=\"320\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">Airways: open wide<\/text><text x=\"395\" y=\"304\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">Gut: slows down<\/text><text x=\"545\" y=\"320\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">Bladder: holds urine<\/text><text x=\"320\" y=\"366\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" >Danger, exercise, pain: alert mode takes over.<\/text><\/g><g data-s=\"2\" data-e=\"3\"><rect x=\"366\" y=\"104\" width=\"248\" height=\"74\" rx=\"14\" fill=\"none\" stroke=\"#2468a8\" stroke-width=\"6\" class=\"glow\"/><text x=\"95\" y=\"304\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">Heart: slower<\/text><text x=\"245\" y=\"320\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">Airways: narrower<\/text><text x=\"395\" y=\"304\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">Gut: busy digesting<\/text><text x=\"545\" y=\"320\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">Bladder: empties<\/text><text x=\"320\" y=\"366\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" >Resting, eating, sleeping: calm mode takes over.<\/text><\/g><g data-s=\"3\"><path d=\"M200 180 L110 214\" fill=\"none\" stroke=\"#c9462c\" stroke-width=\"2.4\" stroke-linecap=\"round\" marker-end=\"url(#a1m)\"/><path d=\"M440 180 L540 214\" fill=\"none\" stroke=\"#2468a8\" stroke-width=\"2.4\" stroke-linecap=\"round\" marker-end=\"url(#a1m)\"/><path d=\"M240 180 L250 210\" fill=\"none\" stroke=\"#c9462c\" stroke-width=\"2.4\" stroke-linecap=\"round\" marker-end=\"url(#a1m)\"/><path d=\"M400 180 L392 210\" fill=\"none\" stroke=\"#2468a8\" stroke-width=\"2.4\" stroke-linecap=\"round\" marker-end=\"url(#a1m)\"/><text x=\"320\" y=\"322\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d3a5f\" >Both modes send orders to the same organs.<\/text><text x=\"320\" y=\"342\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#495057\" >The stronger signal wins, and each mode keeps the other in check.<\/text><text x=\"320\" y=\"370\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f6b4f\" >That balance is what ANS drugs tip.<\/text><\/g>", "css": "#A1 .org{transform-box:fill-box;transform-origin:center}#A1 .heart{--k:1.14;animation:A1h 1.1s ease-in-out infinite}#A1.cur-1 .heart{--k:1.3;animation-duration:.42s}#A1.cur-2 .heart{--k:1.08;animation-duration:2s}@keyframes A1h{50%{transform:scale(var(--k))}}#A1 .lung{--a:1;--b:1.1;animation:A1l 3.2s ease-in-out infinite}#A1.cur-1 .lung{--a:1.2;--b:1.5;animation-duration:.9s}#A1.cur-2 .lung{--a:.68;--b:.8;animation-duration:2.6s}@keyframes A1l{0%,100%{transform:scale(var(--a))}50%{transform:scale(var(--b))}}#A1 .food{stroke-dasharray:2 12;opacity:.3}#A1.cur-2 .food{opacity:1;animation:A1f .7s linear infinite}@keyframes A1f{to{stroke-dashoffset:-28}}#A1.cur-2 .gut{animation:A1w 1.1s ease-in-out infinite}@keyframes A1w{50%{transform:scale(1.07,.9)}}#A1.cur-1 .gut{opacity:.55;filter:grayscale(.7)}#A1 .drops circle{opacity:0}#A1.cur-1 .blad{transform:scale(1.18);transition:transform .8s}#A1.cur-2 .blad{animation:A1b 1.8s ease-in-out infinite}@keyframes A1b{0%,100%{transform:scale(1)}55%{transform:scale(.78,.7)}}#A1.cur-2 .drops circle{animation:A1d 1s linear infinite}#A1.cur-2 .drops circle:nth-child(2){animation-delay:.33s}#A1.cur-2 .drops circle:nth-child(3){animation-delay:.66s}@keyframes A1d{from{transform:translateY(0);opacity:1}to{transform:translateY(30px);opacity:0}}#A1 .glow{animation:A1g 1.2s ease-in-out infinite alternate}@keyframes A1g{from{opacity:.25}to{opacity:.9}}html.reduce #A1 *{animation:none!important}", "steps": ["Command Central is the brain and spinal cord. Its autopilot has two modes and sends orders to the same organs.", "Alert mode (sympathetic, the gas pedal) takes over in danger, exercise, and pain. Watch: the heart pounds fast, the airways open wide, the gut goes quiet, and the bladder fills and holds.", "Calm mode (parasympathetic, the brake) takes over at rest. Watch: the heart beats slowly, the airways narrow, the gut churns food along, and the bladder squeezes and empties.", "Most organs get orders from both modes. The stronger signal wins, and ANS drugs work by tipping that balance."]}, "A2": {"id": "A2", "title": "Animation: receptors are switches, drugs are parts", "h": 410, "summary": "A switch on an organ cell is off. The body's own messenger flips it on. An agonist, drawn as a capsule, flips the same switch on. An antagonist capsule covers the switch, so the messenger can't reach it and the switch stays off.", "svg": "<defs><marker id=\"a2m\" viewBox=\"0 0 10 10\" refX=\"6\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0 0 L10 5 L0 10 z\" fill=\"#1d3a5f\"/><\/marker><\/defs><rect width=\"640\" height=\"410\" fill=\"#fbfdff\"/><text x=\"320\" y=\"22\" font-size=\"15\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d2b3a\" >Receptors are switches; drugs are parts<\/text><rect x=\"30\" y=\"236\" width=\"580\" height=\"150\" rx=\"16\" fill=\"#f1f3f5\" stroke=\"#868e96\" stroke-width=\"2.4\"/><rect x=\"30\" y=\"236\" width=\"580\" height=\"14\" rx=\"7\" fill=\"#ced4da\"/><text x=\"320\" y=\"372\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#495057\" >an organ cell<\/text><text x=\"46\" y=\"276\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#868e96\" >cell<\/text><g data-s=\"0\" data-e=\"1\"><g transform=\"translate(320 244)\"><g transform=\"translate(0 0)\"><rect x=\"-32\" y=\"-15\" width=\"64\" height=\"30\" rx=\"15\" fill=\"#adb5bd\" stroke=\"#343a40\" stroke-width=\"2.2\"/><circle cx=\"-18\" cy=\"0\" r=\"11\" fill=\"#fff\" stroke=\"#343a40\" stroke-width=\"2\"/><text x=\"16\" y=\"5\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#495057\" >OFF<\/text><\/g><\/g><text x=\"320\" y=\"214\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d3a5f\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">receptor = a switch on the cell<\/text><text x=\"320\" y=\"322\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#495057\" >Nothing flips it, so the cell stays quiet.<\/text><\/g><g data-s=\"1\" data-e=\"2\"><g transform=\"translate(320 244)\"><g transform=\"translate(0 0)\"><rect x=\"-32\" y=\"-15\" width=\"64\" height=\"30\" rx=\"15\" fill=\"#2f9e6b\" stroke=\"#343a40\" stroke-width=\"2.2\"/><circle cx=\"18\" cy=\"0\" r=\"11\" fill=\"#fff\" stroke=\"#343a40\" stroke-width=\"2\"/><text x=\"-18\" y=\"5\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#fff\" >ON<\/text><\/g><\/g><g class=\"msg\"><g transform=\"translate(190 160)\"><circle r=\"12\" fill=\"#f783ac\" stroke=\"#7a1c3d\" stroke-width=\"2\"/><\/g><\/g><text x=\"190\" y=\"132\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#b83a4b\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">the body's own messenger<\/text><text x=\"190\" y=\"118\" font-size=\"10.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#b83a4b\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">(norepinephrine or acetylcholine)<\/text><path d=\"M204 168 L296 232\" fill=\"none\" stroke=\"#b83a4b\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"6 5\"/><text x=\"320\" y=\"322\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f6b4f\" >The messenger flips the switch ON, and the cell responds.<\/text><\/g><g data-s=\"2\" data-e=\"3\"><g transform=\"translate(320 244)\"><g transform=\"translate(0 0)\"><rect x=\"-32\" y=\"-15\" width=\"64\" height=\"30\" rx=\"15\" fill=\"#2f9e6b\" stroke=\"#343a40\" stroke-width=\"2.2\"/><circle cx=\"18\" cy=\"0\" r=\"11\" fill=\"#fff\" stroke=\"#343a40\" stroke-width=\"2\"/><text x=\"-18\" y=\"5\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#fff\" >ON<\/text><\/g><\/g><g class=\"msg\"><g transform=\"translate(190 168)\"><g transform=\"rotate(-25)\"><rect x=\"-23.0\" y=\"-10.0\" width=\"46\" height=\"20\" rx=\"10.0\" fill=\"#ffffff\" stroke=\"#343a40\" stroke-width=\"1.8\"/><path d=\"M0 -10.0 H13.0 a10.0 10.0 0 0 1 0 20 H0 Z\" fill=\"#b83a4b\" stroke=\"#343a40\" stroke-width=\"1.8\"/><path d=\"M0 -10.0 V10.0\" stroke=\"#343a40\" stroke-width=\"1.8\"/><\/g><\/g><\/g><text x=\"190\" y=\"132\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#b83a4b\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">agonist (a mimic part)<\/text><text x=\"190\" y=\"118\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#495057\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">shaped to fit the same switch<\/text><path d=\"M214 176 L296 232\" fill=\"none\" stroke=\"#b83a4b\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"6 5\"/><text x=\"320\" y=\"322\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f6b4f\" >An agonist flips the switch ON, copying the body's own messenger.<\/text><\/g><g data-s=\"3\" data-e=\"4\"><g transform=\"translate(320 244)\"><g transform=\"translate(0 0)\"><rect x=\"-32\" y=\"-15\" width=\"64\" height=\"30\" rx=\"15\" fill=\"#adb5bd\" stroke=\"#343a40\" stroke-width=\"2.2\"/><circle cx=\"-18\" cy=\"0\" r=\"11\" fill=\"#fff\" stroke=\"#343a40\" stroke-width=\"2\"/><text x=\"16\" y=\"5\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#495057\" >OFF<\/text><\/g><\/g><g transform=\"translate(320 214)\"><g transform=\"rotate(0)\"><rect x=\"-35.0\" y=\"-11.0\" width=\"70\" height=\"22\" rx=\"11.0\" fill=\"#ffffff\" stroke=\"#343a40\" stroke-width=\"1.8\"/><path d=\"M0 -11.0 H24.0 a11.0 11.0 0 0 1 0 22 H0 Z\" fill=\"#1d3a5f\" stroke=\"#343a40\" stroke-width=\"1.8\"/><path d=\"M0 -11.0 V11.0\" stroke=\"#343a40\" stroke-width=\"1.8\"/><\/g><\/g><text x=\"480\" y=\"182\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d3a5f\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">antagonist (a blocker part)<\/text><text x=\"480\" y=\"166\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#495057\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">covers the switch<\/text><g class=\"bounce\"><g transform=\"translate(190 160)\"><circle r=\"12\" fill=\"#f783ac\" stroke=\"#7a1c3d\" stroke-width=\"2\"/><\/g><\/g><text x=\"320\" y=\"322\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d3a5f\" >The messenger can't reach the switch, so the cell stays quiet.<\/text><\/g><g data-s=\"4\"><g transform=\"translate(320 244)\"><g transform=\"translate(0 0)\"><rect x=\"-32\" y=\"-15\" width=\"64\" height=\"30\" rx=\"15\" fill=\"#adb5bd\" stroke=\"#343a40\" stroke-width=\"2.2\"/><circle cx=\"-18\" cy=\"0\" r=\"11\" fill=\"#fff\" stroke=\"#343a40\" stroke-width=\"2\"/><text x=\"16\" y=\"5\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#495057\" >OFF<\/text><\/g><\/g><g transform=\"translate(320 214)\"><g transform=\"rotate(0)\"><rect x=\"-35.0\" y=\"-11.0\" width=\"70\" height=\"22\" rx=\"11.0\" fill=\"#ffffff\" stroke=\"#343a40\" stroke-width=\"1.8\"/><path d=\"M0 -11.0 H24.0 a11.0 11.0 0 0 1 0 22 H0 Z\" fill=\"#1d3a5f\" stroke=\"#343a40\" stroke-width=\"1.8\"/><path d=\"M0 -11.0 V11.0\" stroke=\"#343a40\" stroke-width=\"1.8\"/><\/g><\/g><rect x=\"120\" y=\"82\" width=\"400\" height=\"96\" rx=\"10\" fill=\"#e1f3ec\" stroke=\"#0f6b4f\" stroke-width=\"2\"/><text x=\"130\" y=\"100\" font-size=\"12.5\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#0f6b4f\" >REMEMBER<\/text><text x=\"130\" y=\"116\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >Drugs can only use switches the body already has.<\/text><text x=\"130\" y=\"131\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >Agonist = flips ON. Antagonist = covers it, so it stays OFF.<\/text><text x=\"130\" y=\"146\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >The effect depends on which switch, and where.<\/text><text x=\"320\" y=\"322\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f6b4f\" >ANS drugs are parts for the body's own switches.<\/text><\/g>", "css": "#A2 .msg{animation:A2m 1.6s ease-in-out infinite alternate}@keyframes A2m{to{transform:translate(8px,10px)}}#A2 .bounce{animation:A2b 1.4s ease-in-out infinite alternate}@keyframes A2b{from{transform:translate(0,0)}to{transform:translate(70px,40px)}}", "steps": ["A receptor is a switch on an organ cell. With nothing touching it, the cell stays quiet.", "The body's own messenger (norepinephrine for alert mode, acetylcholine for calm mode) flips the switch ON.", "An agonist is a part shaped to fit the same switch. It flips the switch ON, copying the messenger.", "An antagonist is a blocker that covers the switch. The messenger can't reach it, so the switch stays OFF.", "Drugs only work switches the body already has. The effect depends on which switch the drug reaches."]}, "A3": {"id": "A3", "title": "Animation: copy alert mode or block it", "h": 410, "summary": "A gas pedal stands for alert mode. A syringe labeled adrenergic agonist presses the pedal down, and a list shows the effects: faster heart, open airways, tighter vessels. A capsule labeled adrenergic blocker covers the pedal, and a second list shows the opposite: slower heart, relaxed vessels, lower blood pressure. A final card names three ways to quiet alert mode.", "svg": "<defs><marker id=\"a3m\" viewBox=\"0 0 10 10\" refX=\"6\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0 0 L10 5 L0 10 z\" fill=\"#1d3a5f\"/><\/marker><\/defs><rect width=\"640\" height=\"410\" fill=\"#fbfdff\"/><text x=\"320\" y=\"22\" font-size=\"15\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d2b3a\" >Alert mode: copy it or block it<\/text><g transform=\"translate(112 120)\"><g transform=\"rotate(-8)\"><rect x=\"-46.0\" y=\"-22.0\" width=\"92\" height=\"44\" rx=\"10\" fill=\"#f4a28c\" stroke=\"#212529\" stroke-width=\"2.4\"/><path d=\"M-36.0 -13.0 H36.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><path d=\"M-36.0 -4.333333333333334 H36.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><path d=\"M-36.0 4.333333333333332 H36.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><path d=\"M-36.0 13.0 H36.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><\/g><path d=\"M0 20.0 V48.0\" stroke=\"#6c757d\" stroke-width=\"7\" stroke-linecap=\"round\"/><\/g><text x=\"112\" y=\"190\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" >Gas pedal<\/text><text x=\"112\" y=\"206\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#495057\" >= alert mode (sympathetic)<\/text><g data-s=\"1\" data-e=\"2\"><g transform=\"translate(112 120)\"><g class=\"push\"><g transform=\"rotate(-8)\"><rect x=\"-46.0\" y=\"-22.0\" width=\"92\" height=\"44\" rx=\"10\" fill=\"#e8590c\" stroke=\"#212529\" stroke-width=\"2.4\"/><path d=\"M-36.0 -13.0 H36.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><path d=\"M-36.0 -4.333333333333334 H36.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><path d=\"M-36.0 4.333333333333332 H36.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><path d=\"M-36.0 13.0 H36.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><\/g><path d=\"M0 20.0 V48.0\" stroke=\"#6c757d\" stroke-width=\"7\" stroke-linecap=\"round\"/><\/g><\/g><g transform=\"translate(210 58)\"><g><rect x=\"-30\" y=\"-7\" width=\"46\" height=\"14\" rx=\"3\" fill=\"#fff\" stroke=\"#343a40\" stroke-width=\"1.8\"/><rect x=\"-26\" y=\"-7\" width=\"22\" height=\"14\" fill=\"#b83a4b\" opacity=\".75\"/><path d=\"M16 0 H40\" stroke=\"#343a40\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M-30 -10 V10 M-38 0 H-30\" stroke=\"#343a40\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M-14 -7 V-3 M-6 -7 V-3 M2 -7 V-3\" stroke=\"#343a40\" stroke-width=\"1.2\"/><\/g><\/g><text x=\"232\" y=\"40\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">adrenergic agonist<\/text><rect x=\"262\" y=\"76\" width=\"360\" height=\"156\" rx=\"14\" fill=\"#fdeee8\" stroke=\"#c9462c\" stroke-width=\"2.4\"/><text x=\"276\" y=\"98\" font-size=\"13\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#c9462c\" >COPY alert mode (presses the gas)<\/text><text x=\"276\" y=\"120\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >• Heart: faster and stronger<\/text><text x=\"276\" y=\"140\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >• Airways: open wider (good for wheezing)<\/text><text x=\"276\" y=\"160\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >• Blood vessels: tighten, so blood pressure rises<\/text><text x=\"276\" y=\"180\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >• Pupils: widen<\/text><text x=\"276\" y=\"200\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#c9462c\" >• Watch for: racing heart, high BP, shakiness<\/text><text x=\"276\" y=\"220\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#495057\" >Choosy classes pick one switch (airways only, for example).<\/text><\/g><g data-s=\"2\" data-e=\"3\"><g transform=\"translate(112 120)\"><g transform=\"rotate(-8)\"><rect x=\"-46.0\" y=\"-22.0\" width=\"92\" height=\"44\" rx=\"10\" fill=\"#f4a28c\" stroke=\"#212529\" stroke-width=\"2.4\"/><path d=\"M-36.0 -13.0 H36.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><path d=\"M-36.0 -4.333333333333334 H36.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><path d=\"M-36.0 4.333333333333332 H36.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><path d=\"M-36.0 13.0 H36.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><\/g><path d=\"M0 20.0 V48.0\" stroke=\"#6c757d\" stroke-width=\"7\" stroke-linecap=\"round\"/><rect x=\"-50\" y=\"-32\" width=\"100\" height=\"62\" rx=\"12\" fill=\"#1d3a5f\" opacity=\".9\"/><text x=\"0\" y=\"4\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#fff\" >COVERED<\/text><\/g><g transform=\"translate(210 58)\"><g transform=\"rotate(0)\"><rect x=\"-25.0\" y=\"-10.0\" width=\"50\" height=\"20\" rx=\"10.0\" fill=\"#fff\" stroke=\"#343a40\" stroke-width=\"1.8\"/><path d=\"M0 -10.0 H15.0 a10.0 10.0 0 0 1 0 20 H0 Z\" fill=\"#1d3a5f\" stroke=\"#343a40\" stroke-width=\"1.8\"/><path d=\"M0 -10.0 V10.0\" stroke=\"#343a40\" stroke-width=\"1.8\"/><\/g><\/g><text x=\"250\" y=\"40\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d3a5f\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">adrenergic blocker<\/text><rect x=\"262\" y=\"76\" width=\"360\" height=\"156\" rx=\"14\" fill=\"#e6f0fa\" stroke=\"#1d3a5f\" stroke-width=\"2.4\"/><text x=\"276\" y=\"98\" font-size=\"13\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#1d3a5f\" >BLOCK alert mode (covers the gas pedal)<\/text><text x=\"276\" y=\"120\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >• Beta blocker: heart slower, blood pressure lower<\/text><text x=\"276\" y=\"140\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >• Alpha-1 blocker: vessels relax, BP drops, urine flows<\/text><text x=\"276\" y=\"160\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >• Non-selective beta blocker: airways can narrow<\/text><text x=\"276\" y=\"180\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#1d3a5f\" >• Watch for: dizziness on standing, slow pulse<\/text><text x=\"276\" y=\"200\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >• Don't stop a beta blocker suddenly (rebound).<\/text><text x=\"276\" y=\"220\" font-size=\"11\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#495057\" >Look for the pattern, not a list to memorize.<\/text><\/g><g data-s=\"3\"><rect x=\"26\" y=\"252\" width=\"588\" height=\"138\" rx=\"10\" fill=\"#e1f3ec\" stroke=\"#1d3a5f\" stroke-width=\"2\"/><text x=\"36\" y=\"270\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#1d3a5f\" >THREE WAYS TO QUIET ALERT MODE (all lower alert mode, at different spots)<\/text><text x=\"36\" y=\"286\" font-size=\"11.5\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >1. Block the switches at the organs: beta blockers (heart), alpha-1 blockers (vessels, bladder neck).<\/text><text x=\"36\" y=\"301\" font-size=\"11.5\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >2. Turn down the signal at Command Central: central alpha-2 agonists. (Sedation, dry mouth.)<\/text><text x=\"36\" y=\"316\" font-size=\"11.5\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >3. Remember the mirror: whatever alert mode does, the blocker does the opposite.<\/text><text x=\"36\" y=\"331\" font-size=\"11.5\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >Nurse's check: pulse and blood pressure first, then what the patient is feeling.<\/text><\/g>", "css": "#A3 .push{transform-box:fill-box;transform-origin:center;animation:A3p 1s ease-in-out infinite alternate}@keyframes A3p{to{transform:translateY(6px) scale(.97)}}", "steps": ["The gas pedal is alert mode (the sympathetic side). Drugs can copy it or block it.", "An adrenergic agonist copies alert mode: it presses the gas. Expect a faster heart, wider airways, tighter vessels, and wider pupils.", "An adrenergic blocker covers the gas pedal. Expect the opposite: a slower heart, relaxed vessels, a lower blood pressure.", "There are three ways to quiet alert mode: block the switches at the organs, turn down the signal at Command Central, or remember the mirror (do the opposite of alert mode)."]}, "A4": {"id": "A4", "title": "Animation: copy calm mode or block it", "h": 410, "summary": "A brake pedal stands for calm mode. A syringe labeled cholinergic agonist presses the brake, and a list shows the effects: slower heart, bladder empties, more secretions. A capsule labeled anticholinergic covers the brake, and a list shows the mnemonic: can't see, can't spit, can't pee, can't poop. A final card lists the nurse's watch points.", "svg": "<defs><marker id=\"a4m\" viewBox=\"0 0 10 10\" refX=\"6\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0 0 L10 5 L0 10 z\" fill=\"#1d3a5f\"/><\/marker><\/defs><rect width=\"640\" height=\"410\" fill=\"#fbfdff\"/><text x=\"320\" y=\"22\" font-size=\"15\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d2b3a\" >Calm mode: copy it or block it<\/text><g transform=\"translate(112 120)\"><g transform=\"rotate(0)\"><rect x=\"-55.0\" y=\"-20.0\" width=\"110\" height=\"40\" rx=\"10\" fill=\"#9ec5ec\" stroke=\"#212529\" stroke-width=\"2.4\"/><path d=\"M-45.0 -11.0 H45.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><path d=\"M-45.0 0.0 H45.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><path d=\"M-45.0 11.0 H45.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><\/g><path d=\"M0 18.0 V46.0\" stroke=\"#6c757d\" stroke-width=\"7\" stroke-linecap=\"round\"/><\/g><text x=\"112\" y=\"190\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" >Brake<\/text><text x=\"112\" y=\"206\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#495057\" >= calm mode (parasympathetic)<\/text><g data-s=\"1\" data-e=\"2\"><g transform=\"translate(112 120)\"><g class=\"push\"><g transform=\"rotate(0)\"><rect x=\"-55.0\" y=\"-20.0\" width=\"110\" height=\"40\" rx=\"10\" fill=\"#2468a8\" stroke=\"#212529\" stroke-width=\"2.4\"/><path d=\"M-45.0 -11.0 H45.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><path d=\"M-45.0 0.0 H45.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><path d=\"M-45.0 11.0 H45.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><\/g><path d=\"M0 18.0 V46.0\" stroke=\"#6c757d\" stroke-width=\"7\" stroke-linecap=\"round\"/><\/g><\/g><g transform=\"translate(210 58)\"><g><rect x=\"-30\" y=\"-7\" width=\"46\" height=\"14\" rx=\"3\" fill=\"#fff\" stroke=\"#343a40\" stroke-width=\"1.8\"/><rect x=\"-26\" y=\"-7\" width=\"22\" height=\"14\" fill=\"#2468a8\" opacity=\".75\"/><path d=\"M16 0 H40\" stroke=\"#343a40\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M-30 -10 V10 M-38 0 H-30\" stroke=\"#343a40\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M-14 -7 V-3 M-6 -7 V-3 M2 -7 V-3\" stroke=\"#343a40\" stroke-width=\"1.2\"/><\/g><\/g><text x=\"236\" y=\"40\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">cholinergic agonist<\/text><rect x=\"262\" y=\"76\" width=\"360\" height=\"156\" rx=\"14\" fill=\"#e6f0fa\" stroke=\"#2468a8\" stroke-width=\"2.4\"/><text x=\"276\" y=\"98\" font-size=\"13\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#2468a8\" >COPY calm mode (presses the brake)<\/text><text x=\"276\" y=\"120\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >• Heart: slower<\/text><text x=\"276\" y=\"140\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >• Bladder: squeezes and empties<\/text><text x=\"276\" y=\"160\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >• Gut: more movement, cramping, loose stool<\/text><text x=\"276\" y=\"180\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >• Mouth and airways: more saliva and secretions<\/text><text x=\"276\" y=\"200\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >• Airways narrow; pupils get small<\/text><text x=\"276\" y=\"220\" font-size=\"11.5\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#2468a8\" >• Watch for: slow pulse, wheezing, drooling, sweating<\/text><\/g><g data-s=\"2\" data-e=\"3\"><g transform=\"translate(112 120)\"><g transform=\"rotate(0)\"><rect x=\"-55.0\" y=\"-20.0\" width=\"110\" height=\"40\" rx=\"10\" fill=\"#9ec5ec\" stroke=\"#212529\" stroke-width=\"2.4\"/><path d=\"M-45.0 -11.0 H45.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><path d=\"M-45.0 0.0 H45.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><path d=\"M-45.0 11.0 H45.0\" stroke=\"#212529\" stroke-width=\"2\" opacity=\".45\" stroke-linecap=\"round\"/><\/g><path d=\"M0 18.0 V46.0\" stroke=\"#6c757d\" stroke-width=\"7\" stroke-linecap=\"round\"/><rect x=\"-58\" y=\"-26\" width=\"116\" height=\"52\" rx=\"12\" fill=\"#c9462c\" opacity=\".92\"/><text x=\"0\" y=\"4\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#fff\" >COVERED<\/text><\/g><g transform=\"translate(210 58)\"><g transform=\"rotate(0)\"><rect x=\"-25.0\" y=\"-10.0\" width=\"50\" height=\"20\" rx=\"10.0\" fill=\"#fff\" stroke=\"#343a40\" stroke-width=\"1.8\"/><path d=\"M0 -10.0 H15.0 a10.0 10.0 0 0 1 0 20 H0 Z\" fill=\"#c9462c\" stroke=\"#343a40\" stroke-width=\"1.8\"/><path d=\"M0 -10.0 V10.0\" stroke=\"#343a40\" stroke-width=\"1.8\"/><\/g><\/g><text x=\"262\" y=\"40\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">anticholinergic<\/text><rect x=\"262\" y=\"76\" width=\"360\" height=\"156\" rx=\"14\" fill=\"#fdeee8\" stroke=\"#c9462c\" stroke-width=\"2.4\"/><text x=\"276\" y=\"98\" font-size=\"13\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#c9462c\" >BLOCK calm mode (covers the brake)<\/text><text x=\"276\" y=\"122\" font-size=\"12.5\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#1d2b3a\" >Can't see: pupils widen, vision blurs<\/text><text x=\"276\" y=\"144\" font-size=\"12.5\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#1d2b3a\" >Can't spit: dry mouth, thick secretions<\/text><text x=\"276\" y=\"166\" font-size=\"12.5\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#1d2b3a\" >Can't pee: bladder doesn't empty<\/text><text x=\"276\" y=\"188\" font-size=\"12.5\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#1d2b3a\" >Can't poop: constipation<\/text><text x=\"276\" y=\"210\" font-size=\"12\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >Also: faster heart, less sweating (overheating)<\/text><text x=\"276\" y=\"226\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d2b3a\" ><\/text><\/g><g data-s=\"3\"><rect x=\"26\" y=\"252\" width=\"588\" height=\"138\" rx=\"10\" fill=\"#fdeee8\" stroke=\"#c9462c\" stroke-width=\"2\"/><text x=\"36\" y=\"270\" font-size=\"12\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#c9462c\" >NURSE'S WATCH LIST FOR CALM-MODE BLOCKERS<\/text><text x=\"36\" y=\"286\" font-size=\"11.5\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >Older adults are most at risk: confusion, falls, retention.<\/text><text x=\"36\" y=\"301\" font-size=\"11.5\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >Check before giving: bladder and bowel pattern, pulse, history of glaucoma (high eye pressure).<\/text><text x=\"36\" y=\"316\" font-size=\"11.5\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >Teach: sip water, sugar-free gum, fiber and fluids, rise slowly, protect eyes from glare.<\/text><text x=\"36\" y=\"331\" font-size=\"11.5\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >Many cold and sleep medicines have this action. Ask about OTC products.<\/text><\/g>", "css": "#A4 .push{transform-box:fill-box;transform-origin:center;animation:A4p 1s ease-in-out infinite alternate}@keyframes A4p{to{transform:translateY(5px) scale(.97)}}", "steps": ["The brake is calm mode (the parasympathetic side). Drugs can copy it or block it.", "A cholinergic agonist copies calm mode: it presses the brake. Expect a slower heart, a bladder that empties, more saliva and gut movement, and narrower airways.", "An anticholinergic covers the brake. Remember: can't see, can't spit, can't pee, can't poop, plus a faster heart.", "The nurse's watch list for calm-mode blockers: older adults, bladder and bowel, glaucoma, heat, and over-the-counter cold and sleep products."]}, "A5": {"id": "A5", "title": "Animation: the mirror rule", "h": 410, "summary": "A see-saw has alert on one side and calm on the other. Balanced, they keep each other in check. An anticholinergic blocks calm, so the see-saw tilts toward alert. A beta blocker blocks alert, so it tilts toward calm. An adrenergic agonist copies alert, which tilts toward alert, the same result as blocking calm. A final card states the mirror rule.", "svg": "<defs><marker id=\"a5m\" viewBox=\"0 0 10 10\" refX=\"6\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0 0 L10 5 L0 10 z\" fill=\"#1d3a5f\"/><\/marker><\/defs><rect width=\"640\" height=\"410\" fill=\"#fbfdff\"/><text x=\"320\" y=\"22\" font-size=\"15\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d2b3a\" >The mirror rule<\/text><g data-s=\"0\" data-e=\"1\"><g transform=\"rotate(0 320 250)\"><rect x=\"90\" y=\"242\" width=\"460\" height=\"16\" rx=\"8\" fill=\"#8d6e63\" stroke=\"#4e342e\" stroke-width=\"2.2\"/><rect x=\"100\" y=\"198\" width=\"120\" height=\"44\" rx=\"10\" fill=\"#fdeee8\" stroke=\"#c9462c\" stroke-width=\"2.4\"/><text x=\"160\" y=\"226\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" >ALERT<\/text><rect x=\"420\" y=\"198\" width=\"120\" height=\"44\" rx=\"10\" fill=\"#e6f0fa\" stroke=\"#2468a8\" stroke-width=\"2.4\"/><text x=\"480\" y=\"226\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" >CALM<\/text><\/g><path d=\"M320 256 L286 330 H354 Z\" fill=\"#6d4c41\" stroke=\"#3e2723\" stroke-width=\"2.4\"/><text x=\"320\" y=\"372\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d3a5f\" >Balanced: both modes keep each other in check.<\/text><\/g><g data-s=\"1\" data-e=\"2\"><g transform=\"rotate(-9 320 250)\"><rect x=\"90\" y=\"242\" width=\"460\" height=\"16\" rx=\"8\" fill=\"#8d6e63\" stroke=\"#4e342e\" stroke-width=\"2.2\"/><rect x=\"100\" y=\"198\" width=\"120\" height=\"44\" rx=\"10\" fill=\"#fdeee8\" stroke=\"#c9462c\" stroke-width=\"2.4\"/><text x=\"160\" y=\"226\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" >ALERT<\/text><rect x=\"420\" y=\"198\" width=\"120\" height=\"44\" rx=\"10\" fill=\"#e6f0fa\" stroke=\"#2468a8\" stroke-width=\"2.4\"/><text x=\"480\" y=\"226\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" >CALM<\/text><\/g><path d=\"M320 256 L286 330 H354 Z\" fill=\"#6d4c41\" stroke=\"#3e2723\" stroke-width=\"2.4\"/><g transform=\"translate(480 130)\"><g transform=\"rotate(0)\"><rect x=\"-25.0\" y=\"-10.0\" width=\"50\" height=\"20\" rx=\"10.0\" fill=\"#fff\" stroke=\"#343a40\" stroke-width=\"1.8\"/><path d=\"M0 -10.0 H15.0 a10.0 10.0 0 0 1 0 20 H0 Z\" fill=\"#c9462c\" stroke=\"#343a40\" stroke-width=\"1.8\"/><path d=\"M0 -10.0 V10.0\" stroke=\"#343a40\" stroke-width=\"1.8\"/><\/g><\/g><text x=\"480\" y=\"106\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">anticholinergic<\/text><text x=\"320\" y=\"372\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" >Block calm: alert mode wins. Fast heart, dry mouth, hard to pee.<\/text><\/g><g data-s=\"2\" data-e=\"3\"><g transform=\"rotate(9 320 250)\"><rect x=\"90\" y=\"242\" width=\"460\" height=\"16\" rx=\"8\" fill=\"#8d6e63\" stroke=\"#4e342e\" stroke-width=\"2.2\"/><rect x=\"100\" y=\"198\" width=\"120\" height=\"44\" rx=\"10\" fill=\"#fdeee8\" stroke=\"#c9462c\" stroke-width=\"2.4\"/><text x=\"160\" y=\"226\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" >ALERT<\/text><rect x=\"420\" y=\"198\" width=\"120\" height=\"44\" rx=\"10\" fill=\"#e6f0fa\" stroke=\"#2468a8\" stroke-width=\"2.4\"/><text x=\"480\" y=\"226\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" >CALM<\/text><\/g><path d=\"M320 256 L286 330 H354 Z\" fill=\"#6d4c41\" stroke=\"#3e2723\" stroke-width=\"2.4\"/><g transform=\"translate(160 130)\"><g transform=\"rotate(0)\"><rect x=\"-25.0\" y=\"-10.0\" width=\"50\" height=\"20\" rx=\"10.0\" fill=\"#fff\" stroke=\"#343a40\" stroke-width=\"1.8\"/><path d=\"M0 -10.0 H15.0 a10.0 10.0 0 0 1 0 20 H0 Z\" fill=\"#1d3a5f\" stroke=\"#343a40\" stroke-width=\"1.8\"/><path d=\"M0 -10.0 V10.0\" stroke=\"#343a40\" stroke-width=\"1.8\"/><\/g><\/g><text x=\"160\" y=\"106\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d3a5f\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">beta blocker<\/text><text x=\"320\" y=\"372\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" >Block alert: calm mode wins. Slow heart, lower pressure.<\/text><\/g><g data-s=\"3\" data-e=\"4\"><g transform=\"rotate(-9 320 250)\"><rect x=\"90\" y=\"242\" width=\"460\" height=\"16\" rx=\"8\" fill=\"#8d6e63\" stroke=\"#4e342e\" stroke-width=\"2.2\"/><rect x=\"100\" y=\"198\" width=\"120\" height=\"44\" rx=\"10\" fill=\"#fdeee8\" stroke=\"#c9462c\" stroke-width=\"2.4\"/><text x=\"160\" y=\"226\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" >ALERT<\/text><rect x=\"420\" y=\"198\" width=\"120\" height=\"44\" rx=\"10\" fill=\"#e6f0fa\" stroke=\"#2468a8\" stroke-width=\"2.4\"/><text x=\"480\" y=\"226\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" >CALM<\/text><\/g><path d=\"M320 256 L286 330 H354 Z\" fill=\"#6d4c41\" stroke=\"#3e2723\" stroke-width=\"2.4\"/><g transform=\"translate(160 130)\"><g><rect x=\"-30\" y=\"-7\" width=\"46\" height=\"14\" rx=\"3\" fill=\"#fff\" stroke=\"#343a40\" stroke-width=\"1.8\"/><rect x=\"-26\" y=\"-7\" width=\"22\" height=\"14\" fill=\"#b83a4b\" opacity=\".75\"/><path d=\"M16 0 H40\" stroke=\"#343a40\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M-30 -10 V10 M-38 0 H-30\" stroke=\"#343a40\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M-14 -7 V-3 M-6 -7 V-3 M2 -7 V-3\" stroke=\"#343a40\" stroke-width=\"1.2\"/><\/g><\/g><text x=\"160\" y=\"106\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">adrenergic agonist<\/text><text x=\"320\" y=\"372\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" >Copy alert: alert mode wins, the same as blocking calm.<\/text><\/g><g data-s=\"4\"><rect x=\"60\" y=\"60\" width=\"520\" height=\"150\" rx=\"10\" fill=\"#e1f3ec\" stroke=\"#0f6b4f\" stroke-width=\"2\"/><text x=\"70\" y=\"78\" font-size=\"13\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#0f6b4f\" >THE MIRROR RULE<\/text><text x=\"70\" y=\"94\" font-size=\"12.5\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >Copy one mode = block the other mode (similar effects).<\/text><text x=\"70\" y=\"109\" font-size=\"12.5\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >Block one mode = copy the other mode (similar effects).<\/text><text x=\"70\" y=\"124\" font-size=\"12.5\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >Ask: Which mode is this drug copying or blocking? Which organ? Then predict.<\/text><text x=\"70\" y=\"139\" font-size=\"12.5\" text-anchor=\"start\" font-weight=\"normal\" fill=\"#1d2b3a\" >Check the patient for the mirror of the benefit: that's usually the side effect.<\/text><text x=\"320\" y=\"300\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f6b4f\" >Predict first, then check the facts.<\/text><\/g>", "css": "", "steps": ["Alert and calm balance like a see-saw. Each keeps the other in check.", "Block calm mode (an anticholinergic) and alert mode wins: faster heart, dry mouth, trouble urinating.", "Block alert mode (a beta blocker) and calm mode wins: slower heart, lower blood pressure.", "Copy alert mode (an adrenergic agonist) and alert mode wins: the same result as blocking calm.", "The mirror rule: copying one mode looks like blocking the other. Predict the effect, then check the patient."]}, "A6": {"id": "A6", "title": "Animation: messengers stimulate or relax", "h": 410, "summary": "A nerve ending releases messengers across a gap onto a heart muscle cell and an airway muscle cell. Norepinephrine in alert mode stimulates the heart so it beats faster and relaxes the airway muscle so the airway opens. Acetylcholine in calm mode relaxes the heart so it beats slowly and stimulates the airway muscle so it squeezes narrow. A summary card lists each organ's pair, and a final step shows a blocker covering the heart's receptors only.", "svg": "<defs><marker id=\"a6m\" viewBox=\"0 0 10 10\" refX=\"6\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0 0 L10 5 L0 10 z\" fill=\"#1d3a5f\"/><\/marker><\/defs><rect width=\"640\" height=\"410\" fill=\"#fbfdff\"/><text x=\"320\" y=\"22\" font-size=\"15\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d2b3a\" >Messengers at the organ: stimulate or relax<\/text><path d=\"M0 155 H34\" stroke=\"#0f6b4f\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"34\" y=\"95\" width=\"150\" height=\"120\" rx=\"44\" fill=\"#e1f3ec\" stroke=\"#0f6b4f\" stroke-width=\"2.6\"/><circle cx=\"70\" cy=\"135\" r=\"7\" fill=\"#fff\" stroke=\"#6c757d\" stroke-width=\"1.6\"/><circle cx=\"70\" cy=\"135\" r=\"3\" fill=\"#868e96\"/><circle cx=\"105\" cy=\"120\" r=\"7\" fill=\"#fff\" stroke=\"#6c757d\" stroke-width=\"1.6\"/><circle cx=\"105\" cy=\"120\" r=\"3\" fill=\"#868e96\"/><circle cx=\"140\" cy=\"140\" r=\"7\" fill=\"#fff\" stroke=\"#6c757d\" stroke-width=\"1.6\"/><circle cx=\"140\" cy=\"140\" r=\"3\" fill=\"#868e96\"/><circle cx=\"85\" cy=\"175\" r=\"7\" fill=\"#fff\" stroke=\"#6c757d\" stroke-width=\"1.6\"/><circle cx=\"85\" cy=\"175\" r=\"3\" fill=\"#868e96\"/><circle cx=\"125\" cy=\"180\" r=\"7\" fill=\"#fff\" stroke=\"#6c757d\" stroke-width=\"1.6\"/><circle cx=\"125\" cy=\"180\" r=\"3\" fill=\"#868e96\"/><circle cx=\"60\" cy=\"160\" r=\"7\" fill=\"#fff\" stroke=\"#6c757d\" stroke-width=\"1.6\"/><circle cx=\"60\" cy=\"160\" r=\"3\" fill=\"#868e96\"/><text x=\"110\" y=\"238\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f6b4f\" >nerve ending<\/text><text x=\"110\" y=\"254\" font-size=\"10.5\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#495057\" >(stores messengers)<\/text><text x=\"255\" y=\"300\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#868e96\" >the gap<\/text><rect x=\"334\" y=\"70\" width=\"276\" height=\"112\" rx=\"16\" fill=\"#fdf1f4\" stroke=\"#b83a4b\" stroke-width=\"2.2\"/><rect x=\"334\" y=\"214\" width=\"276\" height=\"112\" rx=\"16\" fill=\"#fdf5ee\" stroke=\"#c77d2b\" stroke-width=\"2.2\"/><text x=\"346\" y=\"88\" font-size=\"11.5\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#7a1c3d\" >Heart muscle cell<\/text><text x=\"346\" y=\"232\" font-size=\"11.5\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#8a5a1c\" >Airway muscle cell<\/text><rect class=\"rec rt\" x=\"319\" y=\"82\" width=\"13\" height=\"20\" rx=\"5\" stroke=\"#343a40\" stroke-width=\"1.8\"/><rect class=\"rec rt\" x=\"319\" y=\"112\" width=\"13\" height=\"20\" rx=\"5\" stroke=\"#343a40\" stroke-width=\"1.8\"/><rect class=\"rec rt\" x=\"319\" y=\"142\" width=\"13\" height=\"20\" rx=\"5\" stroke=\"#343a40\" stroke-width=\"1.8\"/><rect class=\"rec\" x=\"319\" y=\"226\" width=\"13\" height=\"20\" rx=\"5\" stroke=\"#343a40\" stroke-width=\"1.8\"/><rect class=\"rec\" x=\"319\" y=\"256\" width=\"13\" height=\"20\" rx=\"5\" stroke=\"#343a40\" stroke-width=\"1.8\"/><rect class=\"rec\" x=\"319\" y=\"286\" width=\"13\" height=\"20\" rx=\"5\" stroke=\"#343a40\" stroke-width=\"1.8\"/><g transform=\"translate(520 128)\"><g class=\"org hrt\"><g transform=\"scale(1.7)\"><path d=\"M0 15 C-24 -2 -15 -23 0 -10 C15 -23 24 -2 0 15 Z\" fill=\"#d6336c\" stroke=\"#7a1c3d\" stroke-width=\"2\"/><\/g><\/g><\/g><g transform=\"translate(520 272)\"><g class=\"org ring\"><circle r=\"38\" fill=\"#f4a6b8\" stroke=\"#8a3552\" stroke-width=\"2.6\"/><circle class=\"lumen org\" r=\"18\" fill=\"#ffffff\" stroke=\"#8a3552\" stroke-width=\"2\"/><\/g><\/g><text x=\"520\" y=\"318\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#495057\" >airway (cut across)<\/text><g class=\"tdots\"><circle class=\"dot\" cx=\"178\" cy=\"155\" r=\"6\" style=\"--dx:140px;--dy:-45px;animation-delay:0.0s\" stroke=\"#343a40\" stroke-width=\"1.4\"/><circle class=\"dot\" cx=\"178\" cy=\"155\" r=\"6\" style=\"--dx:140px;--dy:-30px;animation-delay:0.33s\" stroke=\"#343a40\" stroke-width=\"1.4\"/><circle class=\"dot\" cx=\"178\" cy=\"155\" r=\"6\" style=\"--dx:140px;--dy:-15px;animation-delay:0.66s\" stroke=\"#343a40\" stroke-width=\"1.4\"/><\/g><g class=\"bdots\"><circle class=\"dot\" cx=\"178\" cy=\"155\" r=\"6\" style=\"--dx:140px;--dy:92px;animation-delay:0.0s\" stroke=\"#343a40\" stroke-width=\"1.4\"/><circle class=\"dot\" cx=\"178\" cy=\"155\" r=\"6\" style=\"--dx:140px;--dy:112px;animation-delay:0.33s\" stroke=\"#343a40\" stroke-width=\"1.4\"/><circle class=\"dot\" cx=\"178\" cy=\"155\" r=\"6\" style=\"--dx:140px;--dy:132px;animation-delay:0.66s\" stroke=\"#343a40\" stroke-width=\"1.4\"/><\/g><g class=\"tdots4\"><circle class=\"dot\" cx=\"178\" cy=\"155\" r=\"6\" style=\"--dx:112px;--dy:-45px;animation-delay:0.0s\" stroke=\"#343a40\" stroke-width=\"1.4\"/><circle class=\"dot\" cx=\"178\" cy=\"155\" r=\"6\" style=\"--dx:112px;--dy:-30px;animation-delay:0.33s\" stroke=\"#343a40\" stroke-width=\"1.4\"/><circle class=\"dot\" cx=\"178\" cy=\"155\" r=\"6\" style=\"--dx:112px;--dy:-15px;animation-delay:0.66s\" stroke=\"#343a40\" stroke-width=\"1.4\"/><\/g><g data-s=\"0\" data-e=\"1\"><text x=\"320\" y=\"52\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d3a5f\" >Command Central's signal travels down the nerve to the organ.<\/text><path d=\"M2 134 L30 150\" fill=\"none\" stroke=\"#1d3a5f\" stroke-width=\"2.6\" stroke-linecap=\"round\" marker-end=\"url(#a6m)\"/><text x=\"320\" y=\"362\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#495057\" >At the end of the nerve, the messengers (neurotransmitters) wait to be released.<\/text><\/g><g data-s=\"1\" data-e=\"2\"><text x=\"320\" y=\"52\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" >ALERT MODE: norepinephrine is released<\/text><text x=\"472\" y=\"172\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" >STIMULATED: beats faster<\/text><text x=\"472\" y=\"344\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" >RELAXES: airway opens wide<\/text><text x=\"320\" y=\"376\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#495057\" >Same messenger, different effects: it stimulates the heart and relaxes the airway muscle.<\/text><\/g><g data-s=\"2\" data-e=\"3\"><text x=\"320\" y=\"52\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" >CALM MODE: acetylcholine is released<\/text><text x=\"472\" y=\"172\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" >RELAXES: beats slowly<\/text><text x=\"472\" y=\"344\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" >STIMULATED: airway squeezes narrow<\/text><text x=\"320\" y=\"376\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#495057\" >Gut and bladder muscle are also stimulated by acetylcholine, so they contract.<\/text><\/g><g data-s=\"3\" data-e=\"4\"><rect x=\"-10\" y=\"40\" width=\"660\" height=\"364\" fill=\"#fbfdff\"/><rect x=\"140\" y=\"58\" width=\"238\" height=\"40\" rx=\"10\" fill=\"#fdeee8\" stroke=\"#c9462c\" stroke-width=\"2\"/><text x=\"259.0\" y=\"76\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" >ALERT MODE<\/text><text x=\"259.0\" y=\"91\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#495057\" >norepinephrine<\/text><rect x=\"382\" y=\"58\" width=\"232\" height=\"40\" rx=\"10\" fill=\"#e6f0fa\" stroke=\"#2468a8\" stroke-width=\"2\"/><text x=\"498.0\" y=\"76\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" >CALM MODE<\/text><text x=\"498.0\" y=\"91\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#495057\" >acetylcholine<\/text><rect x=\"26\" y=\"104\" width=\"588\" height=\"36\" rx=\"8\" fill=\"#ffffff\" stroke=\"#dee2e6\" stroke-width=\"1.4\"/><text x=\"36\" y=\"127\" font-size=\"13\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#1d2b3a\" >Heart<\/text><text x=\"259.0\" y=\"127\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" >Stimulated: faster, stronger<\/text><text x=\"498.0\" y=\"127\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" >Relaxed: slower<\/text><rect x=\"26\" y=\"144\" width=\"588\" height=\"36\" rx=\"8\" fill=\"#f4f6f8\" stroke=\"#dee2e6\" stroke-width=\"1.4\"/><text x=\"36\" y=\"167\" font-size=\"13\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#1d2b3a\" >Airways<\/text><text x=\"259.0\" y=\"167\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" >Muscle relaxes: they open<\/text><text x=\"498.0\" y=\"167\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" >Muscle squeezes: they narrow<\/text><rect x=\"26\" y=\"184\" width=\"588\" height=\"36\" rx=\"8\" fill=\"#ffffff\" stroke=\"#dee2e6\" stroke-width=\"1.4\"/><text x=\"36\" y=\"207\" font-size=\"13\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#1d2b3a\" >Blood vessels<\/text><text x=\"259.0\" y=\"207\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" >Tighten: pressure rises<\/text><text x=\"498.0\" y=\"207\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" >Little direct effect<\/text><rect x=\"26\" y=\"224\" width=\"588\" height=\"36\" rx=\"8\" fill=\"#f4f6f8\" stroke=\"#dee2e6\" stroke-width=\"1.4\"/><text x=\"36\" y=\"247\" font-size=\"13\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#1d2b3a\" >Gut<\/text><text x=\"259.0\" y=\"247\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" >Slows down<\/text><text x=\"498.0\" y=\"247\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" >Busy: moves food along<\/text><rect x=\"26\" y=\"264\" width=\"588\" height=\"36\" rx=\"8\" fill=\"#ffffff\" stroke=\"#dee2e6\" stroke-width=\"1.4\"/><text x=\"36\" y=\"287\" font-size=\"13\" text-anchor=\"start\" font-weight=\"bold\" fill=\"#1d2b3a\" >Bladder<\/text><text x=\"259.0\" y=\"287\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" >Relaxes: holds urine<\/text><text x=\"498.0\" y=\"287\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#2468a8\" >Squeezes: empties<\/text><rect x=\"26\" y=\"312\" width=\"588\" height=\"50\" rx=\"10\" fill=\"#e1f3ec\" stroke=\"#0f6b4f\" stroke-width=\"2\"/><text x=\"320\" y=\"332\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#0f6b4f\" >The receptor on each organ decides the effect.<\/text><text x=\"320\" y=\"350\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#1d2b3a\" >Stimulate does not always mean speed up. Relax does not always mean calm.<\/text><\/g><g data-s=\"4\"><g transform=\"translate(310 126)\"><g transform=\"rotate(90)\"><rect x=\"-35.0\" y=\"-10.0\" width=\"70\" height=\"20\" rx=\"10.0\" fill=\"#ffffff\" stroke=\"#343a40\" stroke-width=\"1.8\"/><path d=\"M0 -10.0 H25.0 a10.0 10.0 0 0 1 0 20 H0 Z\" fill=\"#1d3a5f\" stroke=\"#343a40\" stroke-width=\"1.8\"/><path d=\"M0 -10.0 V10.0\" stroke=\"#343a40\" stroke-width=\"1.8\"/><\/g><\/g><text x=\"246\" y=\"50\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#1d3a5f\" stroke=\"#fbfdff\" stroke-width=\"3.5\" paint-order=\"stroke\" stroke-linejoin=\"round\">a blocker covers the heart's receptors<\/text><text x=\"472\" y=\"344\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"bold\" fill=\"#c9462c\" >Airway receptors free: it still works here<\/text><text x=\"320\" y=\"376\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"normal\" fill=\"#495057\" >A selective blocker stops the messenger at one organ and leaves the others alone.<\/text><\/g>", "css": "#A6 .org{transform-box:fill-box;transform-origin:center}#A6 .rec{fill:#adb5bd}#A6.cur-1 .rec,#A6.cur-2 .rec{fill:#2f9e6b}#A6.cur-4 .rec{fill:#2f9e6b}#A6.cur-4 .rt{fill:#adb5bd}#A6 .dot{fill:#d9482b}#A6.cur-2 .dot{fill:#2468a8}#A6 .tdots,#A6 .bdots,#A6 .tdots4{display:none}#A6.cur-1 .tdots,#A6.cur-2 .tdots,#A6.cur-1 .bdots,#A6.cur-2 .bdots,#A6.cur-4 .bdots,#A6.cur-4 .tdots4{display:inline}#A6 .dot{animation:A6d 1.6s ease-in infinite}@keyframes A6d{0%{transform:translate(0,0);opacity:1}85%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}#A6 .hrt{--k:1.14;animation:A6h 1.1s ease-in-out infinite}#A6.cur-1 .hrt{--k:1.3;animation-duration:.42s}#A6.cur-2 .hrt{--k:1.08;animation-duration:2s}#A6.cur-4 .hrt{--k:1.1;animation-duration:1.1s}@keyframes A6h{50%{transform:scale(var(--k))}}#A6 .lumen{transition:transform .8s}#A6.cur-1 .lumen{transform:scale(1.7)}#A6.cur-2 .lumen{transform:scale(.4)}#A6.cur-2 .ring{animation:A6r 1.8s ease-in-out infinite}@keyframes A6r{50%{transform:scale(.9)}}html.reduce #A6 *{animation:none!important}", "steps": ["Command Central sends a signal down the nerve. At the end of the nerve, messengers called neurotransmitters wait to be released.", "Alert mode: the nerve releases norepinephrine. It stimulates the heart, which beats faster, and relaxes the airway muscle, so the airway opens wide.", "Calm mode: the nerve releases acetylcholine. It relaxes the heart, which beats slowly, and stimulates the airway muscle, so the airway squeezes narrow. Gut and bladder muscle are also stimulated.", "The same messenger can stimulate one organ and relax another. The receptor on each organ decides, so learn each organ's pair and predict from it.", "A blocker covers the receptors on one organ, here the heart, and the messenger can't work there. The other organ's receptors are still free. That is how selective drugs work."]}}};
+</script>
+<script>/* Chunk-and-check player. Data is injected as window.PKG. */
+(function () {
+  "use strict";
+  var P = window.PKG;
+  var REDUCE = false;
+  try { REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+  /* ------------------------------------------------------------ SCORM */
+  var S = { api: null, ver: null, ok: false };
+  function findAPI(win, name) {
+    var n = 0;
+    while (win && n < 12) {
+      try { if (win[name]) return win[name]; } catch (e) { return null; }
+      if (win.parent === win) break;
+      win = win.parent; n++;
+    }
+    return null;
+  }
+  function scormInit() {
+    var a = findAPI(window, "API_1484_11");
+    if (!a && window.opener) a = findAPI(window.opener, "API_1484_11");
+    if (a) { S.api = a; S.ver = "2004"; }
+    else {
+      a = findAPI(window, "API");
+      if (!a && window.opener) a = findAPI(window.opener, "API");
+      if (a) { S.api = a; S.ver = "1.2"; }
+    }
+    if (!S.api) return;
+    try {
+      S.ok = String(S.ver === "2004" ? S.api.Initialize("") : S.api.LMSInitialize("")) === "true";
+    } catch (e) { S.ok = false; }
+  }
+  function sget(k) {
+    if (!S.ok) return "";
+    try { return String(S.ver === "2004" ? S.api.GetValue(k) : S.api.LMSGetValue(k)); } catch (e) { return ""; }
+  }
+  function sset(k, v) {
+    if (!S.ok) return;
+    try { if (S.ver === "2004") S.api.SetValue(k, String(v)); else S.api.LMSSetValue(k, String(v)); } catch (e) {}
+  }
+  function scommit() {
+    if (!S.ok) return;
+    try { if (S.ver === "2004") S.api.Commit(""); else S.api.LMSCommit(""); } catch (e) {}
+  }
+  var started = Date.now();
+  function sessionTime() {
+    var s = Math.round((Date.now() - started) / 1000);
+    if (S.ver === "2004") return "PT" + Math.floor(s / 3600) + "H" + Math.floor((s % 3600) / 60) + "M" + (s % 60) + "S";
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return p(Math.floor(s / 3600)) + ":" + p(Math.floor((s % 3600) / 60)) + ":" + p(s % 60);
+  }
+  var terminated = false;
+  function scormFinish() {
+    if (!S.ok || terminated) return;
+    terminated = true;
+    save();
+    if (S.ver === "2004") { sset("cmi.session_time", sessionTime()); sset("cmi.exit", state.done ? "normal" : "suspend"); }
+    else { sset("cmi.core.session_time", sessionTime()); sset("cmi.core.exit", state.done ? "" : "suspend"); }
+    scommit();
+    try { if (S.ver === "2004") S.api.Terminate(""); else S.api.LMSFinish(""); } catch (e) {}
+  }
+
+  /* ------------------------------------------------------------ state */
+  var state = { step: 0, maxStep: 0, ans: {}, refl: {}, conf: {}, warm: {}, watched: {}, first: {}, done: false };
+  var LSKEY = "rs-pkg-" + P.id;
+  function load() {
+    var raw = sget(S.ver === "2004" ? "cmi.suspend_data" : "cmi.suspend_data");
+    if (!raw && !S.ok) { try { raw = window.localStorage.getItem(LSKEY) || ""; } catch (e) { raw = ""; } }
+    if (raw) { try { var o = JSON.parse(raw); for (var k in o) state[k] = o[k]; } catch (e) {} }
+  }
+  function save() {
+    var raw = JSON.stringify(state);
+    if (S.ok) {
+      if (S.ver === "1.2" && raw.length > 4000) {
+        var slim = JSON.parse(raw); for (var r in slim.refl) slim.refl[r] = String(slim.refl[r]).slice(0, 300);
+        raw = JSON.stringify(slim).slice(0, 4000);
+      }
+      sset("cmi.suspend_data", raw);
+      if (S.ver === "2004") {
+        sset("cmi.location", String(state.step));
+        sset("cmi.progress_measure", (state.maxStep / (STEPS.length - 1)).toFixed(2));
+        sset("cmi.completion_status", state.done ? "completed" : "incomplete");
+      } else {
+        sset("cmi.core.lesson_location", String(state.step));
+        sset("cmi.core.lesson_status", state.done ? "completed" : "incomplete");
+      }
+      scommit();
+    } else {
+      try { window.localStorage.setItem(LSKEY, raw); } catch (e) {}
+    }
+  }
+  function recordReflections() {
+    if (!S.ok || S.ver !== "2004") return;
+    var n = 0;
+    P.reflections.forEach(function (r) {
+      var base = "cmi.interactions." + n + ".";
+      sset(base + "id", "reflection_" + r[0]);
+      sset(base + "type", "long-fill-in");
+      sset(base + "description", r[1] + ": " + r[2]);
+      sset(base + "learner_response", String(state.refl[r[0]] || "").slice(0, 3900));
+      sset(base + "result", "neutral");
+      n++;
+    });
+    scommit();
+  }
+
+  /* ------------------------------------------------------------ steps */
+  var STEPS = [{ kind: "intro", title: P.title, rail: "Start here", eyebrow: P.eyebrow || "Guided review" },
+    { kind: "warm", title: "Calibrate your knowledge", rail: "Calibrate", eyebrow: "Warm-up" }];
+  P.chunks.forEach(function (c, i) { STEPS.push({ kind: "chunk", chunk: c, title: c.title, rail: P.rail[c.id] || c.title, eyebrow: "Section " + (i + 1) + " of " + P.chunks.length }); });
+  STEPS.push({ kind: "apply", title: P.apply.title.replace(/^Put it together:\s*/i, ""), rail: "Patient case", eyebrow: "Put it together" });
+  STEPS.push({ kind: "reflect", title: "Reflect on what you learned", rail: "Reflect", eyebrow: "Reflect" });
+  STEPS.push({ kind: "conf", title: "How confident are you?", rail: "Confidence", eyebrow: "Confidence check" });
+  STEPS.push({ kind: "finish", title: "You're ready for the quiz", rail: "Wrap-up", eyebrow: "Wrap-up" });
+
+  /* ------------------------------------------------------------ helpers */
+  function el(tag, attrs, html) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "class") e.className = attrs[k];
+      else if (k === "text") e.textContent = attrs[k];
+      else e.setAttribute(k, attrs[k]);
+    }
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function shuffleSeeded(arr, seed) {
+    var a = arr.slice(), s = 0;
+    for (var i = 0; i < seed.length; i++) s = (s * 31 + seed.charCodeAt(i)) >>> 0;
+    for (var j = a.length - 1; j > 0; j--) { s = (s * 1103515245 + 12345) >>> 0; var r = s % (j + 1); var t = a[j]; a[j] = a[r]; a[r] = t; }
+    return a;
+  }
+  var main, nav, progressBar, progressText, liveNav;
+
+  /* ------------------------------------------------------------ items */
+  function itemDone(id) { return state.ans[id] && state.ans[id].ok; }
+  function renderItem(it, opts) {
+    opts = opts || {};
+    var box = el("div", { "class": "item", id: "item-" + it.id });
+    var fs = el("fieldset");
+    var lg = el("legend", null, esc(it.prompt));
+    fs.appendChild(lg);
+    var fb = el("div", { "class": "fb", "aria-live": "polite" });
+    var btn = el("button", { type: "button", "class": "btn check" }, "Check answer");
+    var saved = state.ans[it.id];
+    var lockIfOk = !opts.practiceOnce;
+
+    function finish(ok, html) {
+      fb.innerHTML = html;
+      fb.className = "fb " + (ok ? "ok" : "no");
+      if (!state.first) state.first = {}; if (state.first[it.id] == null && !opts.warm) state.first[it.id] = ok;
+      state.ans[it.id] = { ok: ok, r: collect() };
+      if (opts.warm) state.warm[it.id] = state.warm[it.id] == null ? ok : state.warm[it.id];
+      if ((ok && lockIfOk) || opts.warm) lock();
+      save(); refreshNext();
+    }
+    function lock() { box.querySelectorAll("input,select,button.mv").forEach(function (x) { x.disabled = true; }); btn.disabled = true; btn.textContent = ok2 ? "Correct" : "Answered"; }
+    var ok2 = false;
+    var collect = function () { return null; };
+
+    if (it.type === "mc" || it.type === "multi") {
+      var multi = it.type === "multi";
+      var order = it.choices.map(function (c, i) { return i; });
+      order.forEach(function (ci) {
+        var c = it.choices[ci];
+        var idv = it.id + "-" + ci;
+        var lab = el("label", { "class": "opt", "for": idv });
+        var inp = el("input", { type: multi ? "checkbox" : "radio", name: it.id, id: idv, value: String(ci) });
+        lab.appendChild(inp); lab.appendChild(el("span", null, esc(c[0])));
+        fs.appendChild(lab);
+      });
+      collect = function () { return Array.prototype.map.call(fs.querySelectorAll("input:checked"), function (x) { return +x.value; }); };
+      btn.addEventListener("click", function () {
+        var sel = collect();
+        if (!sel.length) { fb.className = "fb no"; fb.textContent = "Choose an answer first."; return; }
+        if (!multi) {
+          var c = it.choices[sel[0]]; ok2 = c[1];
+          finish(c[1], (c[1] ? "<strong>Correct.</strong> " : "<strong>Not quite.</strong> ") + esc(c[2]) + (c[1] || opts.warm ? "" : " Try again."));
+        } else {
+          var allOk = true, parts = [];
+          it.choices.forEach(function (c, i) {
+            var picked = sel.indexOf(i) >= 0;
+            if (picked !== c[1]) allOk = false;
+            if (picked || c[1]) parts.push("<li>" + (picked === c[1] ? "✓ " : "✗ ") + "<strong>" + esc(c[0]) + ":</strong> " + esc(c[2]) + (c[1] && !picked ? " (You missed this one.)" : "") + "</li>");
+          });
+          ok2 = allOk;
+          finish(allOk, (allOk ? "<strong>Correct.</strong>" : "<strong>Not quite.</strong> Check the notes, then try again.") + "<ul>" + parts.join("") + "</ul>");
+        }
+      });
+      if (saved && saved.r) saved.r.forEach(function (v) { var x = fs.querySelector('input[value="' + v + '"]'); if (x) x.checked = true; });
+    }
+
+    if (it.type === "match" || it.type === "sort") {
+      var rows = it.type === "match" ? it.rows.map(function (r) { return { left: r[0], ans: r[1] }; })
+                                      : it.items.map(function (r) { return { left: r[0], ans: r[1], why: r[2] }; });
+      var options = it.type === "match" ? it.rows.map(function (r) { return r[1]; }).concat((it.distractors || []).map(function (d) { return d[0]; })) : it.bins;
+      if (it.type === "match") options = shuffleSeeded(options, it.id + "o");
+      var distract = {}; (it.distractors || []).forEach(function (d) { distract[d[0]] = d[1]; });
+      var tbl = el("div", { "class": "mtable" });
+      var rowOrder = rows.map(function (r, i) { return i; });
+      rowOrder.forEach(function (ri) {
+        var r = rows[ri];
+        var idv = it.id + "-s" + ri;
+        var line = el("div", { "class": "mrow" });
+        var lab = el("label", { "for": idv, "class": "mleft" }, esc(r.left));
+        var sel = el("select", { id: idv, "data-ri": String(ri) });
+        sel.appendChild(el("option", { value: "" }, it.type === "sort" ? "Choose…" : "Choose a match…"));
+        options.forEach(function (o) { sel.appendChild(el("option", { value: o }, esc(o))); });
+        var mark = el("span", { "class": "mark", "aria-hidden": "true" });
+        line.appendChild(lab); line.appendChild(sel); line.appendChild(mark);
+        var rfb = el("div", { "class": "rfb", id: idv + "-fb" });
+        sel.setAttribute("aria-describedby", idv + "-fb");
+        var wrap = el("div", { "class": "mwrap" }); wrap.appendChild(line); wrap.appendChild(rfb);
+        tbl.appendChild(wrap);
+      });
+      fs.appendChild(tbl);
+      collect = function () { var o = {}; tbl.querySelectorAll("select").forEach(function (s) { o[s.getAttribute("data-ri")] = s.value; }); return o; };
+      btn.addEventListener("click", function () {
+        var picks = collect(), allOk = true, missing = false, nWrong = 0;
+        tbl.querySelectorAll("select").forEach(function (s) {
+          var r = rows[+s.getAttribute("data-ri")];
+          var mark = s.parentNode.querySelector(".mark");
+          var rfb = document.getElementById(s.id + "-fb");
+          if (!s.value) { missing = true; allOk = false; mark.textContent = ""; rfb.textContent = ""; return; }
+          var good = s.value === r.ans;
+          if (!good) { allOk = false; nWrong++; }
+          mark.textContent = good ? "✓" : "✗";
+          mark.className = "mark " + (good ? "ok" : "no");
+          if (good) { rfb.textContent = ""; return; }
+          var msg;
+          if (it.type === "sort") msg = r.left + " belongs under " + r.ans + ". " + (r.why || "");
+          else if (distract[s.value]) msg = distract[s.value];
+          else {
+            var other = rows.filter(function (x) { return x.ans === s.value; })[0];
+            msg = it.reverse ? (s.value + " means: “" + (other ? other.left : "") + ".”")
+                             : ("That describes " + (other ? other.left : "another item") + ", not " + r.left + ".");
+          }
+          rfb.textContent = msg;
+        });
+        if (missing) { fb.className = "fb no"; fb.textContent = "Make a choice for every row, then check again."; return; }
+        ok2 = allOk;
+        finish(allOk, allOk ? "<strong>Correct.</strong> All matched." : "<strong>" + nWrong + " to fix.</strong> Read the note under each ✗, change your choice, and check again.");
+      });
+      if (saved && saved.r) tbl.querySelectorAll("select").forEach(function (s) { var v = saved.r[s.getAttribute("data-ri")]; if (v) s.value = v; });
+    }
+
+    if (it.type === "order") {
+      var list = el("ol", { "class": "olist" });
+      var cur = saved && saved.r ? saved.r : shuffleSeeded(it.steps.map(function (s, i) { return i; }), it.id);
+      if (cur.join() === it.steps.map(function (s, i) { return i; }).join()) cur = cur.slice().reverse();
+      function draw() {
+        list.innerHTML = "";
+        cur.forEach(function (si, pos) {
+          var li = el("li");
+          li.appendChild(el("span", { "class": "otext" }, esc(it.steps[si])));
+          var up = el("button", { type: "button", "class": "mv", "aria-label": "Move up: " + it.steps[si] }, "▲");
+          var dn = el("button", { type: "button", "class": "mv", "aria-label": "Move down: " + it.steps[si] }, "▼");
+          up.disabled = pos === 0; dn.disabled = pos === cur.length - 1;
+          up.addEventListener("click", function () { var t = cur[pos - 1]; cur[pos - 1] = cur[pos]; cur[pos] = t; draw(); list.querySelectorAll("button.mv")[Math.max(0, (pos - 1) * 2)].focus(); });
+          dn.addEventListener("click", function () { var t = cur[pos + 1]; cur[pos + 1] = cur[pos]; cur[pos] = t; draw(); list.querySelectorAll("button.mv")[Math.min(cur.length * 2 - 1, (pos + 1) * 2 + 1)].focus(); });
+          li.appendChild(up); li.appendChild(dn);
+          list.appendChild(li);
+        });
+      }
+      draw();
+      fs.appendChild(el("p", { "class": "hint" }, "Use the ▲ ▼ buttons to reorder."));
+      fs.appendChild(list);
+      collect = function () { return cur.slice(); };
+      btn.addEventListener("click", function () {
+        var right = 0; cur.forEach(function (si, pos) { if (si === pos) right++; });
+        var allOk = right === cur.length; ok2 = allOk;
+        var firstWrong = -1; cur.forEach(function (si, pos) { if (firstWrong < 0 && si !== pos) firstWrong = pos; });
+        finish(allOk, allOk ? "<strong>Correct.</strong> That's the right order." :
+          "<strong>" + right + " of " + cur.length + " in the right place.</strong> Hint: step " + (firstWrong + 1) + " should be “" + esc(it.steps[firstWrong]) + ".” Try again.");
+      });
+    }
+
+    fs.appendChild(btn);
+    fs.appendChild(fb);
+    box.appendChild(fs);
+    if (saved && saved.ok && lockIfOk) { ok2 = true; setTimeout(function () { fb.className = "fb ok"; fb.innerHTML = "<strong>Correct.</strong> (completed earlier)"; lock(); }, 0); }
+    if (opts.warm && saved) { setTimeout(function () { fb.className = "fb"; fb.textContent = "Answered. Your starting point is saved."; lock(); }, 0); }
+    return box;
+  }
+
+  /* ------------------------------------------------------------ animations */
+  function renderAnim(a) {
+    var fig = el("figure", { "class": "anim", id: "fig-" + a.id });
+    fig.appendChild(el("figcaption", { "class": "atitle" }, esc(a.title)));
+    var holder = el("div", { "class": "svgwrap" });
+    holder.innerHTML = '<svg id="' + a.id + '" viewBox="0 0 640 ' + a.h + '" role="img" aria-labelledby="' + a.id + '-sum ' + a.id + '-cap">' +
+      '<title id="' + a.id + '-sum">' + esc(a.summary) + "</title>" + a.svg + "</svg>";
+    fig.appendChild(holder);
+    var cap = el("p", { "class": "acap", id: a.id + "-cap", "aria-live": "polite" });
+    fig.appendChild(cap);
+    var ctr = el("div", { "class": "actrl", role: "group", "aria-label": "Animation controls" });
+    var bBack = el("button", { type: "button", "class": "btn sm" }, "◀ Back");
+    var bPlay = el("button", { type: "button", "class": "btn sm" }, "▶ Play");
+    var bNext = el("button", { type: "button", "class": "btn sm" }, "Next ▶");
+    var bRe = el("button", { type: "button", "class": "btn sm ghost" }, "↺ Start over");
+    var spd = el("select", { "aria-label": "Playback speed" });
+    [["7000", "Slow"], ["4500", "Normal"], ["3000", "Fast"]].forEach(function (o) { spd.appendChild(el("option", { value: o[0] }, o[1])); });
+    spd.value = "4500";
+    ctr.appendChild(bBack); ctr.appendChild(bPlay); ctr.appendChild(bNext); ctr.appendChild(bRe); ctr.appendChild(spd);
+    var tog = null, o2 = "on";
+    if (a.toggle) {
+      tog = el("button", { type: "button", "class": "btn sm toggle", "aria-pressed": "true" }, "Oxygen: ON");
+      ctr.appendChild(tog);
+    }
+    fig.appendChild(ctr);
+    var svg = holder.querySelector("svg");
+    var styleEl = document.createElement("style"); styleEl.textContent = a.css || ""; document.head.appendChild(styleEl);
+    var k = 0, n = a.steps.length, timer = null;
+    function apply() {
+      var cls = []; for (var i = 0; i <= k; i++) cls.push("s" + i);
+      cls.push("cur-" + k); cls.push("o2-" + o2);
+      svg.setAttribute("class", cls.join(" "));
+      svg.querySelectorAll("[data-s]").forEach(function (g) {
+        var s = +g.getAttribute("data-s"), e = g.hasAttribute("data-e") ? +g.getAttribute("data-e") : 999;
+        var oo = g.getAttribute("data-o2");
+        var vis = s <= k && k < e && (!oo || oo === o2);
+        g.style.opacity = vis ? "1" : "0";
+        g.setAttribute("aria-hidden", vis ? "false" : "true");
+      });
+      var c = a.steps[k]; if (typeof c === "object") c = c[o2];
+      cap.textContent = "Step " + (k + 1) + " of " + n + ": " + c;
+      bBack.disabled = k === 0; bNext.disabled = k === n - 1;
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } bPlay.textContent = "▶ Play"; bPlay.setAttribute("aria-pressed", "false"); }
+    function play() {
+      if (k === n - 1) k = 0;
+      apply(); bPlay.textContent = "❚❚ Pause"; bPlay.setAttribute("aria-pressed", "true");
+      timer = setInterval(function () { if (k < n - 1) { k++; apply(); } else stop(); }, +spd.value);
+    }
+    bBack.addEventListener("click", function () { stop(); if (k > 0) { k--; apply(); } });
+    bNext.addEventListener("click", function () { stop(); if (k < n - 1) { k++; apply(); } });
+    bRe.addEventListener("click", function () { stop(); k = 0; apply(); });
+    bPlay.addEventListener("click", function () { if (timer) stop(); else play(); });
+    spd.addEventListener("change", function () { if (timer) { stop(); play(); } });
+    if (tog) tog.addEventListener("click", function () {
+      o2 = o2 === "on" ? "off" : "on";
+      tog.setAttribute("aria-pressed", o2 === "on" ? "true" : "false");
+      tog.textContent = "Oxygen: " + (o2 === "on" ? "ON" : "OFF");
+      apply();
+    });
+    fig._stop = stop;
+    apply();
+    var note = el("p", { "class": "hint" }, a.toggle ?
+      "Step through with Next, or press Play. At step 4, switch the oxygen to OFF and compare what happens." :
+      "Step through with Next, or press Play to watch it run.");
+    fig.appendChild(note);
+    return fig;
+  }
+
+  /* ------------------------------------------------------------ videos */
+  function renderVideo(key) {
+    var v = P.videos[key]; if (!v) return null;
+    var box = el("div", { "class": "video" });
+    box.appendChild(el("h4", null, "Watch: " + esc(v.title) + " (" + v.min + " min)"));
+    if (v.url) {
+      box.appendChild(el("div", { "class": "vframe" }, '<iframe src="' + esc(v.url) + '" title="' + esc(v.title) + '" allowfullscreen allow="autoplay; fullscreen"></iframe>'));
+      var b = el("button", { type: "button", "class": "btn sm" }, state.watched[key] ? "✓ Watched" : "I finished this video");
+      b.addEventListener("click", function () { state.watched[key] = true; b.textContent = "✓ Watched"; save(); });
+      box.appendChild(b);
+    } else {
+      box.appendChild(el("p", null, "Watch this video in the Blackboard module, then come back here. A transcript is available with the video."));
+    }
+    return box;
+  }
+
+  /* ------------------------------------------------------------ step renderers */
+  function stepComplete(i) {
+    var st = STEPS[i];
+    if (st.kind === "warm") return P.warmup.every(function (w) { return state.ans[w.id]; });
+    if (st.kind === "chunk") return st.chunk.checks.every(function (c) { return itemDone(c.id); });
+    if (st.kind === "apply") return P.apply.checks.every(function (c) { return itemDone(c.id); });
+    if (st.kind === "reflect") return P.reflections.every(function (r) { return String(state.refl[r[0]] || "").trim().length >= 20; });
+    if (st.kind === "conf") return P.chunks.every(function (c) { return state.conf[c.id]; });
+    return true;
+  }
+  function needText(i) {
+    var st = STEPS[i];
+    if (st.kind === "warm") return "Answer all 5 warm-up questions to continue.";
+    if (st.kind === "chunk" || st.kind === "apply") return "Answer every check correctly to continue. You can try as many times as you need.";
+    if (st.kind === "reflect") return "Write at least a sentence for each reflection to continue.";
+    if (st.kind === "conf") return "Rate every section to continue.";
+    return "";
+  }
+
+
+  function refsBlock(open) {
+    var d = el("details", { "class": "refs" });
+    /* references stay collapsed until the student opens them */
+    var html = "<summary>References and credits</summary><ul class=\"reflist\">" +
+      (P.references || []).map(function (r) { return "<li>" + r + "</li>"; }).join("") + "</ul>";
+    if (P.aiStatement) html += "<p class=\"small\"><strong>Use of AI:</strong> " + P.aiStatement + "</p>";
+    d.innerHTML = html;
+    return d;
+  }
+  function renderStep() {
+    document.querySelectorAll(".anim").forEach(function (f) { if (f._stop) f._stop(); });
+    var st = STEPS[state.step];
+    main.innerHTML = "";
+    main.appendChild(el("p", { "class": "eyebrow" }, esc(st.eyebrow)));
+    var h = el(st.kind === "intro" ? "h1" : "h2", { tabindex: "-1", id: "stephead" }, esc(st.title));
+    main.appendChild(h);
+
+    if (st.kind === "intro") {
+      main.appendChild(el("h3", null, "Why this matters"));
+      main.appendChild(el("p", { "class": "lead" }, esc(P.whyMatters)));
+      if (P.throwback) main.appendChild(el("p", { "class": "cc" }, P.throwback));
+      main.appendChild(el("h3", null, "What you\u2019ll explore"));
+      main.appendChild(el("p", null, "By the end of this guided review, you\u2019ll be able to:"));
+      var ul = el("ol");
+      P.objectives.forEach(function (o) { ul.appendChild(el("li", null, esc(o))); });
+      main.appendChild(ul);
+      main.appendChild(el("h3", null, "How you will practice"));
+      var pc = el("div", { "class": "cards" });
+      P.practice.forEach(function (p, i) {
+        pc.appendChild(el("div", { "class": "panel" }, "<h4>" + (i + 1) + ". " + esc(p.t) + (p.here ? '<span class="here-tag">You are here</span>' : "") + "</h4><p>" + esc(p.d) + "</p>"));
+      });
+      main.appendChild(pc);
+      main.appendChild(el("h3", null, "How this guided review works"));
+      main.appendChild(el("ul", null,
+        (P.videoNote || "") +
+        "<li><strong>Short sections, each followed by a check.</strong> Every answer choice explains why it's right or wrong. Try as many times as you need.</li>" +
+        "<li><strong>Animations</strong> you can play or step through at your own pace.</li>" +
+        "<li><strong>Reflections and a confidence check</strong> at the end build your personal review list.</li>" +
+        "<li><strong>Your progress saves automatically.</strong> You can stop and come back.</li>" +
+        "<li><strong>Time:</strong> " + esc(P.estTime) + ".</li>"));
+      main.appendChild(el("div", { "class": "panel" }, P.textbook));
+      main.appendChild(el("p", { "class": "note" }, "These checks are practice and don't count toward your grade. The Blackboard quiz that follows is where you'll meet the benchmark."));
+      main.appendChild(refsBlock(false));
+    }
+
+    if (st.kind === "warm") {
+      main.appendChild(el("p", null, P.warmIntro || "Answer these six without notes. It's a snapshot of what you already know, not a test. You'll see the answers right away."));
+      P.warmup.forEach(function (w) { main.appendChild(renderItem(w, { warm: true })); });
+    }
+
+    if (st.kind === "chunk") {
+      var c = st.chunk;
+      main.appendChild(el("p", { "class": "lo" }, "<strong>Objective " + c.lo + ":</strong> " + esc(P.objectives[c.lo - 1])));
+      (c.videos || []).forEach(function (vk) { var v = renderVideo(vk); if (v) main.appendChild(v); });
+      main.appendChild(el("section", { "class": "teach" }, c.teach));
+      (c.figs || []).forEach(function (f) {
+        main.appendChild(el("figure", { "class": "tbfig" }, '<img src="' + esc(f.src) + '" alt="' + esc(f.alt) + '" loading="lazy"><figcaption>' + f.caption + '</figcaption>'));
+      });
+      (c.previews || []).forEach(function (pv) {
+        main.appendChild(el("aside", { "class": "patho" }, '<p class="pp-tag"><span aria-hidden="true">🔮</span> Stretch your brain</p><p class="pp-q">' + pv.q + '</p><details><summary>Make your prediction, then click to check <span class="pp-chev" aria-hidden="true">›</span></summary><div class="pp-a"><p>' + pv.a + '</p><p class="pp-link">Builds on: ' + pv.link + '. Stretch questions won\'t be on the quiz.</p></div></details>'));
+      });
+      if (c.anim && P.anims[c.anim]) main.appendChild(renderAnim(P.anims[c.anim]));
+      if (c.anim2 && P.anims[c.anim2]) main.appendChild(renderAnim(P.anims[c.anim2]));
+      var side = el("div", { "class": "helpers" });
+      if (c.words && c.words.length) {
+        var wl = "<h4>Word parts</h4><dl>" + c.words.map(function (w) { return "<dt>" + esc(w[0]) + "</dt><dd>" + esc(w[1]) + "</dd>"; }).join("") + "</dl>";
+        side.appendChild(el("div", { "class": "words" }, wl));
+      }
+      if (c.hooks && c.hooks.length) {
+        side.appendChild(el("div", { "class": "hooks" }, "<h4>Remember it</h4><ul>" + c.hooks.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"));
+      }
+      main.appendChild(side);
+      main.appendChild(el("h3", { "class": "checkhead" }, "Check your understanding"));
+      c.checks.forEach(function (it) { main.appendChild(renderItem(it)); });
+    }
+
+    if (st.kind === "apply") {
+      main.appendChild(el("div", { "class": "teach" }, P.apply.intro));
+      P.apply.checks.forEach(function (it) { main.appendChild(renderItem(it)); });
+    }
+
+    if (st.kind === "reflect") {
+      main.appendChild(el("p", null, "Take a few minutes with these. There are no wrong answers. Your instructor reviews them as complete or incomplete."));
+      P.reflections.forEach(function (r) {
+        var id = "refl-" + r[0];
+        var wrap = el("div", { "class": "refl" });
+        wrap.appendChild(el("label", { "for": id }, "<strong>" + esc(r[1]) + ".</strong> " + esc(r[2])));
+        var ta = el("textarea", { id: id, rows: "4" });
+        ta.value = state.refl[r[0]] || "";
+        ta.addEventListener("input", function () { state.refl[r[0]] = ta.value; refreshNext(); });
+        ta.addEventListener("change", function () { save(); recordReflections(); });
+        wrap.appendChild(ta);
+        main.appendChild(wrap);
+      });
+      var cp = el("button", { type: "button", "class": "btn ghost" }, "Copy my reflections");
+      var cpm = el("span", { "class": "hint", "aria-live": "polite" });
+      cp.addEventListener("click", function () {
+        var t = P.reflections.map(function (r) { return r[1] + ": " + r[2] + "\n" + (state.refl[r[0]] || "") + "\n"; }).join("\n");
+        try { navigator.clipboard.writeText(t).then(function () { cpm.textContent = " Copied."; }, function () { cpm.textContent = " Select the text and copy it manually."; }); }
+        catch (e) { cpm.textContent = " Select the text and copy it manually."; }
+      });
+      main.appendChild(cp); main.appendChild(cpm);
+    }
+
+    if (st.kind === "conf") {
+      main.appendChild(el("p", null, "How confident do you feel about each section right now? Be honest: low ratings build your review list for before the quiz."));
+      var labels = ["Not yet", "A little", "Mostly", "Very"];
+      P.chunks.forEach(function (c, i) {
+        var fs = el("fieldset", { "class": "conf" });
+        fs.appendChild(el("legend", null, (i + 1) + ". " + esc(c.title)));
+        labels.forEach(function (l, li) {
+          var idv = "conf-" + c.id + "-" + li;
+          var lab = el("label", { "for": idv, "class": "pill" });
+          var inp = el("input", { type: "radio", name: "conf-" + c.id, id: idv, value: String(li + 1) });
+          if (state.conf[c.id] === li + 1) inp.checked = true;
+          inp.addEventListener("change", function () { state.conf[c.id] = li + 1; save(); refreshNext(); });
+          lab.appendChild(inp); lab.appendChild(el("span", null, l));
+          fs.appendChild(lab);
+        });
+        main.appendChild(fs);
+      });
+    }
+
+    if (st.kind === "finish") {
+      if (!state.done) { state.done = true; save(); recordReflections(); }
+      main.appendChild(el("p", { "class": "lead" }, esc(P.finishLead)));
+      var first = state.first || {};
+      var rows = P.chunks.map(function (c) {
+        var ids = c.checks.map(function (k) { return k.id; });
+        var known = ids.filter(function (id) { return first[id] != null; });
+        var right = known.filter(function (id) { return first[id]; }).length;
+        var conf = state.conf[c.id] || 0;
+        var pct = known.length ? right / known.length : null;
+        var strong = conf >= 3 && (pct === null || pct >= 0.67);
+        return { c: c, conf: conf, right: right, n: known.length, pct: pct, strong: strong };
+      });
+      var confWords = ["", "Not yet", "A little", "Mostly", "Very"];
+      var warmScore = P.warmup.filter(function (w) { return state.warm[w.id]; }).length;
+      var box = el("section", { "class": "summary", "aria-labelledby": "sumhead" });
+      box.appendChild(el("h3", { id: "sumhead" }, "My guided review summary"));
+      var who = el("p", { "class": "sum-meta" }, esc(P.title) + " · completed " + new Date().toLocaleDateString());
+      box.appendChild(who);
+      box.appendChild(el("p", null, "<strong>Calibrate your knowledge (warm-up):</strong> " + warmScore + " of " + P.warmup.length + " correct at the start."));
+      var strengths = rows.filter(function (r) { return r.strong; });
+      var growth = rows.filter(function (r) { return !r.strong; });
+      function why(r) {
+        var bits = [];
+        bits.push("confidence: " + (confWords[r.conf] || "not rated"));
+        if (r.n) bits.push(r.right + " of " + r.n + " checks right on the first try");
+        return bits.join("; ");
+      }
+      var two = el("div", { "class": "sum-two" });
+      var s1 = el("div", { "class": "sum-strong" }, "<h4>💪 My strengths</h4>");
+      s1.appendChild(strengths.length ? el("ul", null, strengths.map(function (r) { return "<li><strong>" + esc(r.c.title) + "</strong><br><span class=\"small\">" + why(r) + "</span></li>"; }).join("")) : el("p", null, "Keep going: every section is on your review list for now."));
+      var s2 = el("div", { "class": "sum-grow" }, "<h4>🎯 My areas to review before the quiz</h4>");
+      if (growth.length) {
+        var ul = el("ul");
+        growth.forEach(function (r) {
+          var li = el("li", null, "<strong>" + esc(r.c.title) + "</strong><br><span class=\"small\">" + why(r) + "</span><br>");
+          var b = el("button", { type: "button", "class": "linkbtn" }, "Revisit this section");
+          b.addEventListener("click", function () { go(STEPS.findIndex(function (s) { return s.chunk === r.c; })); });
+          li.appendChild(b); ul.appendChild(li);
+        });
+        s2.appendChild(ul);
+        s2.appendChild(el("p", { "class": "small" }, "Tip: close your notes and redo the checks in these sections (retrieval practice), then use the Optional resources to fill the gaps."));
+      } else {
+        s2.appendChild(el("p", null, "Nothing flagged. You rated every section as mostly or very confident and got most checks right on the first try."));
+      }
+      two.appendChild(s1); two.appendChild(s2); box.appendChild(two);
+      box.appendChild(el("h4", null, "📝 My reflections"));
+      box.appendChild(el("div", { "class": "sum-refl" }, P.reflections.map(function (r) { return "<p><strong>" + esc(r[1]) + ".</strong> <em>" + esc(r[2]) + "</em><br>" + (esc(state.refl[r[0]] || "") || "<span class=\"small\">(not answered)</span>") + "</p>"; }).join("")));
+      main.appendChild(box);
+      main.appendChild(el("div", { "class": "callout" }, "<strong>" + esc(P.quizNote) + "</strong>"));
+      var pr = el("button", { type: "button", "class": "btn primary" }, "🖨️ Save or print my summary (PDF)");
+      pr.addEventListener("click", function () { document.body.classList.add("print-summary"); window.print(); setTimeout(function () { document.body.classList.remove("print-summary"); }, 1000); });
+      main.appendChild(pr);
+      main.appendChild(el("p", { "class": "hint" }, "In the print window, choose <strong>Save as PDF</strong> as the printer to keep a copy."));
+    }
+
+    progressText.textContent = "Step " + (state.step + 1) + " of " + STEPS.length;
+    document.getElementById("toc").querySelectorAll("button").forEach(function (b, i) {
+      b.setAttribute("aria-current", i === state.step ? "step" : "false");
+      b.disabled = i > state.maxStep;
+      b.classList.toggle("doneitem", i < state.maxStep || (i === state.maxStep && stepComplete(i)));
+    });
+    refreshNext();
+    var curPill = document.querySelector('#toc button[aria-current="step"]');
+    if (curPill && curPill.scrollIntoView) curPill.scrollIntoView({ block: "nearest", inline: "center" });
+    h.focus();
+    window.scrollTo(0, 0);
+  }
+
+  function refreshNext() {
+    var b = document.getElementById("nextBtn"), bk = document.getElementById("backBtn");
+    var ok = stepComplete(state.step);
+    var last = state.step === STEPS.length - 1;
+    b.hidden = last;
+    b.disabled = !ok;
+    bk.disabled = state.step === 0;
+    var msg = document.getElementById("navmsg");
+    msg.textContent = ok || last ? "" : needText(state.step);
+  }
+  function go(i) {
+    if (i < 0 || i >= STEPS.length) return;
+    state.step = i;
+    if (i > state.maxStep) state.maxStep = i;
+    save(); renderStep();
+  }
+
+  /* ------------------------------------------------------------ boot */
+  function boot() {
+    scormInit();
+    load();
+    if (state.done && S.ok) { /* keep completed */ }
+    document.getElementById("pkgtitle").textContent = P.title;
+    document.getElementById("pkgsub").textContent = P.subtitle;
+    document.title = P.title;
+    if (REDUCE) document.documentElement.classList.add("reduce");
+    main = document.getElementById("main");
+    progressText = document.getElementById("count");
+    var toc = document.getElementById("toc");
+    STEPS.forEach(function (s, i) {
+      var li = el("li"); var b = el("button", { type: "button" }, '<span class="n">' + (i + 1) + "</span>" + esc(s.rail));
+      b.addEventListener("click", function () { if (i <= state.maxStep) go(i); });
+      li.appendChild(b); toc.appendChild(li);
+    });
+    document.getElementById("nextBtn").addEventListener("click", function () { if (stepComplete(state.step)) go(state.step + 1); });
+    document.getElementById("backBtn").addEventListener("click", function () { go(state.step - 1); });
+    var rm = document.getElementById("motionBtn");
+    function rmLabel() { var on = document.documentElement.classList.contains("reduce"); rm.setAttribute("aria-pressed", on ? "true" : "false"); rm.textContent = on ? "Motion: reduced" : "Motion: on"; }
+    rm.addEventListener("click", function () { document.documentElement.classList.toggle("reduce"); rmLabel(); });
+    rmLabel();
+    if (state.step >= STEPS.length) state.step = 0;
+    renderStep();
+    window.addEventListener("pagehide", scormFinish);
+    window.addEventListener("beforeunload", scormFinish);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
+</script>
+<style id="rs-spark">
+/* ===== Running Start "Spark" layer: color, motion, collapsible references (shared by every guided review) ===== */
+:root{
+  --c-teal:#0f6b4f; --c-indigo:#1d3a5f; --c-gold:#e8a317; --c-coral:#d9822b; --c-green:#2f9e6b; --c-magenta:#b83a4b; --c-sky:#e6f0fa;
+  --acc:var(--c-teal); --acc-soft:#e1f3ec;
+  --bg:#faf6ec;
+}
+body{background:radial-gradient(1200px 500px at 10% -10%,#e1f3ec 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#efe9fb 0,transparent 55%),var(--bg);background-attachment:fixed}
+
+/* Header: moving gradient band */
+header.top{background:linear-gradient(110deg,var(--c-teal),var(--c-indigo),var(--c-magenta),var(--c-teal));background-size:300% 100%;animation:rsHue 18s ease-in-out infinite;color:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 6px 20px rgba(76,63,176,.18);position:relative;overflow:hidden}
+header.top .brand,header.top .brand small,header.top h1,header.top .sub{color:#fff}
+header.top .brand small{opacity:.92}
+header.top .btn,header.top button{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:999px}
+header.top .btn:hover,header.top button:hover{background:rgba(255,255,255,.3)}
+header.top .tools{display:flex;gap:8px;align-items:center}
+@keyframes rsHue{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* Progress track with a runner */
+.rs-prog{position:relative;height:14px;border-radius:999px;background:#dfe7f1;overflow:visible;margin:2px 4px 6px}
+.rs-prog .rs-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--c-teal),var(--c-indigo),var(--c-magenta),var(--c-coral),var(--c-gold));background-size:200% 100%;transition:width .8s cubic-bezier(.3,1.4,.5,1);position:relative;overflow:hidden}
+.rs-prog .rs-fill::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 8px,transparent 8px 16px);animation:rsStripes 1.2s linear infinite}
+.rs-prog .rs-runner{position:absolute;top:50%;left:0;transform:translate(-50%,-58%) scaleX(-1);font-size:1.5rem;line-height:1;transition:left .8s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+.rs-prog .rs-pct{position:absolute;right:0;top:-1.45rem;font-size:.8rem;font-weight:700;color:var(--c-indigo)}
+@keyframes rsStripes{to{background-position:32px 0}}
+.rs-prog.rs-bounce .rs-runner{animation:rsHop .5s ease}
+@keyframes rsHop{0%,100%{transform:translate(-50%,-58%) scaleX(-1)}40%{transform:translate(-50%,-110%) scaleX(-1)}}
+
+/* Step rail: colorful numbered pills */
+nav.rail button{border:2px solid #cfe0d6;background:#fff;transition:transform .2s,box-shadow .2s,background .2s;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+nav.rail button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(11,114,133,.18)}
+nav.rail button .n{display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;border-radius:999px;background:var(--c-sky);color:var(--c-teal)}
+nav.rail button[aria-current="step"]{background:linear-gradient(120deg,var(--c-indigo),var(--c-magenta));border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(194,37,92,.25)}
+nav.rail button[aria-current="step"] .n{background:#fff;color:var(--c-magenta)}
+nav.rail button.doneitem .n{background:#d3f0dc;color:var(--c-green)}
+nav.rail button.doneitem .n::after{content:""}
+nav.rail button.doneitem::after{content:" ✓";content:" ✓" / "";color:var(--c-green);font-weight:800}
+nav.rail button[aria-current="step"].doneitem::after{color:#fff}
+
+/* Working panel: accent band that changes color each step */
+main.stage{border:2px solid color-mix(in srgb,var(--acc) 30%,#fff);border-top:8px solid var(--acc);box-shadow:0 8px 28px rgba(22,32,43,.08);transition:border-color .5s}
+main.stage h1,main.stage h2{color:var(--acc);transition:color .5s}
+main.stage .eyebrow{display:inline-block;align-self:flex-start;background:var(--acc-soft);color:var(--acc);border-radius:999px;padding:3px 12px;letter-spacing:.06em}
+main.stage h3{color:var(--c-indigo)}
+main.stage h3::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:3px;background:var(--acc);margin-right:.45em;transform:rotate(45deg) translateY(-2px)}
+
+/* Entrance: content glides in, one block after another */
+.rs-enter > *{animation:rsUp .55s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i,0) * 70ms)}
+@keyframes rsUp{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+
+/* Content blocks */
+.lo{background:linear-gradient(90deg,#fff6d6,#fffdf3);border-left:6px solid var(--c-gold);border-radius:0 12px 12px 0}
+.lo strong:first-child::before{content:"🎯 ";content:"🎯 " / ""}
+.callout{background:linear-gradient(90deg,#fff1e6,#fffaf5);border-left:6px solid var(--c-coral)}
+.note,.tip{background:linear-gradient(90deg,#e6f0fa,#f5fbff);border-left:5px solid #2468a8;border-radius:0 10px 10px 0}
+.warn{background:linear-gradient(90deg,#fbe9e7,#fff6f9);border-left:5px solid var(--c-magenta)}
+table.def thead th{background:linear-gradient(90deg,#e1f3ec,#e6edf6);color:#1d2b3a}
+table.def tbody tr{transition:background .2s}
+table.def tbody tr:hover{background:#fff8dc}
+.cards > .panel{transition:transform .25s,box-shadow .25s}
+.cards > .panel:hover{transform:translateY(-4px) rotate(-.3deg);box-shadow:0 10px 22px rgba(76,63,176,.14)}
+.two>div{border-top:4px solid var(--c-teal);background:#fff}
+.two>div:nth-child(2){border-top-color:var(--c-coral)}
+
+/* Word parts and memory hooks */
+.words{border:2px solid #cfd9e8;border-top:6px solid var(--c-indigo);background:#fff}
+.words h4::before{content:"🧩 ";content:"🧩 " / ""}
+.words dt{display:inline-block;background:#e6edf6;color:var(--c-indigo);border-radius:6px;padding:0 8px;margin:2px 0;transition:transform .2s}
+.words dt:hover{transform:scale(1.08)}
+.hooks{background:linear-gradient(160deg,#fff8d9,#fffdf2);border:2px solid #f3dc8a;border-top:6px solid var(--c-gold)}
+.hooks h4::before{content:"💡 ";content:"💡 " / "";display:inline-block;animation:rsGlow 2.4s ease-in-out infinite}
+.hooks li{transition:transform .2s;border-radius:6px}
+.hooks li:hover{transform:translateX(4px);background:#fff3c4}
+@keyframes rsGlow{0%,100%{transform:scale(1);filter:none}50%{transform:scale(1.18);filter:drop-shadow(0 0 6px #e8a317)}}
+
+/* Video and figures */
+.video{border:2px solid #ffc9a8;background:linear-gradient(160deg,#fff3ea,#fff);border-radius:14px}
+.video h4::before{content:"🎬 ";content:"🎬 " / ""}
+.tbfig{border:2px solid #cfe0d6;border-radius:14px;background:#fff;padding:.75rem}
+.tbfig img{border-radius:8px;transition:transform .35s;cursor:zoom-in}
+.tbfig img:hover{transform:scale(1.02)}
+
+/* Animation frames */
+figure.anim{border:3px solid transparent;border-radius:16px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,var(--c-teal),var(--c-indigo),var(--c-magenta)) border-box;box-shadow:0 6px 18px rgba(76,63,176,.12)}
+figure.anim .atitle{color:var(--c-indigo)}
+figure.anim .atitle::before{content:"✨ ";content:"✨ " / ""}
+figure.anim .acap{background:linear-gradient(90deg,#eef7ff,#f6f2ff);border-left:4px solid var(--c-indigo)}
+figure.anim .actrl .btn{border-radius:999px;border:2px solid #d3dae3;background:#fff;color:#16202b;transition:transform .15s}
+figure.anim .actrl .btn:not(:disabled):hover{transform:translateY(-2px)}
+figure.anim .actrl .btn:nth-child(2){background:var(--c-green);border-color:var(--c-green);color:#fff}
+figure.anim .actrl .btn:nth-child(3){background:var(--c-indigo);border-color:var(--c-indigo);color:#fff}
+figure.anim .actrl .btn:disabled{opacity:.4}
+.acap{transition:background .3s}
+.acap.rs-flash{animation:rsFlash .6s ease}
+@keyframes rsFlash{0%{transform:scale(.98);background:#fff3bf}100%{transform:none}}
+
+/* Buttons */
+.btn{transition:transform .15s,box-shadow .2s,filter .2s}
+.btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.btn:not(:disabled):active{transform:translateY(1px) scale(.98)}
+.btn.primary,.btn.check,#next,#nextBtn{background:linear-gradient(120deg,var(--c-teal),var(--c-indigo));border-color:transparent;color:#fff}
+#nextBtn.rs-ready:not(:disabled),#next.rs-ready:not(:disabled){animation:rsReady 1.6s ease-in-out 3}
+@keyframes rsReady{0%,100%{box-shadow:0 0 0 0 rgba(43,138,62,.55)}50%{box-shadow:0 0 0 10px rgba(43,138,62,0)}}
+
+/* Questions */
+.item fieldset,.mq{border:2px solid #dbe4ee;border-radius:14px;background:#fff;transition:border-color .3s,box-shadow .3s}
+.item fieldset:focus-within{border-color:#9ec5ff;box-shadow:0 0 0 4px #e7f1ff}
+.item legend{background:#fff;color:#1d2b3a}
+label.opt{border:2px solid transparent;transition:transform .15s,background .15s,border-color .15s}
+label.opt:hover{background:#f2f7ff;transform:translateX(3px)}
+label.opt:has(input:checked){background:#e6edf6;border-color:#b9aef0}
+.opt{transition:transform .15s,background .15s}
+.opt:hover{transform:translateY(-2px)}
+.fb.ok{background:linear-gradient(90deg,#e1f3ec,#f4fcf6);border-left:6px solid var(--c-green);border-radius:0 10px 10px 0}
+.fb.ok strong:first-child::before{content:"🎉 ";content:"🎉 " / ""}
+.fb.no{background:linear-gradient(90deg,#fdeceb,#fff8f7);border-left:6px solid var(--c-coral);border-radius:0 10px 10px 0}
+.fb.no strong:first-child::before{content:"🔎 ";content:"🔎 " / ""}
+.mark.ok{color:var(--c-green)}.mark.no{color:var(--c-coral)}
+.rs-pop{animation:rsPop .55s cubic-bezier(.2,1.6,.4,1)}
+.rs-shake{animation:rsShake .45s ease}
+.mark.rs-pop{display:inline-block}
+@keyframes rsPop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes rsShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.item.rs-solved fieldset{border-color:#9fd8b0;box-shadow:0 0 0 4px #e1f3ec}
+
+/* Confidence pills: each level gets its own color */
+label.pill{transition:transform .15s,background .2s,border-color .2s}
+label.pill:hover{transform:translateY(-2px)}
+fieldset.conf label.pill:nth-of-type(1):has(input:checked){background:#ffe3d3;border-color:var(--c-coral)}
+fieldset.conf label.pill:nth-of-type(2):has(input:checked){background:#fff1bf;border-color:var(--c-gold)}
+fieldset.conf label.pill:nth-of-type(3):has(input:checked){background:#d8f1f4;border-color:var(--c-teal)}
+fieldset.conf label.pill:nth-of-type(4):has(input:checked){background:#d3f0dc;border-color:var(--c-green)}
+textarea{border:2px solid #dbe4ee;transition:border-color .2s,box-shadow .2s}
+textarea:focus{border-color:var(--c-indigo);box-shadow:0 0 0 4px #e6edf6;outline:none}
+
+/* References: collapsed by default, open with one click */
+details.refs,details.credits{border:2px solid #cfe0d6;border-radius:14px;background:#fff;padding:0;overflow:hidden;color:var(--ink);font-size:.92rem;display:block}
+details.refs > summary,details.credits > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 16px;font-weight:700;color:var(--c-indigo);background:linear-gradient(90deg,#eef7ff,#f5f1ff);transition:background .2s}
+details.refs > summary::-webkit-details-marker,details.credits > summary::-webkit-details-marker{display:none}
+details.refs > summary:hover,details.credits > summary:hover{background:linear-gradient(90deg,#e1f0ff,#ece5ff)}
+details.refs > summary .rs-chev,details.credits > summary .rs-chev{margin-left:auto;display:inline-grid;place-items:center;width:1.8em;height:1.8em;border-radius:999px;background:#fff;border:2px solid #cdc4f3;transition:transform .3s}
+details[open].refs > summary .rs-chev,details[open].credits > summary .rs-chev{transform:rotate(90deg)}
+details.refs > summary .rs-hint,details.credits > summary .rs-hint{font-weight:400;font-size:.85rem;color:var(--muted)}
+details[open] > summary .rs-hint{display:none}
+details.refs > :not(summary),details.credits > :not(summary){margin-left:16px;margin-right:16px}
+details[open].refs > :not(summary),details[open].credits > :not(summary){animation:rsUp .35s ease both}
+details.refs .reflist{padding-left:0;margin-top:10px}
+details.credits ul{padding-left:20px}
+details.credits > div{padding:4px 0 12px;display:flex;flex-direction:column;gap:6px}
+details.refs .small{margin-bottom:12px}
+
+/* Celebration */
+.rs-confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.rs-confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:rsFall linear forwards}
+@keyframes rsFall{to{transform:translate(var(--dx,0),110vh) rotate(var(--rot,720deg))}}
+.rs-burst{position:absolute;pointer-events:none;z-index:40;width:0;height:0}
+.rs-burst i{position:absolute;width:8px;height:8px;border-radius:50%;animation:rsSpark .8s ease-out forwards}
+@keyframes rsSpark{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+.rs-trophy{font-size:3rem;line-height:1;display:inline-block;animation:rsTrophy 1.2s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes rsTrophy{0%{transform:scale(0) rotate(-30deg)}100%{transform:scale(1) rotate(0)}}
+
+/* Reduced motion: everything holds still */
+html.reduce *,html.reduce *::before,html.reduce *::after{animation:none!important;transition:none!important}
+html.reduce .rs-confetti,html.reduce .rs-burst{display:none!important}
+@media (prefers-reduced-motion: reduce){.rs-confetti,.rs-burst{display:none!important}}
+@media print{.rs-prog,.rs-confetti,.rs-burst{display:none!important}details.refs,details.credits{border:0}details.refs > summary .rs-chev,details.refs > summary .rs-hint{display:none}}
+
+</style>
+<style id="rx-skin">
+/* ===== Pharmacology skin: forest, navy, brick, amber on cream; capsule track, pill buttons, Rx tags ===== */
+:root{--c-magenta:#b83a4b;--acc-soft:#e1f3ec;--bg:#faf6ec}
+body{background:radial-gradient(1100px 480px at 0 -10%,#e1f3ec 0,transparent 60%),radial-gradient(900px 480px at 100% 0,#e6edf6 0,transparent 55%),#faf6ec;background-attachment:fixed}
+header.top{background:linear-gradient(115deg,#0f6b4f,#1d3a5f 55%,#0f6b4f);background-size:200% 100%;border-radius:14px;border-bottom:5px solid #e8a317;box-shadow:0 6px 18px rgba(29,58,95,.2)}
+header.top h1,header.top .brand{font-family:var(--display);letter-spacing:.01em}
+header.top::after{content:"Rx";position:absolute;right:92px;top:2px;font-family:var(--display);font-weight:800;font-size:2.4rem;color:rgba(255,255,255,.14);pointer-events:none}
+h1,h2,h3{font-family:var(--display)}
+.rs-prog{height:20px;border-radius:999px;background:#fff;border:2px solid #1d3a5f;margin:6px 4px 10px;box-shadow:inset 0 2px 3px rgba(0,0,0,.08)}
+.rs-prog .rs-fill{background:linear-gradient(90deg,#0f6b4f,#2f9e6b 55%,#e8a317);border-radius:999px 0 0 999px}
+.rs-prog .rs-fill::after{background:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 6px,transparent 6px 12px)}
+.rs-prog .rs-runner{transform:translate(-50%,-52%) rotate(-35deg);font-size:1.7rem}
+.rs-prog.rs-bounce .rs-runner{animation:rxHop .55s ease}
+@keyframes rxHop{0%,100%{transform:translate(-50%,-52%) rotate(-35deg)}50%{transform:translate(-50%,-110%) rotate(325deg)}}
+.rs-prog .rs-pct{color:#1d3a5f}
+nav.rail button{border-radius:999px;border:2px solid #cfe0d6;background:#fff}
+nav.rail button[aria-current="step"]{background:linear-gradient(120deg,#0f6b4f,#1d3a5f);box-shadow:0 4px 14px rgba(29,58,95,.28)}
+nav.rail button[aria-current="step"] .n{color:#1d3a5f}
+main.stage{border-radius:22px 22px 22px 6px;border-top-width:8px}
+main.stage .eyebrow{border-radius:6px;text-transform:uppercase;font-size:.75rem;font-weight:800;border:1.5px dashed currentColor}
+main.stage .eyebrow::before{content:"Rx ";font-family:var(--display);font-weight:800}
+main.stage h3::before{border-radius:50%;transform:none;width:.6em;height:.6em;background:linear-gradient(90deg,var(--acc) 50%,#fff 50%);border:2px solid var(--acc)}
+.btn,.btn.primary{border-radius:999px}
+.btn.primary{background:linear-gradient(120deg,#0f6b4f,#1d3a5f);border-color:#1d3a5f}
+.two>div{border-top-color:#0f6b4f}.two>div:nth-child(2){border-top-color:#b83a4b}
+.cc{margin:.8rem 0 .6rem;padding:10px 14px;border-radius:14px 14px 14px 4px;background:linear-gradient(90deg,#e1f3ec,#fbf7ee);border:2px solid #b9dccb}
+.cc .cc-tag{display:inline-block;font-weight:800;color:#fff;background:#0f6b4f;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;padding:1px 10px;border-radius:999px;margin:0 8px 2px 0}
+.hooks{background:linear-gradient(160deg,#fff5dc,#fffdf5);border-color:#f0d58a}
+.words{border-top-color:#1d3a5f}
+.words dt{background:#e6edf6;color:#1d3a5f}
+</style>
+<script id="rs-spark-js">
+/* Running Start "Spark" layer: colors per step, entrance motion, answer celebrations, progress runner, collapsible references. */
+(function () {
+  "use strict";
+  var ACC = [["#0f6b4f", "#e1f3ec"], ["#1d3a5f", "#e6edf6"], ["#b83a4b", "#fbe9e7"], ["#d9822b", "#fff0e6"], ["#2f9e6b", "#e1f3ec"], ["#1971c2", "#e7f1ff"], ["#9c36b5", "#f7e8fb"]];
+  var COLORS = ["#0f6b4f", "#1d3a5f", "#b83a4b", "#d9822b", "#e8a317", "#2f9e6b", "#1971c2"];
+  var root = document.documentElement;
+  function still() {
+    if (root.classList.contains("reduce")) return true;
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
+  }
+  function $(s, c) { return (c || document).querySelector(s); }
+  function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
+
+  var stage, rail, prog, fill, runner, pct, lastStep = -1, celebrated = {};
+
+  function railButtons() { return rail ? $$("button", rail) : []; }
+  function currentStep() {
+    var b = railButtons(); for (var i = 0; i < b.length; i++) if (b[i].getAttribute("aria-current") === "step") return i; return 0;
+  }
+
+  /* ---------- progress track with runner ---------- */
+  function ensureProgress() {
+    prog = $(".rs-prog");
+    if (!prog) {
+      prog = document.createElement("div"); prog.className = "rs-prog"; prog.setAttribute("aria-hidden", "true");
+      prog.innerHTML = '<div class="rs-fill"></div>';
+      var hdr = $("header.top"); if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(prog, hdr.nextSibling);
+    }
+    fill = $(".rs-fill", prog);
+    runner = $(".rs-runner", prog); if (!runner) { runner = document.createElement("span"); runner.className = "rs-runner"; runner.textContent = "💊"; prog.appendChild(runner); }
+    pct = $(".rs-pct", prog); if (!pct) { pct = document.createElement("span"); pct.className = "rs-pct"; prog.appendChild(pct); }
+  }
+  function updateProgress(i, n) {
+    if (!prog) return;
+    var p = n > 1 ? Math.round(i / (n - 1) * 100) : 0;
+    fill.style.width = p + "%"; runner.style.left = p + "%"; runner.textContent = p >= 100 ? "💉" : "💊"; pct.textContent = p + "%";
+    if (!still()) { prog.classList.remove("rs-bounce"); void prog.offsetWidth; prog.classList.add("rs-bounce"); }
+  }
+
+  /* ---------- motion toggle (added where a review lacks one) ---------- */
+  function ensureMotionToggle() {
+    if ($("#motionBtn")) return;
+    var hdr = $("header.top"); if (!hdr) return;
+    var b = document.createElement("button"); b.type = "button"; b.className = "btn sm"; b.id = "rsMotion";
+    function lab() { var on = root.classList.contains("reduce"); b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "Motion: reduced" : "Motion: on"; }
+    try { if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) root.classList.add("reduce"); } catch (e) {}
+    b.addEventListener("click", function () { root.classList.toggle("reduce"); lab(); });
+    lab(); hdr.appendChild(b);
+  }
+
+  /* ---------- celebrations ---------- */
+  function burst(target) {
+    if (still() || !target) return;
+    var r = target.getBoundingClientRect();
+    var b = document.createElement("div"); b.className = "rs-burst"; b.setAttribute("aria-hidden", "true");
+    b.style.left = (r.left + window.scrollX + Math.min(60, r.width / 2)) + "px";
+    b.style.top = (r.top + window.scrollY + 14) + "px";
+    for (var k = 0; k < 14; k++) {
+      var s = document.createElement("i"), a = (Math.PI * 2 * k) / 14, d = 40 + Math.random() * 40;
+      s.style.background = COLORS[k % COLORS.length];
+      s.style.setProperty("--x", Math.cos(a) * d + "px"); s.style.setProperty("--y", Math.sin(a) * d + "px");
+      b.appendChild(s);
+    }
+    document.body.appendChild(b); setTimeout(function () { b.remove(); }, 900);
+  }
+  function confetti() {
+    if (still()) return;
+    var c = document.createElement("div"); c.className = "rs-confetti"; c.setAttribute("aria-hidden", "true");
+    for (var k = 0; k < 90; k++) {
+      var p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.background = COLORS[k % COLORS.length];
+      p.style.animationDuration = 2.4 + Math.random() * 2.2 + "s";
+      p.style.animationDelay = Math.random() * .8 + "s";
+      p.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+      p.style.setProperty("--rot", (Math.random() * 1080 - 540) + "deg");
+      if (k % 3 === 0) p.style.borderRadius = "50%";
+      c.appendChild(p);
+    }
+    document.body.appendChild(c); setTimeout(function () { c.remove(); }, 5500);
+  }
+  function anim(el, cls) { if (still() || !el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(function () { el.classList.remove(cls); }, 700); }
+
+  /* ---------- references: always start closed, with a clear "click to open" summary ---------- */
+  function dressRefs(scope) {
+    $$("details.refs, details.credits", scope).forEach(function (d) {
+      if (d.getAttribute("data-rs")) return; d.setAttribute("data-rs", "1");
+      d.removeAttribute("open");
+      var s = $("summary", d); if (!s) return;
+      var n = $$("li", d).length;
+      var label = s.textContent.replace(/\s+/g, " ").trim() || "References and credits";
+      s.innerHTML = '<span aria-hidden="true">📚</span><span>' + label + (n ? " (" + n + ")" : "") + '</span><span class="rs-hint">Click to open</span><span class="rs-chev" aria-hidden="true">▸</span>';
+    });
+  }
+
+  /* ---------- each new step ---------- */
+  function onStep() {
+    var i = currentStep(), n = railButtons().length || 1;
+    var c = ACC[i % ACC.length];
+    stage.style.setProperty("--acc", c[0]); stage.style.setProperty("--acc-soft", c[1]);
+    updateProgress(i, n);
+    var cb = railButtons()[i], sc = cb && (cb.closest("nav") || rail);
+    if (cb && sc && sc.scrollWidth > sc.clientWidth) {
+      var want = cb.offsetLeft - sc.clientWidth / 2 + cb.offsetWidth / 2;
+      try { sc.scrollTo({ left: want, behavior: still() ? "auto" : "smooth" }); } catch (e) { sc.scrollLeft = want; }
+    }
+    dressRefs(stage);
+    $$(".acap", stage).forEach(watchCaption);
+    if (i !== lastStep) {
+      lastStep = i; quietUntil = Date.now() + 700;
+      if (!still()) {
+        var kids = stage.children; for (var k = 0; k < kids.length; k++) kids[k].style.setProperty("--i", Math.min(k, 12));
+        stage.classList.remove("rs-enter"); void stage.offsetWidth; stage.classList.add("rs-enter");
+        setTimeout(function () { stage.classList.remove("rs-enter"); }, 1800);
+      }
+      if (i === n - 1 && n > 2 && !celebrated[i]) {
+        celebrated[i] = true;
+        var h = $("h1, h2", stage);
+        if (h && !$(".rs-trophy", stage)) { var t = document.createElement("span"); t.className = "rs-trophy"; t.setAttribute("aria-hidden", "true"); t.textContent = "🏆"; h.parentNode.insertBefore(t, h); }
+        setTimeout(confetti, 250);
+      }
+    }
+  }
+
+  /* ---------- watch answers, captions and the Next button ---------- */
+  var capSeen = typeof WeakSet === "function" ? new WeakSet() : null;
+  function watchCaption(cap) {
+    if (!capSeen || capSeen.has(cap)) return; capSeen.add(cap);
+    new MutationObserver(function () { anim(cap, "rs-flash"); }).observe(cap, { childList: true, characterData: true, subtree: true });
+  }
+  var quietUntil = 0, clickedAt = 0;
+  function strip(v) { return String(v || "").split(/\s+/).filter(function (t) { return t && t.indexOf("rs-") !== 0; }).sort().join(" "); }
+  function classChange(el, old) {
+    var cl = el.classList, now = Date.now(), clicked = now - clickedAt < 400;
+    if (strip(old) === strip(el.className)) return;
+    if (!clicked && now < quietUntil) return;
+    var good = (cl.contains("fb") && cl.contains("ok")) || cl.contains("right") || (cl.contains("mark") && cl.contains("ok"));
+    var bad = (cl.contains("fb") && cl.contains("no")) || cl.contains("wrong") || (cl.contains("mark") && cl.contains("no"));
+    if (good) {
+      anim(el, "rs-pop");
+      if (cl.contains("fb") || cl.contains("right")) burst(el);
+      var item = el.closest && el.closest(".item"); if (item) item.classList.add("rs-solved");
+    } else if (bad) {
+      var box = (el.closest && (el.closest("fieldset") || el.closest(".mq") || el.closest(".mcard"))) || el;
+      if (cl.contains("fb") || cl.contains("wrong")) anim(box, "rs-shake");
+    }
+  }
+
+  function boot() {
+    stage = $("main.stage") || $("main");
+    rail = $("#toc") || $("#rail") || $("nav.rail");
+    if (!stage) return;
+    if (!stage.classList.contains("stage")) stage.classList.add("stage");
+    ensureMotionToggle();
+    ensureProgress();
+    dressRefs(document);
+
+    document.addEventListener("click", function (e) {
+      clickedAt = Date.now();
+      /* reset the feedback box so a second try still animates */
+      var cb = e.target && e.target.closest && e.target.closest(".btn.check");
+      if (cb) { var fs = cb.closest("fieldset"); var fb = fs && fs.querySelector(".fb"); if (fb && /\bno\b/.test(fb.className)) fb.className = "fb"; }
+    }, true);
+    document.addEventListener("change", function () { clickedAt = Date.now(); }, true);
+    var pending = false;
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        if (m.type === "attributes" && m.target.nodeType === 1) classChange(m.target, m.oldValue);
+        if (m.type === "childList") { pending = true; }
+      });
+      if (pending) { pending = false; requestAnimationFrame(onStep); }
+    }).observe(stage, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true });
+
+    if (rail) new MutationObserver(function () { requestAnimationFrame(onStep); }).observe(rail, { attributes: true, subtree: true, attributeFilter: ["aria-current"] });
+
+    var nb = $("#nextBtn") || $("#next");
+    if (nb) new MutationObserver(function () {
+      if (!nb.disabled) { nb.classList.remove("rs-ready"); void nb.offsetWidth; nb.classList.add("rs-ready"); }
+      else nb.classList.remove("rs-ready");
+    }).observe(nb, { attributes: true, attributeFilter: ["disabled"] });
+
+    onStep();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 0); });
+  else setTimeout(boot, 0);
+})();
+
+</script>
+<style id="reviewer-feedback-style">
+.reviewer-feedback-link{position:fixed;right:18px;bottom:24px;z-index:40;display:flex;flex-direction:column;gap:2px;padding:12px 16px;background:#302d75;color:#fff!important;border:2px solid #f2e2a3;border-radius:12px;box-shadow:0 4px 18px #24234440;text-decoration:none;font:700 15px/1.4 system-ui,sans-serif}
+.reviewer-feedback-link small{font-size:11px;font-weight:500;color:#fff}
+.reviewer-feedback-link:hover{background:#45438d}.reviewer-feedback-link:focus-visible{outline:3px solid #a84b14;outline-offset:4px}
+body{padding-bottom:100px}
+@media(max-width:600px){.reviewer-feedback-link{right:10px;bottom:12px;padding:10px 12px;font-size:14px}}
+@media print{.reviewer-feedback-link{display:none}}
+</style><a class="reviewer-feedback-link" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=GUsqSzXRDkKLsrHNI4mYzGBD0rUWEWNFvPF-3Q-HW29UNUdWTzY2WlI1NDFJUUVNNE85VUNIN1U4US4u" target="_blank" rel="noopener noreferrer" aria-label="Reviewer Feedback (opens Microsoft Forms in a new tab)"><span>Reviewer Feedback ↗</span><small>For prototype reviewers</small></a></body></html>

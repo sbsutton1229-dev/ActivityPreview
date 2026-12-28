@@ -1,0 +1,1177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Inside Command Central</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+body{margin:0}[hidden]{display:none!important}img{max-width:100%}
+/* Layout: projector-first stage — step rail on top, one big working panel, Back/Next at the bottom. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#16202b; --muted:#536071; --line:#d3dae3;
+  --artery:#b5382c; --vein:#2d5c9c; --road:#4a525c; --break:#d99a00; --break-ink:#7a5600;
+  --good:#2b7a4b; --good-bg:#e3f2e8; --bad:#b5382c; --bad-bg:#f8e4e1;
+  --house:#fff4dc; --roof:#8a6656; --dim:#c9cdd2; --swell:#cfe0f6;
+  --note-bg:#e6f3ea; --note-ink:#1c5732; --note-line:#9ccbab;
+  --chip:#eef1f5; --sel:#ffe7a3;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --surface:#171f29; --ink:#e7ecf2; --muted:#9ba8b8; --line:#2b3644;
+  --artery:#e0675a; --vein:#6f9ce0; --road:#69727e; --break:#f0b429; --break-ink:#f6cf6a;
+  --good:#5cc489; --good-bg:#16301f; --bad:#ef7a6d; --bad-bg:#3a1c19;
+  --house:#3b3428; --roof:#a8857a; --dim:#3a414b; --swell:#22395a;
+  --note-bg:#14291c; --note-ink:#9fdcb4; --note-line:#2f5a3d;
+  --chip:#222c38; --sel:#5a4a12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --surface:#171f29; --ink:#e7ecf2; --muted:#9ba8b8; --line:#2b3644;
+  --artery:#e0675a; --vein:#6f9ce0; --road:#69727e; --break:#f0b429; --break-ink:#f6cf6a;
+  --good:#5cc489; --good-bg:#16301f; --bad:#ef7a6d; --bad-bg:#3a1c19;
+  --house:#3b3428; --roof:#a8857a; --dim:#3a414b; --swell:#22395a;
+  --note-bg:#14291c; --note-ink:#9fdcb4; --note-line:#2f5a3d;
+  --chip:#222c38; --sel:#5a4a12; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:16px 32px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:16px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px}
+.brand{font-family:var(--display);font-weight:800;font-size:1.35rem;letter-spacing:-.01em}
+.brand small{display:block;font-family:var(--body);font-weight:400;font-size:.9rem;color:var(--muted);letter-spacing:0}
+.tools{display:flex;gap:8px;align-items:center}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:700}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--break);outline-offset:2px}
+
+nav.rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+nav.rail button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.9rem;display:flex;gap:6px;align-items:center;white-space:nowrap}
+nav.rail button .n{font-family:var(--display);font-weight:800;color:var(--muted)}
+nav.rail button[aria-current="step"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.rail button[aria-current="step"] .n{color:var(--bg)}
+
+main.stage{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,32px);min-height:60vh}
+.step{display:flex;flex-direction:column;gap:18px}
+.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;font-weight:700;color:var(--muted)}
+h1,h2{font-family:var(--display);font-weight:800;letter-spacing:-.015em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,5vw,3.4rem)}
+h2{font-size:clamp(1.6rem,3.6vw,2.4rem)}
+h3{font-family:var(--display);font-weight:600;font-size:1.2rem;margin:0}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.2rem;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.svgbox{width:100%;overflow-x:auto}
+.svgbox svg{width:100%;height:auto;display:block;min-width:520px}
+
+.reveal{border:1.5px dashed var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;min-height:110px;justify-content:center;text-align:left;background:transparent}
+.reveal .q{font-weight:700;color:var(--muted)}
+.reveal .a{font-size:1.25rem}
+.reveal[data-open="false"] .a{display:none}
+.reveal[data-open="false"]::after{content:"Tap to reveal";font-size:.85rem;color:var(--muted)}
+.reveal[data-open="true"]{border-style:solid;border-color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+
+.term{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.term .k{font-family:var(--display);font-weight:800;font-size:1.15rem}
+.term.locked{color:var(--muted);border-style:dashed}
+.term.artery .k{color:var(--artery)} .term.vein .k{color:var(--vein)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* svg tokens */
+.road-case{stroke:var(--road);fill:none;stroke-width:30;stroke-linejoin:round}
+.road-art{stroke:var(--artery);fill:none;stroke-width:22;stroke-linejoin:round}
+.road-vein{stroke:var(--vein);fill:none;stroke-width:22;stroke-linejoin:round}
+.road-dash{stroke:var(--surface);fill:none;stroke-width:2;stroke-dasharray:12 10;stroke-linejoin:round}
+.hit{stroke:transparent;fill:none;stroke-width:46;cursor:pointer;pointer-events:stroke}
+.hitfill{fill:transparent;cursor:pointer}
+.heart{fill:var(--artery);stroke:var(--ink);stroke-width:2.5;transition:transform .4s, opacity .4s}
+.heart.weak{opacity:.45}
+.halo{fill:none;stroke:var(--break);stroke-width:5;stroke-dasharray:8 7;opacity:0;transition:opacity .3s}
+.halo.on{opacity:1}
+.box{fill:var(--surface);stroke:var(--ink);stroke-width:2.5}
+.house-wall{fill:var(--house);stroke:var(--ink);stroke-width:1.5;transition:fill .4s}
+.house-roof{fill:var(--roof);stroke:var(--ink);stroke-width:1.5;transition:fill .4s}
+.houses.dim .house-wall,.houses.dim .house-roof{fill:var(--dim)}
+.houses.swell .house-wall{fill:var(--swell)}
+.svg-label{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:17px}
+.svg-sub{fill:var(--muted);font-family:var(--body);font-size:13px;font-style:italic}
+.pod-o{fill:var(--artery);stroke:var(--surface);stroke-width:2}
+.pod-c{fill:var(--vein);stroke:var(--surface);stroke-width:2}
+.marker-x{fill:var(--break);stroke:var(--ink);stroke-width:2.5}
+.marker-line{stroke:var(--ink);stroke-width:3}
+.hot{transition:opacity .2s}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+.breaks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.breaks button{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;text-align:left;font-weight:700}
+.breaks button[aria-pressed="true"]{border-color:var(--break);background:var(--sel)}
+.cue-panel{border-left:6px solid var(--break);background:var(--chip);border-radius:0 12px 12px 0;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.cue-panel .lbl{font-weight:700;text-transform:uppercase;font-size:.78rem;letter-spacing:.07em}
+.cue-panel .down .lbl{color:var(--break-ink)} .cue-panel .up .lbl{color:var(--vein)}
+.cue-panel ul{margin:4px 0 0;padding-left:20px}
+
+/* sorter */
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:1.5px dashed var(--line);border-radius:12px}
+.chip{border:1.5px solid var(--line);background:var(--chip);border-radius:999px;padding:7px 14px;font-size:1rem;text-align:left}
+.chip[aria-pressed="true"]{background:var(--sel);border-color:var(--break)}
+.chip.right{background:var(--good-bg);border-color:var(--good)}
+.chip.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.bin{border:1.5px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:140px;background:var(--bg);cursor:pointer;text-align:left}
+.bin .bh{font-family:var(--display);font-weight:800;font-size:1.05rem}
+.bin .bs{font-size:.88rem;color:var(--muted)}
+.bin .items{display:flex;flex-wrap:wrap;gap:6px}
+.bin.ready{border-color:var(--break);border-style:dashed}
+.hint{color:var(--muted);font-size:.95rem}
+.fb{display:flex;flex-direction:column;gap:6px}
+.fb div{padding:8px 12px;border-radius:8px;background:var(--chip)}
+.fb .ok{background:var(--good-bg)} .fb .no{background:var(--bad-bg)}
+
+/* monitored */
+.mon{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.mcard{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.mcard .what{font-family:var(--display);font-weight:800;font-size:1.1rem}
+.mcard .ctx{color:var(--muted);font-size:.95rem}
+.arrows{display:flex;gap:8px}
+.arrows button{flex:1;border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:6px;font-size:1.35rem;font-weight:700}
+.arrows button.right{background:var(--good-bg);border-color:var(--good)}
+.arrows button.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.mcard .why{font-size:.95rem}
+
+/* timer + slider */
+.timer{font-family:var(--display);font-weight:800;font-size:clamp(3rem,10vw,5.5rem);line-height:1;font-variant-numeric:tabular-nums}
+.panel{border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+input[type=range]{width:100%;accent-color:var(--artery)}
+.stops{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)}
+.cellstate{display:flex;gap:14px;align-items:center}
+.cellstate svg{flex:0 0 auto;width:72px;height:72px}
+.cellstate .t{font-family:var(--display);font-weight:800;font-size:1.3rem}
+
+textarea{width:100%;min-height:80px;font:inherit;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+label.pl{font-weight:700}
+
+/* faculty notes */
+details.fac{border:1.5px solid var(--note-line);background:var(--note-bg);color:var(--note-ink);border-radius:10px;padding:10px 14px}
+details.fac summary{font-weight:700;cursor:pointer}
+details.fac p{margin-top:6px}
+.fac-hidden details.fac{display:none}
+
+footer.nav{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.count{color:var(--muted);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+/* heart house additions */
+.fp .peri{fill:none;stroke:var(--muted);stroke-width:4;stroke-dasharray:10 8}
+.fp .peri.on{stroke:var(--break)}
+.fp .room{fill:var(--bg);transition:fill .3s}
+.fp .room.on{fill:var(--sel)}
+.fp .room.lit-v{fill:var(--swell)} .fp .room.lit-a{fill:var(--bad-bg)}
+.fp .wall{fill:none;stroke:var(--ink);stroke-width:12;stroke-linejoin:round}
+.fp .lvwall{stroke-width:20}
+.fp .walls.on .wall{stroke:var(--artery)}
+.fp .gap{fill:var(--surface)}
+.fp .valve{fill:var(--break);stroke:var(--ink);stroke-width:2}
+.fp .valve.on,.fp .valve.lit-v,.fp .valve.lit-a{fill:var(--good)}
+.fp .arrow-v{stroke:var(--vein);stroke-width:8;fill:none;stroke-linecap:round}
+.fp .arrow-a{stroke:var(--artery);stroke-width:8;fill:none;stroke-linecap:round}
+.fp .arrow-v.lit-v,.fp .arrow-a.lit-a{stroke-width:14}
+.fp .fl,.ecg .fl{fill:var(--muted);font-family:var(--body);font-size:14px}
+.ecg .fl{font-family:var(--display);font-weight:800;font-size:18px;fill:var(--ink)}
+.fp .rl{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:18px;pointer-events:none}
+.fp .wires{display:none}
+.wired .fp .wires{display:inline}
+.fp .wire{fill:var(--dim);stroke:var(--ink);stroke-width:2}
+.fp .wire-l{fill:none;stroke:var(--dim);stroke-width:6;stroke-linecap:round}
+.fp .wire.lit-w{fill:var(--break)} .fp .wire-l.lit-w{stroke:var(--break)}
+.ecgline{fill:none;stroke:var(--artery);stroke-width:3.5;stroke-linejoin:round}
+.ecg svg{min-width:320px;max-width:640px}
+.seq{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:4px;min-height:24px}
+.seq li{font-weight:700}
+.mq{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.mq .qq{font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.opt{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;text-align:left}
+.opt.right{background:var(--good-bg);border-color:var(--good)} .opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+#q2{display:flex;flex-direction:column;gap:12px}
+.flash{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fc{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;min-height:110px;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:6px;text-align:left}
+.fc .ft{font-family:var(--display);font-weight:800;font-size:1.15rem}
+.fc .fd{display:none}
+.fc[aria-pressed="true"]{background:var(--chip);border-color:var(--ink)}
+.fc[aria-pressed="true"] .fd{display:block}
+.chip.wrong{transition:background .2s}
+
+:root{--brain:#efc3cc;--brain-ink:#7d3346;--csf:#cfe6f3}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--brain:#5a3540;--brain-ink:#f0b6c4;--csf:#1f3a4a}}
+:root[data-theme="dark"]{--brain:#5a3540;--brain-ink:#f0b6c4;--csf:#1f3a4a}
+.cue-panel p{max-width:none}
+/* meninges */
+.mn circle[data-p]{cursor:pointer;stroke:var(--ink);stroke-width:1.5;transition:fill .3s}
+.mn .scalp{fill:var(--house)} .mn .skull{fill:var(--chip)} .mn .dura{fill:var(--roof)}
+.mn .arach{fill:var(--muted)} .mn .csf{fill:var(--csf)} .mn .pia{fill:var(--artery)} .mn .brain{fill:var(--brain)}
+.mn circle[data-p].on{fill:var(--sel)}
+.mn .lead{stroke:var(--ink);stroke-width:1.5}
+.mn .ml{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:17px;cursor:pointer}
+/* brain map */
+.bm .lobe{fill:var(--brain);stroke:var(--ink);stroke-width:2.5;cursor:pointer;transition:fill .3s}
+.bm .lobe.on{fill:var(--sel)}
+.bm .bl{fill:var(--brain-ink);font-family:var(--display);font-weight:800;font-size:17px;pointer-events:none}
+.bm .face{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:6 6}
+.bm .fl{fill:var(--muted);font-family:var(--body);font-size:14px}
+/* blood supply */
+.cw .v{fill:none;stroke:var(--artery);stroke-width:12;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s}
+.cw .v.off{stroke:var(--dim);stroke-dasharray:10 8}
+.cw .ring{fill:none;stroke:var(--artery);stroke-width:12;stroke-linejoin:round;transition:stroke .3s}
+.cw .ring.halo{stroke:var(--break)}
+.cw .terr{fill:var(--brain);stroke:var(--ink);stroke-width:2;transition:fill .3s}
+.cw .terr.lost{fill:var(--dim)}
+.cw .tl{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:16px}
+.cw .ts{fill:var(--muted);font-family:var(--body);font-size:13px}
+.cw .vl{fill:var(--ink);font-family:var(--body);font-size:13px}
+/* closed box */
+.box3 .skullbox{fill:none;stroke:var(--ink);stroke-width:10}
+.box3 .t{fill:var(--brain)} .box3 .b{fill:var(--artery)} .box3 .c{fill:var(--csf)}
+.box3 rect{transition:height .4s, y .4s}
+.box3 .xl{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:15px}
+.box3 .gbg{fill:var(--chip);stroke:var(--line)} .box3 .g{fill:var(--good);transition:width .4s, fill .4s}
+.box3 .g.mid{fill:var(--break)} .box3 .g.hi{fill:var(--bad)}
+.box3 .out{stroke:var(--vein);stroke-width:6;fill:none;opacity:0;transition:opacity .3s} .box3 .out.on{opacity:1}
+/* neuron */
+.nr [data-p]{cursor:pointer}
+.nr .dend{fill:none;stroke:var(--brain-ink);stroke-width:5;stroke-linecap:round}
+.nr .soma{fill:var(--brain);stroke:var(--ink);stroke-width:2.5}
+.nr .nuc{fill:var(--brain-ink)}
+.nr .axon{fill:none;stroke:var(--ink);stroke-width:6;stroke-linecap:round}
+.nr .myelin{fill:var(--house);stroke:var(--ink);stroke-width:2}
+.nr .term{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.nr .bulb{fill:var(--break);stroke:var(--ink);stroke-width:1.5}
+.nr .next{fill:none;stroke:var(--muted);stroke-width:12;stroke-linecap:round}
+.nr .gap{fill:transparent}
+.nr .on,.nr .on .dend,.nr .on .myelin{stroke:var(--good)!important}
+.nr .soma.on,.nr .myelin.on{fill:var(--good-bg)}
+.nr .nl{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:16px}
+/* spine */
+.sp .seg{stroke:var(--ink);stroke-width:2;cursor:pointer;transition:fill .3s, opacity .3s}
+.sp .s-c{fill:#7fb3d5} .sp .s-t{fill:#8fc79a} .sp .s-l{fill:#e5c07b} .sp .s-s{fill:#d99a9a}
+.sp .seg.lost{opacity:.3}
+.sp .cord{stroke:var(--brain-ink);stroke-width:8;fill:none;stroke-linecap:round}
+.sp .brainb{fill:var(--brain);stroke:var(--ink);stroke-width:2.5}
+.sp .sl{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:16px;cursor:pointer}
+.sp .ss{fill:var(--muted);font-family:var(--body);font-size:13px}
+.sp .inj{fill:var(--break);stroke:var(--ink);stroke-width:2.5}
+/* memory hooks */
+.hook{border:1.5px solid var(--line);border-left:6px solid var(--vein);background:var(--surface);border-radius:0 12px 12px 0;padding:12px 16px;display:flex;flex-direction:column;gap:4px}
+.hook summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.hook .hl{font-weight:700;text-transform:uppercase;font-size:.78rem;letter-spacing:.07em;color:var(--vein)}
+.hook .hs{font-size:.88rem;color:var(--muted)}
+.hook[open] .hs{display:none}
+.hook p{max-width:none}
+/* matching: long definitions wrap neatly */
+.pool .chip,.bins .chip{border-radius:12px}
+/* circle of Willis as roads with flow */
+.cw .road-case{stroke-width:21;stroke-linecap:round}
+.cw .road-art{stroke-width:14;stroke-linecap:round;transition:stroke .3s}
+.cw .road-art.off{stroke:var(--dim)}
+.cw .road-art.reroute{stroke:var(--break)}
+.cw .road-dash{stroke-width:1.5;stroke-dasharray:8 7}
+/* motion */
+.csfdot{fill:var(--vein);opacity:.85}
+.nr .imp{fill:var(--break);stroke:var(--ink);stroke-width:2}
+.nr .ntd{fill:var(--good);stroke:var(--ink);stroke-width:1;transition:transform .6s ease-out}
+.nr .ntg.go .ntd{transform:translateX(28px)}
+.nr .next{transition:stroke .3s}
+.nr .next.lit{stroke:var(--good)}
+.sigd{fill:var(--break);stroke:var(--ink);stroke-width:1}
+/* detailed feedback */
+.mq .why.fb ul,.oexp ul{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.mq .why.fb{display:flex;flex-direction:column;gap:6px}
+/* ---------- My summary (printable) ---------- */
+.print-only{display:none}
+.sum-meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:.95rem}
+.sum-table{width:100%;border-collapse:collapse;font-size:1rem}
+.sum-table caption{text-align:left;font-weight:700;padding-bottom:6px}
+.sum-table th,.sum-table td{border-bottom:1.5px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.sum-table thead th{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.sum-table tbody th{font-weight:700}
+.sum-table .sub{display:block;font-weight:400;font-size:.88rem;color:var(--muted)}
+.sum-scroll{width:100%;overflow-x:auto}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.88rem;font-weight:700;border:1.5px solid var(--line);background:var(--chip);white-space:nowrap}
+.tag-strong{background:var(--good-bg);border-color:var(--good)}
+.tag-review{background:var(--bad-bg);border-color:var(--bad)}
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.sum-box{border:1.5px solid var(--line);border-left-width:6px;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.sum-box.good{border-left-color:var(--good)} .sum-box.gap{border-left-color:var(--break)}
+.sum-box ul,.miss{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.sum-sec{display:flex;flex-direction:column;gap:8px}
+.sum-sec h4{margin:0;font-family:var(--display);font-weight:600;font-size:1.08rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sum-box .ans{display:block;margin-top:2px}
+.btn.small{padding:4px 10px;font-size:.88rem}
+.refl{border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.refl .rq{font-weight:700}
+.refl .rt{white-space:pre-wrap}
+.refl .blank{color:var(--muted);font-style:italic}
+@media print{
+  :root:not([data-theme="zz"]){--bg:#fff;--surface:#fff;--ink:#000;--muted:#444;--line:#999;--good:#2b7a4b;--good-bg:#e3f2e8;--bad:#b5382c;--bad-bg:#f8e4e1;--break:#b07c00;--chip:#f1f1f1;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  nav.rail,footer.nav,.noprint{display:none!important}
+  .print-only{display:block}
+  .wrap{padding:0;max-width:none;gap:10px}
+  main.stage{border:none;padding:0;min-height:0}
+  .step{gap:12px}
+  h2{font-size:20pt}
+  .tag,.sum-box{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sum-box,.refl,.miss li,.sum-table tr{break-inside:avoid}
+  .sum-sec h4,.step h3{break-after:avoid}
+  .sum-box li{break-inside:avoid}
+  .refl .blank{display:block;min-height:3.5em;border-bottom:1px solid #999;color:transparent}
+}
+@page{margin:14mm}
+</style>
+<script>
+(function(){
+  function findAPI(w){ var n=0; while(w && !w.API && w.parent && w.parent!==w && n<10){ w=w.parent; n++; } return w && w.API ? w.API : null; }
+  var api = findAPI(window) || (window.opener ? findAPI(window.opener) : null);
+  var done = false;
+  if (api) { try { api.LMSInitialize(""); var st = api.LMSGetValue("cmi.core.lesson_status");
+    if (st !== "completed") { api.LMSSetValue("cmi.core.lesson_status","incomplete"); api.LMSCommit(""); } } catch(e){} }
+  window.scormStep = function(i, total){
+    if (!api || done) return;
+    if (i === total - 1) { try { api.LMSSetValue("cmi.core.lesson_status","completed"); api.LMSCommit(""); done = true; } catch(e){} }
+  };
+  var finished = false;
+  function finish(){ if (api && !finished) { finished = true; try { api.LMSCommit(""); api.LMSFinish(""); } catch(e){} } }
+  window.addEventListener("pagehide", finish); window.addEventListener("beforeunload", finish);
+})();
+</script>
+</head>
+<body><nav aria-label="Activity navigation" style="padding:10px clamp(16px,4vw,48px);background:#efecfa;border-bottom:1px solid #c7cedc"><a href="./index.html" style="display:inline-block;padding:6px 10px;color:#302d75;font:700 16px/1.5 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px">← Return to home page</a></nav>
+
+<div class="wrap" id="app">
+  <header class="top">
+    <div class="brand">Inside Command Central<small>NURS 216 · Module 14 · Neuro A&amp;P Check</small></div>
+    <div class="tools">
+      
+    </div>
+  </header>
+  <nav class="rail" id="rail" aria-label="Activity steps"></nav>
+  <main class="stage" id="stage" aria-live="polite"></main>
+  <footer class="nav">
+    <button class="btn" id="back">← Back</button>
+    <span class="count" id="count"></span>
+    <button class="btn primary" id="next">Next →</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const FAC = false;
+
+/* ---------- Results tracker: first try only, kept in this browser tab, never sent anywhere ---------- */
+const T = (()=>{
+  const SK = 'nc-results';
+  let d = {r:{}, n:{}};
+  try{ const s = JSON.parse(sessionStorage.getItem(SK)||'null'); if(s && s.r && s.n) d = s; }catch(e){}
+  const save = ()=>{ try{ sessionStorage.setItem(SK, JSON.stringify(d)); }catch(e){} };
+  return {
+    rec(sec,i,v){ if(!sec) return; const s = d.r[sec] || (d.r[sec]={}); if(!(i in s)){ s[i]=v; save(); } },
+    get:sec=>d.r[sec]||{},
+    note(id,v){ d.n[id]=v; save(); },
+    notes:()=>d.n,
+    clear(){ d={r:{},n:{}}; save(); }
+  };
+})();
+
+/* ---------- Sorter ---------- */
+function sortWhy(it,bins,ok){ if(ok) return esc(it.why); const bl=(bins.find(b=>b.id===it.bin)||{h:''}).h; let w=it.why; const lead=w.split(/[.:]/)[0].trim(); if(lead && (lead.toLowerCase().startsWith(bl.toLowerCase().split(' ')[0]))) w=w.slice(w.indexOf(lead)+lead.length).replace(/^[.:]\s*/,''); return 'Belongs in <strong>'+esc(bl)+'</strong>. '+esc(w); }
+function sorter(root, bins, items, opts={}){
+  let sel = null; const place = {};
+  root.innerHTML = `<p class="hint">Tap a card, then tap the box it belongs in. Tap a placed card to move it.</p>
+    <div class="pool" data-bin="pool"></div>
+    <div class="bins">${bins.map(b=>`<div class="bin" role="button" tabindex="0" data-bin="${b.id}"><div><div class="bh">${b.h}</div>${b.s?`<div class="bs">${b.s}</div>`:''}</div><div class="items"></div></div>`).join('')}</div>
+    <div class="row"><button class="btn primary" data-act="check">Check</button><button class="btn" data-act="show">Show answers</button><button class="btn" data-act="reset">Reset</button></div>
+    <div class="fb"></div>`;
+  const shuffled = items.map((it,i)=>({...it,i})).sort(()=>Math.random()-.5);
+  function render(){
+    root.querySelectorAll('[data-bin]').forEach(b=>{ const t = b.dataset.bin==='pool'?b:b.querySelector('.items'); t.innerHTML=''; b.classList.toggle('ready', !!sel && b.dataset.bin!=='pool'); });
+    shuffled.forEach(it=>{
+      const where = place[it.i] || 'pool';
+      const host = where==='pool' ? root.querySelector('[data-bin="pool"]') : root.querySelector(`[data-bin="${where}"] .items`);
+      const c = document.createElement('button'); c.className='chip'; c.textContent=it.t; c.dataset.i=it.i;
+      c.setAttribute('aria-pressed', sel===it.i ? 'true':'false');
+      if (it.state) c.classList.add(it.state);
+      c.addEventListener('click', e=>{ e.stopPropagation(); sel = sel===it.i?null:it.i; clearMarks(); render(); });
+      host.appendChild(c);
+    });
+  }
+  function clearMarks(){ shuffled.forEach(it=>delete it.state); root.querySelector('.fb').innerHTML=''; }
+  function drop(binId){ if (sel===null) return; if (binId==='pool') delete place[sel]; else place[sel]=binId; sel=null; render(); }
+  root.querySelectorAll('[data-bin]').forEach(b=>{
+    b.addEventListener('click', ()=>drop(b.dataset.bin));
+    b.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); drop(b.dataset.bin);} });
+  });
+  root.querySelector('[data-act="check"]').onclick = ()=>{
+    let right=0; const fb=[];
+    shuffled.forEach(it=>{ const p=place[it.i]; if(!p){it.state=null;return;} const ok = p===it.bin; it.state = ok?'right':'wrong'; if(ok) right++; T.rec(opts.key,it.i,ok?1:0);
+      if (opts.why) fb.push(`<div class="${ok?'ok':'no'}"><strong>${ok?'✓':'✗'} ${esc(it.t)}:</strong> ${sortWhy(it,bins,ok)}</div>`); });
+    const placed = Object.keys(place).length;
+    root.querySelector('.fb').innerHTML = `<div><strong>${right} of ${items.length} correct</strong>${placed<items.length?` · ${items.length-placed} still unplaced`:''}</div>` + fb.join('');
+    sel=null; render();
+  };
+  root.querySelector('[data-act="show"]').onclick = ()=>{ shuffled.forEach(it=>{ T.rec(opts.key,it.i,'s'); place[it.i]=it.bin; }); root.querySelector('[data-act="check"]').onclick(); };
+  root.querySelector('[data-act="reset"]').onclick = ()=>{ for (const k in place) delete place[k]; sel=null; clearMarks(); render(); };
+  render();
+}
+
+
+/* ---------- Order builder ---------- */
+function orderer(root, items, opts={}){
+  let pos=0, misses=0;
+  root.innerHTML = `<p class="hint">${opts.prompt||'Tap the steps in order.'}</p>
+   <ol class="seq"></ol>
+   <div class="pool"></div>
+   <div class="row"><span class="hint ostat"></span><button class="btn" data-act="show">Show answer</button><button class="btn" data-act="reset">Reset</button></div><div class="fb oexp"></div>`;
+  const pool=root.querySelector('.pool'), seq=root.querySelector('.seq'), stat=root.querySelector('.ostat');
+  function build(){
+    pos=0; misses=0; seq.innerHTML=''; pool.innerHTML='';
+    items.map((t,i)=>({t,i})).sort(()=>Math.random()-.5).forEach(o=>{
+      const b=document.createElement('button'); b.className='chip'; b.textContent=o.t;
+      b.onclick=()=>{ if(o.i===pos){ T.rec(opts.key,pos,1); place(o.i,b); } else { T.rec(opts.key,pos,0); misses++; b.classList.add('wrong'); setTimeout(()=>b.classList.remove('wrong'),600); status(); } };
+      pool.appendChild(b);
+    });
+    status(); if(opts.onReset) opts.onReset();
+  }
+  function place(i,b){ const li=document.createElement('li'); li.textContent=items[i]; seq.appendChild(li); if(b) b.remove(); if(opts.onStep) opts.onStep(i); pos++; status(); }
+  function status(){ const ex=root.querySelector('.oexp'); if(ex) ex.innerHTML=(pos===items.length&&opts.explain)?'<div><strong>Why this order</strong></div>'+opts.explain.map((e,i)=>`<div class="ok"><strong>${i+1}. ${esc(items[i])}:</strong> ${esc(e)}</div>`).join(''):''; stat.textContent = pos===items.length ? `Done${misses?` · ${misses} wrong tap${misses>1?'s':''} along the way`:' with no wrong taps'}.` : `${pos} of ${items.length} placed`; }
+  root.querySelector('[data-act="show"]').onclick=()=>{ while(pos<items.length){ T.rec(opts.key,pos,'s'); const b=[...pool.children].find(x=>x.textContent===items[pos]); place(pos,b);} };
+  root.querySelector('[data-act="reset"]').onclick=build;
+  build();
+}
+
+/* ---------- Multiple choice ---------- */
+function mcqFeedback(q,j,ok){ const wf=q.wf||[]; let h=`<div class="${ok?'ok':'no'}"><strong>${ok?'Correct.':'Not quite.'}</strong>${!ok&&wf[j]?' '+wf[j]:''}</div>`; h+=`<div><strong>Why “${q.o[q.a]}” is right:</strong> ${q.why}</div>`; const others=q.o.map((o,k)=>(k!==q.a&&k!==j&&wf[k])?`<li><strong>${o}:</strong> ${wf[k]}</li>`:'').join(''); if(others) h+=`<div><strong>${ok?'Why the other choices don’t fit':'Why the remaining choices don’t fit'}:</strong><ul>${others}</ul></div>`; return h; }
+function mcq(root, qs, key){
+  root.innerHTML = qs.map((q,i)=>`<div class="mq" data-i="${i}"><div class="qq">${i+1}. ${q.q}</div><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}</div><div class="why" hidden></div></div>`).join('') +
+    `<div class="row"><span class="hint" id="mqScore"></span><button class="btn" id="mqReset">Reset</button></div>`;
+  const answered={};
+  function score(){ const n=Object.keys(answered).length, r=Object.values(answered).filter(Boolean).length; root.querySelector('#mqScore').textContent = n?`${r} of ${n} correct on first try`:''; }
+  root.querySelectorAll('.mq').forEach(m=>{ const q=qs[m.dataset.i];
+    m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ const j=+b.dataset.j, ok=j===q.a;
+      if(!(m.dataset.i in answered)) answered[m.dataset.i]=ok; T.rec(key, m.dataset.i, ok?1:0);
+      b.classList.add(ok?'right':'wrong'); if(!ok) m.querySelector(`[data-j="${q.a}"]`).classList.add('right');
+      const w=m.querySelector('.why'); w.hidden=false; w.className='why fb'; w.innerHTML=mcqFeedback(q,j,ok); score(); }); });
+  root.querySelector('#mqReset').onclick=()=>mcq(root,qs,key);
+}
+
+/* ---------- Up / down ---------- */
+function updown(root, list, key){
+  root.innerHTML = `<div class="mon">${list.map((m,i)=>`<div class="mcard" data-i="${i}"><div class="what">${m.w}</div>${m.c?`<div class="ctx">${m.c}</div>`:''}
+    <div class="arrows"><button data-a="up" aria-label="Increases">↑</button><button data-a="down" aria-label="Decreases">↓</button></div><div class="why" hidden></div></div>`).join('')}</div>
+    <div class="row"><button class="btn" data-act="all">Show all answers</button><button class="btn" data-act="reset">Reset</button></div>`;
+  function answer(card,a){ const m=list[card.dataset.i]; T.rec(key, card.dataset.i, a===null?'s':(a===m.a?1:0)); card.querySelectorAll('.arrows button').forEach(b=>{ b.classList.remove('right','wrong'); if(b.dataset.a===m.a) b.classList.add('right'); else if(b.dataset.a===a) b.classList.add('wrong'); });
+    const w=card.querySelector('.why'); w.hidden=false; w.innerHTML=(a===null?'':(a===m.a?'<strong>Correct.</strong> ':'<strong>Not quite.</strong> '))+'<strong>Rationale:</strong> '+m.why; }
+  root.querySelectorAll('.mcard').forEach(c=>c.querySelectorAll('.arrows button').forEach(b=>b.onclick=()=>answer(c,b.dataset.a)));
+  root.querySelector('[data-act="all"]').onclick=()=>root.querySelectorAll('.mcard').forEach(c=>answer(c,null));
+  root.querySelector('[data-act="reset"]').onclick=()=>updown(root,list,key);
+}
+
+
+/* ---------- Motion helpers (respect reduce-motion) ---------- */
+const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function calm(svg){ if(RM && svg && svg.pauseAnimations) svg.pauseAnimations(); }
+function movers(cls, d, n, dur, r){ let s=''; for(let i=0;i<n;i++) s+=`<circle r="${r||5}" class="${cls}"><animateMotion dur="${dur}s" begin="-${(dur/n*i).toFixed(2)}s" repeatCount="indefinite" path="${d}"/></circle>`; return s; }
+
+/* ---------- Meninges (layers protecting the brain) ---------- */
+function meningesSVG(id){
+  const C=[300,520];
+  const bands=[['scalp',418,'scalp'],['skull',400,'skull'],['dura',362,'dura'],['arach',340,'arach'],['csf',330,'csf'],['pia',304,'pia'],['brain',296,'brain']];
+  const at=r=>(C[1]-Math.sqrt(r*r-170*170)).toFixed(1);  // y on each band at x=470
+  const mids={scalp:409,skull:381,dura:351,arach:335,csf:317,pia:300,brain:270};
+  const ly={scalp:120,skull:155,dura:190,arach:225,csf:260,pia:295,brain:330};
+  return `<svg id="${id}" class="mn" viewBox="0 0 760 360" role="img" aria-labelledby="${id}-t">
+  <title id="${id}-t">Cross-section of the layers covering the brain, from outside in: scalp, skull, dura mater, arachnoid mater, subarachnoid space filled with cerebrospinal fluid, pia mater, and brain tissue.</title>
+  ${bands.map(([k,r,cls])=>`<circle class="${cls}" data-p="${k}" cx="${C[0]}" cy="${C[1]}" r="${r}"/>`).join('')}
+  <g class="csfflow" pointer-events="none">${movers('csfdot','M26.4 360 A317 317 0 0 1 573.6 360',9,18,4)}</g>
+  ${Object.keys(mids).map(k=>`<line class="lead" x1="470" y1="${at(mids[k])}" x2="532" y2="${ly[k]-5}"/><text class="ml" data-p="${k}" data-lbl="${k}" x="540" y="${ly[k]}">?</text>`).join('')}
+  </svg>`;
+}
+
+/* ---------- Brain map (side view) ---------- */
+const LOBES = {
+  frontal:'M70 210 C50 140 90 60 190 45 C230 40 260 40 280 45 L270 190 C240 200 200 215 170 235 C130 240 90 235 70 210Z',
+  parietal:'M280 45 C360 45 420 70 450 110 L400 190 C360 195 320 195 270 190Z',
+  occipital:'M450 110 C505 150 524 222 490 264 C466 274 432 272 410 262 L400 190Z',
+  temporal:'M170 235 C200 215 240 200 270 190 L400 190 L410 262 C380 290 330 300 280 295 C230 292 185 275 170 235Z'
+};
+function brainSVG(id){
+  return `<svg id="${id}" class="bm" viewBox="0 0 560 420" role="img" aria-labelledby="${id}-t">
+  <title id="${id}-t">Side view of the brain, face toward the left: frontal lobe at the front, parietal lobe on top toward the back, occipital lobe at the back, temporal lobe on the lower side, cerebellum below the back of the brain, and the brainstem running down to the spinal cord.</title>
+  <path class="lobe" data-p="stem" d="M330 270 C332 320 336 360 332 410 L368 410 C364 360 366 320 372 272Z"/>
+  <path class="lobe" data-p="cereb" d="M360 300 C380 278 450 272 482 268 C512 290 504 342 456 352 C410 358 366 332 360 300Z"/>
+  ${Object.entries(LOBES).map(([k,d])=>`<path class="lobe" data-p="${k}" d="${d}"/>`).join('')}
+  <path class="face" d="M60 120 C30 160 30 230 60 270"/><text class="fl" x="22" y="300">face this way</text>
+  <text class="bl" x="165" y="140" text-anchor="middle" data-lbl="frontal">?</text>
+  <text class="bl" x="355" y="115" text-anchor="middle" data-lbl="parietal">?</text>
+  <text class="bl" x="458" y="212" text-anchor="middle" data-lbl="occipital" style="font-size:15px">?</text>
+  <text class="bl" x="295" y="252" text-anchor="middle" data-lbl="temporal">?</text>
+  <text class="bl" x="432" y="322" text-anchor="middle" data-lbl="cereb">?</text>
+  <text class="bl" x="380" y="392" text-anchor="start" data-lbl="stem">?</text>
+  </svg>`;
+}
+
+/* ---------- Blood supply (simplified circle of Willis) ---------- */
+/* vessels drawn as roads with moving blood cells, like the CV reviews; paths run in the direction of flow */
+const CWV = {
+  lica:['M239 388 V245',4], rica:['M361 388 V245',4], vl:['M276 388 L300 335',2], vr:['M324 388 L300 335',2], bas:['M300 335 V280',2],
+  lb:['M300 280 L239 245',2,1], rb:['M300 280 L361 245',2,1], ls:['M239 245 V175',2,1], rs:['M361 245 V175',2,1], lt:['M239 175 L300 140',2,1], rt:['M361 175 L300 140',2,1],
+  aca:['M300 140 V70',2], lmca:['M239 175 H170',2], rmca:['M361 175 H430',2]
+};
+function cwPods(d,n){ const dur=(n*1.6).toFixed(1); let s=''; for(let i=0;i<n;i++) s+=`<circle r="5.5" class="pod-o"><animateMotion dur="${dur}s" begin="-${(dur/n*i).toFixed(2)}s" repeatCount="indefinite" path="${d}"/></circle>`; return s; }
+function willisSVG(id){
+  const V=Object.entries(CWV);
+  return `<svg id="${id}" class="cw" viewBox="0 0 600 420" role="img" aria-labelledby="${id}-t">
+  <title id="${id}-t">Simplified brain blood supply: two carotid arteries and the basilar artery (formed by the two vertebral arteries) feed a ring of connected arteries, the circle of Willis. Arteries leave the ring to supply the front and both sides of the brain. Moving dots show blood flowing.</title>
+  <rect class="terr" data-t="front" x="215" y="18" width="170" height="52" rx="12"/><text class="tl" x="300" y="49" text-anchor="middle">Front of brain</text>
+  <rect class="terr" data-t="left" x="20" y="148" width="150" height="54" rx="12"/><text class="tl" x="95" y="172" text-anchor="middle">Left side</text><text class="ts" data-s="left" x="95" y="191" text-anchor="middle">supplied</text>
+  <rect class="terr" data-t="right" x="430" y="148" width="150" height="54" rx="12"/><text class="tl" x="505" y="172" text-anchor="middle">Right side</text><text class="ts" data-s="right" x="505" y="191" text-anchor="middle">supplied</text>
+  ${V.map(([k,v])=>`<path class="road-case" d="${v[0]}"/>`).join('')}
+  ${V.map(([k,v])=>`<path class="road-art" data-v="${k}"${v[2]?' data-ring="1"':''} d="${v[0]}"/>`).join('')}
+  ${V.map(([k,v])=>`<path class="road-dash" d="${v[0]}"/>`).join('')}
+  <g class="flow">${V.map(([k,v])=>`<g data-f="${k}">${cwPods(v[0],v[1])}</g>`).join('')}</g>
+  <text class="vl" x="300" y="208" text-anchor="middle">Circle of</text><text class="vl" x="300" y="224" text-anchor="middle">Willis</text>
+  <text class="vl" x="227" y="330" text-anchor="end">Left carotid</text><text class="vl" x="373" y="330">Right carotid</text>
+  <text class="vl" x="300" y="416" text-anchor="middle">Vertebrals → basilar</text>
+  <text class="vl" x="204" y="146" text-anchor="middle">Middle cerebral</text>
+  <g class="marker" style="display:none"><circle class="marker-x" r="18"/><line class="marker-line" x1="-8" y1="-8" x2="8" y2="8"/><line class="marker-line" x1="8" y1="-8" x2="-8" y2="8"/></g>
+  </svg>`;
+}
+const CWS = {
+  none:{t:'Normal flow', where:null, off:[], lost:[], ring:false,
+    d:'Blood from the two carotid arteries and the basilar artery meets in the circle of Willis, then flows out to every part of the brain.'},
+  ica:{t:'Block one carotid (before the circle)', where:[239,300], off:['lica'], lost:[], ring:true,
+    d:'The circle reroutes blood from the other arteries, so every area can still be supplied. This backup loop is why a single blockage before the circle may cause few or no symptoms.'},
+  mca:{t:'Block the left middle cerebral (after the circle)', where:[205,175], off:['lmca'], lost:['left'], ring:false,
+    d:'Past the circle there is no backup. The tissue that artery feeds loses its oxygen and glucose supply within minutes. The location of the blockage decides which functions are lost.'}
+};
+
+/* ---------- Closed box (skull contents) ---------- */
+const BOX = [
+  {t:'Normal', t1:80, b:10, c:10, g:25, gc:'', p:'Steady',
+    d:'The skull is a closed box holding three things: brain tissue, blood and CSF. Their total volume has to stay the same, so if one goes up, another must go down. This is the Monro-Kellie doctrine.'},
+  {t:'Swelling begins', t1:86, b:8, c:6, g:30, gc:'', p:'Steady (compensating)', out:true,
+    d:'Brain tissue swells. To make room, CSF is pushed down into the spinal canal and less blood stays in the veins. Pressure stays steady while there is still room to give.'},
+  {t:'Running out of room', t1:91, b:5, c:4, g:62, gc:'mid', p:'Starting to rise', out:true,
+    d:'There is little CSF or blood left to move out. Pressure starts to rise, and it gets harder for fresh blood to flow into the brain.'},
+  {t:'No room left', t1:95, b:3, c:2, g:92, gc:'hi', p:'Rising fast', out:true,
+    d:'Compensation is used up. Even a small extra volume raises pressure sharply, blood flow to brain tissue drops, and brain tissue can be pushed toward the openings in the skull. We pick this up in class as increased intracranial pressure.'}
+];
+function boxSVG(){
+  return `<svg class="box3" viewBox="0 0 560 300" role="img" aria-label="The skull as a closed box holding brain tissue, blood and cerebrospinal fluid, with a pressure gauge">
+  <rect class="skullbox" x="30" y="20" width="200" height="230" rx="24"/>
+  <rect class="t" id="bxT" x="40" y="30" width="180" height="0"/>
+  <rect class="b" id="bxB" x="40" y="30" width="180" height="0"/>
+  <rect class="c" id="bxC" x="40" y="30" width="180" height="0"/>
+  <path class="out" id="bxOut" d="M130 252 V290"/><g id="bxOutP" style="display:none">${movers('csfdot','M130 236 V292',3,1.6,5)}</g><text class="xl" x="150" y="290">CSF → spinal canal</text>
+  <rect class="t" x="270" y="47" width="16" height="16" rx="3" stroke="var(--ink)"/><text class="xl" x="294" y="60">Brain tissue</text><rect class="b" x="270" y="73" width="16" height="16" rx="3" stroke="var(--ink)"/><text class="xl" x="294" y="86">Blood</text><rect class="c" x="270" y="99" width="16" height="16" rx="3" stroke="var(--ink)"/><text class="xl" x="294" y="112">CSF</text>
+  <text class="xl" x="270" y="170">Pressure inside the skull</text>
+  <rect class="gbg" x="270" y="182" width="260" height="22" rx="11"/><rect class="g" id="bxG" x="270" y="182" width="60" height="22" rx="11"/>
+  <text class="xl" id="bxP" x="270" y="232"></text>
+  </svg>`;
+}
+function setBox(root,s){
+  const H=210, top=30; let y=top;
+  [['bxC',s.c],['bxB',s.b],['bxT',s.t1]].forEach(([id,v])=>{ const r=$('#'+id,root), h=H*v/100; r.setAttribute('y',y); r.setAttribute('height',h); y+=h; });
+  const g=$('#bxG',root); g.setAttribute('width',2.6*s.g); g.setAttribute('class','g '+s.gc);
+  $('#bxP',root).textContent=s.p; $('#bxOut',root).classList.toggle('on',!!s.out); const op=$('#bxOutP',root); if(op) op.style.display=s.out?'':'none'; calm(root.querySelector('.box3'));
+}
+
+/* ---------- Neuron ---------- */
+function neuronSVG(id){
+  return `<svg id="${id}" class="nr" viewBox="0 0 720 260" role="img" aria-labelledby="${id}-t">
+  <title id="${id}-t">A neuron: branching dendrites on the left feed into the cell body; a long axon wrapped in myelin segments runs to the right and ends in axon terminals, separated by a small gap, the synapse, from the next cell.</title>
+  <g data-p="dend"><path class="dend" d="M80 115 L30 70 M80 115 L20 118 M84 150 L28 196 M76 132 L40 150 M110 96 L92 40 M92 40 L70 28 M92 40 L110 22 M30 70 L20 46 M28 196 L16 220"/></g>
+  <circle class="soma" data-p="soma" cx="112" cy="130" r="38"/><circle class="nuc" cx="112" cy="130" r="11" pointer-events="none"/>
+  <path class="axon" data-p="axon" d="M150 130 H572"/>
+  <g data-p="myelin">${[184,272,360,448].map(x=>`<rect class="myelin" x="${x}" y="117" width="72" height="26" rx="12"/>`).join('')}</g>
+  <g data-p="term"><path class="term" d="M572 130 L612 92 M572 130 L616 130 M572 130 L612 168"/>${[[616,90],[620,130],[616,170]].map(([x,y])=>`<circle class="bulb" cx="${x}" cy="${y}" r="9"/>`).join('')}</g>
+  <path class="next" d="M664 58 V202"/>
+  <g class="ntg" id="${id}-nt" style="display:none" pointer-events="none">${[100,118,136,154].map((y,i)=>`<circle class="ntd" cx="${626+(i%2)*4}" cy="${y}" r="4.5"/>`).join('')}</g>
+  <circle class="imp" id="${id}-imp" r="10" cx="30" cy="70" style="display:none" pointer-events="none"/>
+  <rect class="gap" data-p="syn" x="628" y="70" width="30" height="120"/>
+  <text class="nl" x="60" y="245" text-anchor="middle" data-lbl="dend">?</text>
+  <text class="nl" x="118" y="196" text-anchor="middle" data-lbl="soma">?</text>
+  <text class="nl" x="300" y="180" text-anchor="middle" data-lbl="axon">?</text>
+  <text class="nl" x="308" y="100" text-anchor="middle" data-lbl="myelin">?</text>
+  <text class="nl" x="590" y="215" text-anchor="middle" data-lbl="term">?</text>
+  <text class="nl" x="660" y="40" text-anchor="middle" data-lbl="syn">?</text>
+  <g class="hits"><path class="hit" data-p="axon" d="M150 130 H572"/><path class="hit" data-p="dend" d="M80 115 L30 70 M84 150 L28 196 M110 96 L92 40"/><path class="hit" data-p="term" d="M572 130 L612 92 M572 130 L616 130 M572 130 L612 168"/></g>
+  </svg>`;
+}
+
+function runImpulse(svg,id){
+  const imp=svg.querySelector('#'+id+'-imp'), nt=svg.querySelector('#'+id+'-nt'), nx=svg.querySelector('.next');
+  nt.style.display='none'; nt.classList.remove('go'); nx.classList.remove('lit');
+  if(RM){ nt.style.display=''; nt.classList.add('go'); nx.classList.add('lit'); return; }
+  const pts=[[30,70,0],[80,115,450],[112,130,300],[150,130,250],[262,130,170],[350,130,170],[438,130,170],[526,130,170],[572,130,170],[616,130,260]];
+  let i=0; imp.style.display='';
+  const step=()=>{ if(i>=pts.length-1){ imp.style.display='none'; nt.style.display=''; nt.getBBox(); requestAnimationFrame(()=>nt.classList.add('go')); setTimeout(()=>nx.classList.add('lit'),650); return; }
+    const [x0,y0]=pts[i], [x1,y1,d]=pts[i+1]; const t0=performance.now();
+    const f=t=>{ const k=Math.min(1,(t-t0)/d); imp.setAttribute('cx',x0+(x1-x0)*k); imp.setAttribute('cy',y0+(y1-y0)*k); if(k<1) requestAnimationFrame(f); else { i++; step(); } };
+    requestAnimationFrame(f); };
+  imp.setAttribute('cx',30); imp.setAttribute('cy',70); step();
+}
+
+/* ---------- Spinal cord levels ---------- */
+const SEGS = [
+  {k:'c', n:'Cervical (neck)', y:70, h:100, f:['Arms and hands','Breathing muscles, including the diaphragm, if the injury is high in the neck']},
+  {k:'t', n:'Thoracic (chest)', y:170, h:120, f:['Chest and abdominal muscles, trunk control']},
+  {k:'l', n:'Lumbar (lower back)', y:290, h:70, f:['Hips and legs']},
+  {k:'s', n:'Sacral (base of spine)', y:360, h:50, f:['Bowel, bladder and sexual function']}
+];
+function spineSVG(id){
+  return `<svg id="${id}" class="sp" viewBox="0 0 420 430" role="img" aria-labelledby="${id}-t">
+  <title id="${id}-t">The spinal cord running down from the brain through four regions of the spine: cervical, thoracic, lumbar and sacral.</title>
+  <ellipse class="brainb" cx="110" cy="38" rx="70" ry="30"/>
+  ${SEGS.map(s=>`<rect class="seg s-${s.k}" data-s="${s.k}" x="80" y="${s.y}" width="60" height="${s.h}" rx="10"/>
+    <text class="sl" data-s="${s.k}" x="160" y="${s.y+s.h/2}">${s.n.split(' (')[0]}</text><text class="ss" x="160" y="${s.y+s.h/2+18}">(${s.n.split(' (')[1]}</text>`).join('')}
+  <path class="cord" d="M110 66 V400" pointer-events="none"/>
+  <g class="sig" id="${id}-sig" pointer-events="none">${movers('sigd','M110 70 V398',6,4.5,5)}</g>
+  <g class="marker" style="display:none" pointer-events="none"><circle class="inj" r="14"/></g>
+  </svg>`;
+}
+
+/* ---------- Content ---------- */
+const MPARTS = {
+  scalp:['Scalp','Skin and tissue over the skull. Bleeds heavily when cut because it has a rich blood supply.','Scalp'],
+  skull:['Skull','Rigid bone box. Protects the brain, but cannot expand, so anything extra inside raises pressure.','Skull'],
+  dura:['Dura mater','Tough outer layer of the meninges. Lines the inside of the skull.','Dura mater'],
+  arach:['Arachnoid mater','Thin, web-like middle layer of the meninges.','Arachnoid'],
+  csf:['Subarachnoid space (CSF)','Space under the arachnoid filled with cerebrospinal fluid, which cushions the brain.','CSF space'],
+  pia:['Pia mater','Delicate inner layer that hugs the brain’s surface and carries small blood vessels.','Pia mater'],
+  brain:['Brain tissue','The cortex: gray matter on the surface, where neurons process information.','Brain']
+};
+const BPARTS = {
+  frontal:['Frontal lobe','Planning, judgment and personality. Starts voluntary movement. Produces speech (Broca’s area, usually on the left).','Frontal'],
+  parietal:['Parietal lobe','Body sensation: touch, pain, temperature, and knowing where your body is in space.','Parietal'],
+  temporal:['Temporal lobe','Hearing and understanding language (Wernicke’s area, usually on the left). Part of the limbic system’s memory circuit sits deep inside it.','Temporal'],
+  occipital:['Occipital lobe','Vision: receiving and interpreting what the eyes see.','Occipital'],
+  cereb:['Cerebellum','Balance and coordination: keeps movement smooth and accurate.','Cerebellum'],
+  stem:['Brainstem','Controls breathing, heart rate and blood pressure; keeps you awake and alert; home of most cranial nerves; the pathway between brain and spinal cord.','Brainstem']
+};
+const DEEP = [
+  ['Thalamus','Relay station deep in the brain. Sorts incoming sensory signals and routes them to the right part of the cortex.'],
+  ['Hypothalamus','Sets body temperature, thirst and hunger. Controls the pituitary gland and the autonomic nervous system.'],
+  ['Limbic system','A ring of structures deep in the brain that drives emotions and links them to memory.']
+];
+const DIV = [
+  {t:'Standing up from a chair', bin:'som', why:'Somatic. You decide to stand, and the somatic system sends signals to your skeletal muscles (legs, trunk) to do it.'},
+  {t:'Picking up a cup of coffee', bin:'som', why:'Somatic. Reaching and gripping are voluntary movements of skeletal muscles, so they run through the somatic system.'},
+  {t:'Typing a message', bin:'som', why:'Somatic. Each keystroke is a conscious choice carried out by skeletal muscles in the hands.'},
+  {t:'Heart beating', bin:'auto', why:'Autonomic. Heart rate is adjusted automatically by sympathetic (speed up) and parasympathetic (slow down) signals. You can’t will your heart to stop.'},
+  {t:'Stomach digesting lunch', bin:'auto', why:'Autonomic. Digestion is controlled automatically, mostly by the parasympathetic “rest and digest” side.'},
+  {t:'Pupils adjusting to bright light', bin:'auto', why:'Autonomic. The pupil narrows in bright light by reflex, without any decision on your part.'},
+  {t:'Sweating on a hot day', bin:'auto', why:'Autonomic. The hypothalamus senses heat and triggers sweating through autonomic nerves to cool you down.'}
+];
+const LOBESORT = [
+  {t:'Planning and judgment', bin:'fr', why:'Frontal lobe. The front of the frontal lobe is the “CEO’s office”: it plans, weighs consequences and controls impulses.'},
+  {t:'Personality and behavior', bin:'fr', why:'Frontal lobe. Damage here can change personality or make someone impulsive, even when movement and sensation are normal.'},
+  {t:'Starting voluntary movement', bin:'fr', why:'Frontal lobe. The motor cortex runs along its back edge and sends movement commands to the opposite side of the body.'},
+  {t:'Producing speech (Broca’s area)', bin:'fr', why:'Frontal lobe, usually on the left. Broca’s area plans the movements needed to speak; damage causes expressive aphasia.'},
+  {t:'Feeling touch, pain and temperature', bin:'pa', why:'Parietal lobe. The sensory cortex, just behind the motor cortex, receives touch, pain and temperature from the opposite side of the body.'},
+  {t:'Knowing where your body is in space', bin:'pa', why:'Parietal lobe. It combines sensory input to track body position and the space around you.'},
+  {t:'Hearing', bin:'te', why:'Temporal lobe. It sits beside the ears and receives sound signals.'},
+  {t:'Understanding spoken language (Wernicke’s area)', bin:'te', why:'Temporal lobe, usually on the left. Wernicke’s area makes sense of words; damage causes receptive aphasia.'},
+  {t:'Seeing and interpreting images', bin:'oc', why:'Occipital lobe. The visual cortex at the back of the brain receives and interprets what the eyes see; damage causes vision loss.'}
+];
+const DEEPSORT = [
+  {t:'Routes sensory signals to the cortex', bin:'th', why:'Thalamus. Almost every incoming sensory signal stops here first and is sent on to the right area of the cortex, like a switchboard.'},
+  {t:'Sets body temperature', bin:'hy', why:'Hypothalamus. It works like a thermostat, triggering sweating or shivering to keep temperature steady.'},
+  {t:'Controls thirst and hunger', bin:'hy', why:'Hypothalamus. It senses the body’s fluid and energy status and drives thirst and hunger.'},
+  {t:'Links the brain to the pituitary gland', bin:'hy', why:'Hypothalamus. It sits just above the pituitary and controls its hormone release, linking the nervous and endocrine systems.'},
+  {t:'Controls breathing', bin:'bs', why:'Brainstem. Centers in the medulla set the automatic breathing rhythm, which is why brainstem compression changes breathing.'},
+  {t:'Regulates heart rate and blood pressure', bin:'bs', why:'Brainstem. Cardiovascular centers in the medulla adjust heart rate and vessel tone from moment to moment.'},
+  {t:'Keeps you awake and alert', bin:'bs', why:'Brainstem. An alerting network runs from the brainstem up to the cortex; when it’s affected, level of consciousness drops.'},
+  {t:'Home of most cranial nerves', bin:'bs', why:'Brainstem. Most cranial nerves leave from it, which is why brainstem problems can change pupils, eye movements and swallowing.'},
+  {t:'Emotional responses', bin:'li', why:'Limbic system. This ring of deep structures generates emotions such as fear and pleasure.'},
+  {t:'Linking emotions to memories', bin:'li', why:'Limbic system. It ties feelings to memories, which is why a smell or song can bring back a strong emotion.'},
+  {t:'Balance', bin:'ce', why:'Cerebellum. It uses information from the inner ear and the body to keep you steady.'},
+  {t:'Coordinates smooth movement', bin:'ce', why:'Cerebellum. It compares the movement you planned with what actually happens and corrects it, so movement is smooth and accurate.'}
+];
+const BOXUD = [
+  {w:'CSF inside the skull', c:'when brain tissue starts to swell', a:'down', why:'CSF is pushed out of the skull into the spinal canal to make room. It is the first thing the body can move.'},
+  {w:'Blood volume inside the skull', c:'when brain tissue starts to swell', a:'down', why:'Veins inside the skull are squeezed, so less blood stays in the skull to make room.'},
+  {w:'Pressure inside the skull', c:'once CSF and blood can’t move out any further', a:'up', why:'With no room left to give, any extra volume raises pressure.'},
+  {w:'Blood flow into brain tissue', c:'when pressure inside the skull keeps rising', a:'down', why:'High pressure inside the skull pushes against incoming blood, so less oxygen reaches the brain.'}
+];
+const NPARTS2 = {
+  dend:['Dendrites','Branches that receive signals from other cells and carry them toward the cell body.','Dendrites'],
+  soma:['Cell body','Holds the nucleus and keeps the neuron alive. Mature neurons in the brain and spinal cord rarely divide.','Cell body'],
+  axon:['Axon','Long fiber that carries the impulse away from the cell body.','Axon'],
+  myelin:['Myelin sheath','Fatty insulation around the axon. Lets the impulse jump between gaps, so signals travel much faster.','Myelin'],
+  term:['Axon terminals','Ends of the axon. Release neurotransmitter when the impulse arrives.','Terminals'],
+  syn:['Synapse','Tiny gap between neurons. Neurotransmitter crosses it to pass the message on.','Synapse']
+};
+const SIGNAL = ['A stimulus reaches the dendrites','Sodium rushes in and the neuron fires (action potential)','The impulse travels down the axon, sped up by myelin','The impulse reaches the axon terminals','Neurotransmitter is released into the synapse','Neurotransmitter binds receptors on the next cell','The next cell is excited or calmed'];
+const REFLEX = ['Receptors in the skin sense the hot stove','A sensory neuron carries the signal into the spinal cord','The spinal cord passes the signal straight to a motor neuron','The motor neuron carries the signal out to the arm muscles','The muscles contract and your hand pulls away'];
+const NT = [
+  {t:'Tells skeletal muscles to contract', bin:'ach', why:'Acetylcholine. It’s released where motor nerves meet skeletal muscle and triggers contraction.'},
+  {t:'Main messenger of rest and digest', bin:'ach', why:'Acetylcholine. Parasympathetic nerves, including the vagus nerve, use it to slow the heart and boost digestion.'},
+  {t:'Fight or flight: raises heart rate and blood pressure', bin:'ne', why:'Norepinephrine and epinephrine. These sympathetic messengers speed the heart and tighten blood vessels.'},
+  {t:'Released by the adrenal medulla in a stress response', bin:'ne', why:'Epinephrine (with some norepinephrine). The adrenal medulla releases it into the blood, spreading the stress response body-wide (spiral back to Module 2).'},
+  {t:'Pleasure and reward', bin:'da', why:'Dopamine. It drives the “do it again” reward feeling.'},
+  {t:'Helps produce smooth movement', bin:'da', why:'Dopamine. Too little in the movement circuits causes the tremor and slowness of Parkinson disease.'},
+  {t:'Mood', bin:'se', why:'Serotonin. Low levels are linked to depression and anxiety.'},
+  {t:'Sleep and appetite', bin:'se', why:'Serotonin. It helps regulate sleep cycles and appetite as well as mood.'},
+  {t:'The brain’s main off-switch', bin:'ga', why:'GABA. It’s the main inhibitory messenger, making neurons less likely to fire.'},
+  {t:'Too little lets neurons overfire', bin:'ga', why:'GABA. When inhibition drops, excitation wins and neurons can fire together uncontrollably, the basis of seizures.'}
+];
+const ANS = [
+  {t:'Heart rate speeds up', bin:'sym', why:'Sympathetic. A faster heart pumps more blood to muscles for fight or flight.'},
+  {t:'Airways open wider', bin:'sym', why:'Sympathetic. Wider airways let more air in to meet higher oxygen demand.'},
+  {t:'Breathing speeds up', bin:'sym', why:'Sympathetic. Faster breathing brings in more oxygen for working muscles.'},
+  {t:'Pupils dilate', bin:'sym', why:'Sympathetic. Bigger pupils let in more light so you can see the threat.'},
+  {t:'Blood glucose rises', bin:'sym', why:'Sympathetic. The liver releases glucose as quick fuel for muscles and the brain.'},
+  {t:'Digestion slows', bin:'sym', why:'Sympathetic. Blood is shifted away from the gut to the muscles; digestion can wait.'},
+  {t:'Heart rate slows', bin:'para', why:'Parasympathetic. The vagus nerve slows the heart at rest.'},
+  {t:'Digestion speeds up', bin:'para', why:'Parasympathetic. “Rest and digest”: gut movement and secretions increase.'},
+  {t:'Breathing slows to a resting pace', bin:'para', why:'Parasympathetic. At rest, the body needs less oxygen.'},
+  {t:'Pupils constrict', bin:'para', why:'Parasympathetic. Smaller pupils are enough when there’s no threat to watch for.'},
+  {t:'Bladder empties', bin:'para', why:'Parasympathetic. It contracts the bladder wall so urine can be released.'},
+  {t:'Saliva and digestive juices increase', bin:'para', why:'Parasympathetic. It prepares the gut to digest food.'}
+];
+const HEMI = [
+  {t:'Language: speaking and understanding', bin:'L', why:'Left hemisphere. Broca’s and Wernicke’s areas sit on the left in most people, so left-sided strokes often cause aphasia.'},
+  {t:'Logic, math and analysis', bin:'L', why:'Left hemisphere. It handles step-by-step, analytical thinking.'},
+  {t:'Controls the right side of the body', bin:'L', why:'Left hemisphere. Motor and sensory pathways cross, so the left brain runs the right side of the body.'},
+  {t:'Spatial awareness and judging distance', bin:'R', why:'Right hemisphere. It tracks where things are in space; damage can cause neglect of the left side.'},
+  {t:'Recognizing faces', bin:'R', why:'Right hemisphere. It processes the whole picture, such as faces and patterns.'},
+  {t:'Controls the left side of the body', bin:'R', why:'Right hemisphere. Pathways cross, so the right brain runs the left side of the body.'}
+];
+const APH = [
+  {t:'Knows what to say but can’t get the words out', bin:'exp', why:'Expressive (Broca’s) aphasia. Understanding is intact, but planning the words to speak is damaged, so the person is often frustrated.'},
+  {t:'Slow, halting, effortful speech', bin:'exp', why:'Expressive aphasia. Speech production is damaged, so words come out slowly and with effort.'},
+  {t:'Damage in the frontal lobe (Broca’s area)', bin:'exp', why:'Expressive aphasia. Broca’s area in the frontal lobe produces speech.'},
+  {t:'Speaks fluently, but the words don’t make sense', bin:'rec', why:'Receptive (Wernicke’s) aphasia. The person can’t monitor meaning, so speech flows but makes little sense, often without the person noticing.'},
+  {t:'Can’t understand what others say', bin:'rec', why:'Receptive aphasia. Comprehension of spoken (and written) language is damaged.'},
+  {t:'Damage in the temporal lobe (Wernicke’s area)', bin:'rec', why:'Receptive aphasia. Wernicke’s area in the temporal lobe makes sense of words.'},
+  {t:'Can neither speak nor understand', bin:'glo', why:'Global aphasia. Both language areas are affected, so both expression and comprehension are lost.'},
+  {t:'Often follows a large stroke on the left side', bin:'glo', why:'Global aphasia. A large left-sided injury can reach both Broca’s and Wernicke’s areas.'}
+];
+const ICP = [
+  {t:'Restless, confused or drowsy', bin:'early', why:'Early. The cortex is the most sensitive to falling blood flow, so a change in level of consciousness is often the first sign.'},
+  {t:'Headache', bin:'early', why:'Early. Rising pressure stretches the meninges and blood vessels, which are pain-sensitive.'},
+  {t:'Vomiting, sometimes projectile', bin:'early', why:'Early. Pressure on the brainstem’s vomiting center can cause sudden vomiting, often without nausea first.'},
+  {t:'Papilledema (swollen optic disc)', bin:'early', why:'Early. Pressure inside the skull is transmitted along the optic nerve and swells the optic disc.'},
+  {t:'Unresponsive, even to pain', bin:'late', why:'Late. Brain function is severely depressed: the brain is no longer getting enough blood.'},
+  {t:'Fixed and dilated pupils', bin:'late', why:'Late. Swollen or shifting brain tissue compresses the nerve that controls the pupil (cranial nerve III).'},
+  {t:'Abnormal posturing of the arms and legs', bin:'late', why:'Late. Motor pathways through the brainstem are damaged, producing rigid abnormal postures.'},
+  {t:'Cushing’s triad: widened pulse pressure, slow pulse, irregular breathing', bin:'late', why:'Late. The squeezed brainstem triggers a last-ditch reflex: systolic pressure climbs to push blood in, the pulse slows and the breathing center falters.'}
+];
+const W1BINS = [
+  {id:'cns',h:'Central nervous system (CNS)'},{id:'pns',h:'Peripheral nervous system (PNS)'},
+  {id:'som',h:'Somatic nervous system'},{id:'aut',h:'Autonomic nervous system'},
+  {id:'men',h:'Meninges'},{id:'csf',h:'Cerebrospinal fluid (CSF)'},{id:'bbb',h:'Blood-brain barrier'},
+  {id:'cer',h:'Cerebellum'},{id:'bs',h:'Brainstem'},{id:'lim',h:'Limbic system'}
+];
+const WORDS1 = [
+  {t:'The brain and spinal cord', bin:'cns', why:'Central = the center of command.'},
+  {t:'Nerves carrying messages between the CNS and the body', bin:'pns', why:'Peri- means around: the network out at the edges.'},
+  {t:'Voluntary control of skeletal muscles', bin:'som', why:'Soma means body: the movements you choose.'},
+  {t:'Automatic control of organs and glands', bin:'aut', why:'AUTOnomic runs on AUTOpilot.'},
+  {t:'Three membranes covering the brain and spinal cord', bin:'men', why:'Outside in, D-A-P: dura, arachnoid, pia.'},
+  {t:'Clear fluid that cushions the brain and spinal cord', bin:'csf', why:'Cerebro- (brain) + spinal: the fluid around both.'},
+  {t:'Tight capillary walls that keep many substances out of the brain', bin:'bbb', why:'The fortress’s security gate.'},
+  {t:'Coordinates balance and smooth movement', bin:'cer', why:'Cerebellum means “little brain”: the balance coach.'},
+  {t:'Controls breathing, heart rate and alertness', bin:'bs', why:'Life support on autopilot.'},
+  {t:'Drives emotions and links them to memory', bin:'lim', why:'The feelings-and-memories department.'}
+];
+const W2BINS = [
+  {id:'ap',h:'Action potential'},{id:'mye',h:'Myelin'},{id:'syn',h:'Synapse'},{id:'nt',h:'Neurotransmitter'},
+  {id:'ref',h:'Reflex arc'},{id:'icp',h:'Intracranial pressure (ICP)'},{id:'mk',h:'Monro-Kellie doctrine'},
+  {id:'foc',h:'Focal effect'},{id:'loc',h:'Level of consciousness (LOC)'},{id:'cus',h:'Cushing’s triad'}
+];
+const WORDS2 = [
+  {t:'The electrical impulse that fires down a neuron', bin:'ap', why:'Sodium starts it; potassium puts it back.'},
+  {t:'Fatty insulation that speeds impulses along the axon', bin:'mye', why:'The plastic insulation on a wire.'},
+  {t:'Tiny gap where the signal passes to the next cell', bin:'syn', why:'Syn- means together: where neurons connect.'},
+  {t:'Chemical messenger released into the gap between cells', bin:'nt', why:'Neuro- (nerve) + transmit (send).'},
+  {t:'Fast loop through the spinal cord that doesn’t wait for the brain', bin:'ref', why:'The hot stove: the cord makes the call.'},
+  {t:'Pressure inside the skull', bin:'icp', why:'Intra- (within) + cranial (skull).'},
+  {t:'If one skull content goes up, another must go down', bin:'mk', why:'Three in a box: brain, blood, CSF.'},
+  {t:'A deficit tied to the job of the damaged area', bin:'foc', why:'One focus point: location tells the story.'},
+  {t:'How alert and aware a person is', bin:'loc', why:'The first light on the dashboard to flicker.'},
+  {t:'Widened pulse pressure, slow pulse and irregular breathing', bin:'cus', why:'Pressure up, pulse down, breathing all around.'}
+];
+const QUIZ = [
+  {q:'Which layer of the meninges is the tough outermost layer?', o:['Pia mater','Arachnoid mater','Dura mater','Subarachnoid space'], a:2,
+   why:'The dura mater is the thick outer layer of the meninges, lying just inside the skull. Its name means “tough mother,” and it’s the sturdy first layer of protection beneath bone.',
+   wf:['The pia mater is the innermost layer: thin and delicate, clinging to the brain’s surface.','The arachnoid is the middle, web-like layer between the dura and the pia.','','This isn’t a membrane. It’s the CSF-filled space beneath the arachnoid.']},
+  {q:'What is a main job of cerebrospinal fluid?', o:['Deliver oxygen to neurons','Cushion the brain and spinal cord','Insulate axons so signals travel faster','Filter toxins out of the blood'], a:1,
+   why:'CSF surrounds the brain and spinal cord like a water cushion. It absorbs shock, lets the brain float so it doesn’t press on its own base, and carries away waste. It is also the first volume the skull can shift out when the brain swells.',
+   wf:['Blood delivers oxygen to neurons; CSF carries very little.','','That’s myelin, the fatty insulation wrapped around axons.','That’s the blood-brain barrier, the tight capillary walls in the brain.']},
+  {q:'Why do many medications have trouble reaching brain tissue?', o:['The skull and meninges block them','Tight brain capillaries keep many substances out','CSF breaks them down before they arrive','The liver removes them before they reach the brain'], a:1,
+   why:'The blood-brain barrier is made of brain capillaries whose cells are sealed tightly together. Small, fat-soluble substances such as oxygen pass easily, but many drugs and toxins can’t cross. That protects neurons, but it also makes some brain infections and tumors harder to treat.',
+   wf:['Medications reach the brain through the blood, not through bone, so the skull and meninges aren’t the barrier.','','CSF doesn’t break down drugs. The barrier is at the capillary wall, before the drug reaches brain tissue.','The liver does break down many drugs, but that affects the whole body. The question asks why brain tissue in particular is hard to reach.']},
+  {q:'A stroke damages the left side of the brain’s motor area. Where is weakness most likely?', o:['Left side of the body','Right side of the body','Both sides of the body','Only the legs'], a:1,
+   why:'Motor pathways cross to the opposite side as they travel down through the brainstem. So the left motor area controls the right side of the body, and a left-sided stroke causes right-sided weakness. The left side also holds the language areas in most people, so aphasia often comes with it.',
+   wf:['That would be true only if the pathways didn’t cross. They do, so the effect shows up on the opposite side.','','One hemisphere controls one side. Both sides are affected when both hemispheres or the brainstem are involved.','The motor area maps the whole opposite side, including face, arm and leg, so weakness isn’t limited to the legs.']},
+  {q:'A client suddenly has trouble with balance and coordination. Which region is most likely involved?', o:['Occipital lobe','Frontal lobe','Cerebellum','Hypothalamus'], a:2,
+   why:'The cerebellum (“little brain”) compares the movement you planned with what your body is actually doing and corrects it. Damage causes an unsteady gait, clumsiness and poor balance (ataxia), even when strength is normal.',
+   wf:['The occipital lobe handles vision. Poor vision can affect balance, but the occipital lobe doesn’t coordinate movement.','The frontal lobe starts voluntary movement. Damage there causes weakness, not mainly a loss of coordination.','','The hypothalamus regulates temperature, thirst, hunger and hormones, not coordination.']},
+  {q:'Which region controls breathing and heart rate?', o:['Brainstem','Frontal lobe','Thalamus','Hypothalamus'], a:0,
+   why:'The medulla in the brainstem holds the centers that set the breathing rhythm and adjust heart rate and blood pressure. That’s why brainstem compression, as in late increased ICP, changes breathing and heart rate, and why brainstem injury is life-threatening.',
+   wf:['','The frontal lobe plans voluntary actions. You can choose to hold your breath, but automatic breathing is run lower down, in the brainstem.','The thalamus relays sensory signals to the cortex; it doesn’t run breathing or heart rate.','The hypothalamus influences the autonomic system and hormones, but the breathing and cardiovascular centers themselves sit in the brainstem.']},
+  {q:'Why is brain tissue injured within minutes when blood flow stops?', o:['Neurons quickly switch to fat for fuel','The brain cannot store oxygen or glucose','CSF pressure drops when flow stops','Neurons are replaced too slowly to keep up'], a:1,
+   why:'Neurons have high energy needs and almost no fuel reserve. When blood flow stops, oxygen and glucose run out within minutes, cells can’t make energy, and the ischemia → injury → necrosis chain from Module 1 begins. That’s why “time is brain.”',
+   wf:['Neurons depend almost entirely on glucose and can’t simply switch to fat in an emergency.','','CSF pressure isn’t what injures tissue here. The problem is the missing oxygen and glucose.','It’s true that brain neurons rarely regenerate, but that explains why damage is permanent, not why injury starts within minutes.']},
+  {q:'Which region is most closely linked to emotion and memory?', o:['Thalamus','Limbic system','Cerebellum','Hypothalamus'], a:1,
+   why:'The limbic system is a ring of structures deep in the brain that generates emotional responses and links them to memories. That’s why a smell or a song can bring back a feeling.',
+   wf:['The thalamus relays incoming sensory signals; it doesn’t generate emotion or store memories.','','The cerebellum coordinates balance and smooth movement.','The hypothalamus works closely with the limbic system and drives the body’s response to emotion, such as a racing heart, but it isn’t the emotion-and-memory center.']},
+  {q:'What does myelin do?', o:['Releases neurotransmitter at the synapse','Speeds impulses along the axon','Receives signals from other cells','Keeps the cell body alive'], a:1,
+   why:'Myelin is fatty insulation wrapped around the axon in segments. The impulse jumps from gap to gap instead of traveling every millimeter, so signals move much faster. When myelin is damaged, as in multiple sclerosis, signals slow down or stop.',
+   wf:['The axon terminals release neurotransmitter, not myelin.','','Dendrites receive signals from other cells.','The cell body, with its nucleus, keeps the neuron alive; myelin only insulates the axon.']},
+  {q:'What three areas does the Glasgow Coma Scale score?', o:['Pulse, blood pressure, breathing','Eye opening, verbal response, motor response','Pupils, reflexes, strength','Orientation, memory, mood'], a:1,
+   why:'The Glasgow Coma Scale describes level of consciousness by scoring three responses: eye opening, verbal response and motor response. A lower score means a more impaired brain, and a falling score is an early warning sign.',
+   wf:['Vital signs matter in neuro checks, but they aren’t part of the GCS.','','Pupils, reflexes and strength are part of a neuro assessment, but they’re recorded separately from the GCS.','Orientation is part of the verbal response score, but memory and mood aren’t GCS categories.']}
+];
+
+/* ---------- Steps ---------- */
+const hook = t => `<details class="hook"><summary><span class="hl">Memory hook</span> <span class="hs">open after you try</span></summary><p>${t}</p></details>`;
+const note = t => FAC ? `<details class="fac"><summary>Faculty note</summary><p>${t}</p></details>` : '';
+function tapParts(root, svg, PARTS, infoSel, ctSel, allSel){
+  const seen=new Set();
+  const open=p=>{ svg.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
+    svg.querySelectorAll(`[data-p="${p}"]:not(.hit):not(text)`).forEach(x=>x.classList.add('on'));
+    const l=svg.querySelector(`[data-lbl="${p}"]`); if(l) l.textContent=PARTS[p][2];
+    $(infoSel,root).innerHTML=`<span class="k">${PARTS[p][0]}</span><span>${PARTS[p][1]}</span>`; seen.add(p);
+    $(ctSel,root).textContent=`${seen.size} of ${Object.keys(PARTS).length} parts found`; };
+  svg.querySelectorAll('[data-p]').forEach(el=>el.addEventListener('click',()=>open(el.dataset.p)));
+  if(allSel) $(allSel,root).onclick=()=>{ Object.keys(PARTS).forEach(p=>{ const l=svg.querySelector(`[data-lbl="${p}"]`); if(l) l.textContent=PARTS[p][2]; seen.add(p); }); $(ctSel,root).textContent=`${seen.size} of ${Object.keys(PARTS).length} parts found`; };
+}
+const steps = [
+ {name:'Command Central’s jobs', html:()=>`
+  <div class="eyebrow">Neuro A&amp;P review</div>
+  <h1>Command Central never shuts down.</h1>
+  <p class="lead">The brain and spinal cord (the central nervous system) run the body, and the nerves (the peripheral nervous system) carry messages in and out. What are Command Central’s jobs?</p>
+  <div class="cards">
+    <button class="reveal" data-open="false"><span class="q">Sense</span><span class="a">Receptors detect changes inside and outside the body and send signals in.</span></button>
+    <button class="reveal" data-open="false"><span class="q">Decide</span><span class="a">The brain and spinal cord interpret the signals and choose a response.</span></button>
+    <button class="reveal" data-open="false"><span class="q">Act</span><span class="a">Motor signals tell muscles and glands what to do.</span></button>
+    <button class="reveal" data-open="false"><span class="q">Run the background</span><span class="a">The autonomic nervous system keeps heart rate, breathing, blood pressure and digestion going without your thinking about it.</span></button>
+  </div>
+  <h3>The peripheral nerves have two divisions: somatic or autonomic?</h3>
+  <div id="s0"></div>
+  ${hook('<strong>AUTO</strong>nomic runs on <strong>AUTO</strong>pilot. <strong>Soma</strong> means body: the somatic system moves the body’s skeletal muscles when <em>you</em> decide.')}
+  <p>When part of Command Central is damaged, one or more of these jobs fails. Hold that thought for class.</p>
+  ${note('Pre-class A&amp;P check for Module 14. Each job returns in class: sensing and acting (motor and sensory deficits in stroke, TBI and SCI), deciding (level of consciousness), running the background (autonomic effects of SCI and increased ICP).')}`,
+  init:root=>{ root.querySelectorAll('.reveal').forEach(b=>b.onclick=()=>b.dataset.open=b.dataset.open==='true'?'false':'true');
+    sorter($('#s0',root),[{id:'som',h:'Somatic',s:'You control it: skeletal muscles'},{id:'auto',h:'Autonomic',s:'Automatic: organs and glands'}], DIV, {why:true,key:'div'}); }},
+
+ {name:'Word match 1', html:()=>`
+  <div class="eyebrow">Key terms</div>
+  <h2>Match each meaning to its term.</h2>
+  <p class="lead">Know the words before the structures. After you check, each answer comes with a memory hook.</p>
+  <div id="w1m"></div>
+  ${note('Structure and organization terms from the worksheet’s first sections. Pairs with the module word wall.')}`,
+  init:root=>sorter($('#w1m',root), W1BINS, WORDS1, {why:true,key:'words1'})},
+
+ {name:'Protecting HQ', html:()=>`
+  <div class="eyebrow">Protection for the brain</div>
+  <h2>Tap each layer, from the scalp in to the brain.</h2>
+  <div class="grid2"><div class="svgbox">${meningesSVG('m1')}</div>
+    <div class="stack"><div class="term" id="mInfo"><span class="k">Tap any layer</span><span>Start at the outside and work in.</span></div><p class="hint" id="mCt"></p>
+    <div class="row"><button class="btn" id="mAll">Label all</button></div></div></div>
+  <div class="cards">
+    <div class="cue-panel"><h3>Cerebrospinal fluid</h3><p>Made in the ventricles deep in the brain, flows around the brain and spinal cord, and drains back into the blood. It cushions the brain and carries away waste.</p></div>
+    <div class="cue-panel"><h3>Blood-brain barrier</h3><p>Capillaries in the brain have tight walls that keep many substances, including many drugs and toxins, out of brain tissue.</p></div>
+  </div>
+  ${hook('Think of a fortress. Under the skull, the meninges go <strong>D-A-P</strong> from outside in: <strong>Dura</strong> is <strong>dura</strong>ble (tough), <strong>Arachn</strong>oid is a spider’s web (arachn- means spider), and <strong>Pia</strong> is petite and pressed right against the brain.')}
+  ${note('Tree level: three meninges, CSF, BBB. Bridges: bleeding above or below the dura in TBI; blocked CSF flow raising ICP; meningitis as inflammation of these layers.')}`,
+  init:root=>{ tapParts(root,$('#m1',root),MPARTS,'#mInfo','#mCt','#mAll'); calm($('#m1',root)); }},
+
+ {name:'The departments', html:()=>`
+  <div class="eyebrow">Functional areas</div>
+  <h2>Tap each region of the brain.</h2>
+  <div class="grid2"><div class="svgbox">${brainSVG('b1')}</div>
+    <div class="stack"><div class="term" id="bInfo"><span class="k">Tap any region</span><span>Four lobes, the cerebellum and the brainstem.</span></div><p class="hint" id="bCt"></p>
+    <div class="row"><button class="btn" id="bAll">Label all</button><button class="btn" id="deepBtn">Show the deep structures</button></div>
+    <div class="stack" id="deep" hidden>${DEEP.map(([k,d])=>`<div class="term"><span class="k">${k}</span><span>${d}</span></div>`).join('')}</div></div></div>
+  <div class="cue-panel"><h3>Left brain, right body</h3><p>Motor and sensory pathways cross over. The left side of the brain controls and feels the right side of the body, and the right side controls the left. Language centers sit on the left side in most people.</p></div>
+  ${hook('<strong>Front</strong>al is the <strong>front</strong> office, where the CEO plans and decides. <strong>P</strong>arietal handles <strong>p</strong>osition and touch. <strong>Temp</strong>oral sits by the <strong>temp</strong>les and ears: hearing. <strong>O</strong>ccipital is for <strong>o</strong>ptics: vision. Cerebellum means “little brain,” the balance coach. The brainstem is life support on autopilot.')}
+  ${note('The crossover is the key to focal effects in class: a left-sided stroke shows up as right-sided weakness and often a language problem. Thalamus and hypothalamus (diencephalon) sit deep and are not visible from the side.')}`,
+  init:root=>{ tapParts(root,$('#b1',root),BPARTS,'#bInfo','#bCt','#bAll'); $('#deepBtn',root).onclick=()=>{ $('#deep',root).hidden=false; }; }},
+
+ {name:'Who does what?', html:()=>`
+  <div class="eyebrow">Match the job to the region</div>
+  <h2>Which lobe handles it?</h2>
+  <div id="s1"></div>
+  <h2>Deeper structures: which one handles it?</h2>
+  <div id="s2"></div>
+  ${hook('The <strong>thalamus</strong> is the switchboard, routing every incoming call. <strong>Hypo-</strong> means below: the <strong>hypo</strong>thalamus sits below the thalamus and runs the thermostat. The <strong>limbic</strong> system is the feelings-and-memories department.')}
+  ${note('Ask students to predict the deficit if each region were damaged: this is the reasoning behind focal signs of stroke and TBI.')}`,
+  init:root=>{ sorter($('#s1',root),[{id:'fr',h:'Frontal'},{id:'pa',h:'Parietal'},{id:'te',h:'Temporal'},{id:'oc',h:'Occipital'}], LOBESORT, {why:true,key:'lobes'});
+    sorter($('#s2',root),[{id:'th',h:'Thalamus'},{id:'hy',h:'Hypothalamus'},{id:'li',h:'Limbic system'},{id:'bs',h:'Brainstem'},{id:'ce',h:'Cerebellum'}], DEEPSORT, {why:true,key:'deep'}); }},
+
+ {name:'Fuel lines', html:()=>`
+  <div class="eyebrow">Blood supply to the brain</div>
+  <h2>Block a vessel. Where does the backup loop help?</h2>
+  <div class="breaks" id="cwb">${Object.entries(CWS).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k==='none'}">${v.t}</button>`).join('')}</div>
+  <div class="grid2"><div class="svgbox">${willisSVG('w1')}</div><div class="cue-panel" id="cwd"></div></div>
+  <p class="hint">Simplified. The arteries feeding the back of the brain aren’t shown. The brain uses a large share of the body’s oxygen and glucose, and it can’t store either one.</p>
+  ${hook('The circle of Willis is a traffic circle. If one road into it closes, traffic still gets around. Past the circle, a closed road has no detour.')}
+  ${note('Autoregulation keeps cerebral blood flow steady across changes in blood pressure, the same idea as the kidney’s afferent arteriole. The middle cerebral artery block previews ischemic and embolic stroke; brief loss of flow that resolves previews TIA.')}`,
+  init:root=>{ const svg=$('#w1',root), mk=svg.querySelector('.marker');
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches && svg.pauseAnimations) svg.pauseAnimations();
+    function show(k){ const s=CWS[k];
+      root.querySelectorAll('#cwb button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k));
+      svg.querySelectorAll('[data-v]').forEach(v=>v.classList.toggle('off', s.off.includes(v.dataset.v)));
+      svg.querySelectorAll('[data-ring]').forEach(v=>v.classList.toggle('reroute', s.ring));
+      svg.querySelectorAll('[data-f]').forEach(g=>g.style.display = s.off.includes(g.dataset.f) ? 'none' : '');
+      ['front','left','right'].forEach(t=>{ svg.querySelector(`[data-t="${t}"]`).classList.toggle('lost', s.lost.includes(t)); const tx=svg.querySelector(`[data-s="${t}"]`); if(tx) tx.textContent=s.lost.includes(t)?'no supply':'supplied'; });
+      if(s.where){ mk.style.display=''; mk.setAttribute('transform',`translate(${s.where[0]} ${s.where[1]})`); } else mk.style.display='none';
+      $('#cwd',root).innerHTML=`<h3>${s.t}</h3><p>${s.d}</p>`; }
+    root.querySelectorAll('#cwb button').forEach(b=>b.onclick=()=>show(b.dataset.k)); show('none'); }},
+
+ {name:'The closed box', html:()=>`
+  <div class="eyebrow">Brain tissue, blood and CSF</div>
+  <h2>Add swelling. How long can the skull make room?</h2>
+  <div class="grid2"><div class="svgbox">${boxSVG()}</div>
+    <div class="panel"><input type="range" id="bxR" min="0" max="3" step="1" value="0" aria-label="Amount of brain swelling">
+      <div class="stops"><span>Normal</span><span>Swelling</span><span>Less room</span><span>No room</span></div><div id="bxD"></div></div></div>
+  ${hook('<strong>Three in a box: Brain, Blood, CSF.</strong> The box can’t stretch, so if one goes up, another must go down. When nothing is left to give, pressure climbs.')}
+  <h3>Up or down?</h3>
+  <div id="u1"></div>
+  ${note('Part 1 foundation for intracranial regulation. Students only need the idea of a fixed box with three contents and limited compensation; no pressure values. Early and late signs of increased ICP are class content.')}`,
+  init:root=>{ const r=$('#bxR',root); const set=()=>{ const s=BOX[r.value]; setBox(root,s); $('#bxD',root).innerHTML=`<h3>${s.t}</h3><p>${s.d}</p>`; }; r.oninput=set; set();
+    updown($('#u1',root), BOXUD, 'box'); }},
+
+ {name:'The messengers', html:()=>`
+  <div class="eyebrow">Neurons</div>
+  <h2>Tap each part of the neuron.</h2>
+  <div class="svgbox">${neuronSVG('n1')}</div>
+  <div class="grid2"><div class="term" id="nInfo"><span class="k">Tap any part</span><span>Follow the signal from left to right.</span></div>
+    <div class="stack"><p class="hint" id="nCt"></p><div class="row"><button class="btn primary" id="nGo">Send a signal</button><button class="btn" id="nAll">Label all</button></div></div></div>
+  <p class="hint">Watch the impulse jump from gap to gap along the myelin, then neurotransmitter cross the synapse to the next cell.</p>
+  ${hook('<strong>D</strong>endrites <strong>d</strong>etect, like antennas. The <strong>a</strong>xon carries the signal <strong>a</strong>way. Myelin is the plastic insulation on a wire: it keeps the signal fast.')}
+  <div class="cue-panel"><h3>Can neurons regrow?</h3><p>Neurons in the brain and spinal cord have very limited ability to repair, so damage there is often permanent. Peripheral nerves can sometimes regrow slowly if the cell body survives.</p></div>
+  ${note('Regeneration is why stroke, TBI and SCI deficits often persist. Demyelination (for example, multiple sclerosis) slows or blocks impulses.')}`,
+  init:root=>{ tapParts(root,$('#n1',root),NPARTS2,'#nInfo','#nCt','#nAll'); $('#nGo',root).onclick=()=>runImpulse($('#n1',root),'n1'); }},
+
+ {name:'Sending a signal', html:()=>`
+  <div class="eyebrow">Conduction and synapses</div>
+  <h2>Put the signal in order, from stimulus to the next cell.</h2>
+  <div id="o1"></div>
+  <div class="cue-panel"><h3>Firing and resetting</h3><p>At rest, a neuron is charged like a small battery. When it fires, sodium rushes in: the action potential. Right behind it, potassium flows out and resets the neuron so it can fire again.</p></div>
+  ${hook('<strong>S</strong>odium <strong>s</strong>tarts it; <strong>p</strong>otassium <strong>p</strong>uts it back.')}
+  <h2>Match each neurotransmitter to its job.</h2>
+  <div id="s4"></div>
+  <p class="hint">Some neurotransmitters excite the next cell; others calm it. Normal brain activity depends on balancing the two.</p>
+  ${hook('<strong>GABA</strong> is the brake. <strong>ACh</strong> is for action (muscles) and “ahh,” rest and digest. <strong>Dopamine</strong>: “do it again” (reward) and smooth moves. <strong>Serotonin</strong>: serenity (mood, sleep, appetite). <strong>Norepinephrine</strong>: “no time, go!”')}
+  ${note('Seizure bridge: a seizure is a burst of excessive, synchronized firing when excitation outweighs inhibition.')}`,
+  init:root=>{ orderer($('#o1',root), SIGNAL, {key:'signal', explain:['Dendrites are the receiving end. A signal from another cell, or a sensory stimulus, starts here.','When the stimulus is strong enough to reach threshold, sodium channels open and sodium floods in. The inside turns positive: the neuron fires.','The electrical change spreads down the axon, jumping from gap to gap along the myelin. Right behind it, potassium flows out to reset the neuron.','The axon terminals are the sending end of the neuron.','Here the electrical signal becomes a chemical one: neurotransmitter is released into the synapse.','The neurotransmitter crosses the gap and locks onto receptors on the next cell, like a key in a lock.','Some neurotransmitters excite the next cell (more likely to fire); others, like GABA, calm it. Too much excitation is the basis of seizures.'], prompt:'Tap each step in order. Wrong taps flash red.'});
+    sorter($('#s4',root),[{id:'ach',h:'Acetylcholine'},{id:'ne',h:'Norepinephrine / epinephrine'},{id:'da',h:'Dopamine'},{id:'se',h:'Serotonin'},{id:'ga',h:'GABA'}], NT, {why:true,key:'nt'}); }},
+
+ {name:'The main cable', html:()=>`
+  <div class="eyebrow">Spinal cord and reflexes</div>
+  <h2>Tap a region to injure the cord there.</h2>
+  <div class="grid2"><div class="svgbox">${spineSVG('sp1')}</div><div class="cue-panel" id="spD"><h3>The spinal cord</h3><p>The main cable between the brain and the body. The moving dots are motor signals heading down. Sensory signals travel up it; motor signals travel down. Spinal nerves branch off at every level. Tap a region to see what an injury there would affect.</p></div></div>
+  <h3>The reflex arc: put it in order</h3>
+  <div id="o2"></div>
+  <p class="hint">Reflexes run through the spinal cord without waiting for the brain, which is why they are so fast. You feel the burn a moment later, once the signal reaches the brain.</p>
+  ${hook('The spinal cord makes the call before headquarters even hears about it. Regions, top to bottom: <strong>C</strong>ervical is the <strong>c</strong>ollar (neck), <strong>T</strong>horacic is the <strong>t</strong>horax (chest), <strong>L</strong>umbar is the <strong>l</strong>ower back, and <strong>S</strong>acral is the <strong>s</strong>eat. The higher the injury, the more the body loses.')}
+  ${note('The level-of-injury idea is the foundation for SCI in class: the higher the injury, the more function is lost. Keep it at region level; specific nerve roots are beyond 216.')}`,
+  init:root=>{ const svg=$('#sp1',root), mk=svg.querySelector('.marker'); calm(svg);
+    const hit=k=>{ const i=SEGS.findIndex(s=>s.k===k), s=SEGS[i];
+      SEGS.forEach((x,j)=>svg.querySelector(`rect[data-s="${x.k}"]`).classList.toggle('lost', j>=i));
+      mk.style.display=''; mk.setAttribute('transform',`translate(110 ${s.y+12})`);
+      const yEnd=s.y+2, len=Math.max(yEnd-70,20); $('#sp1-sig',root).innerHTML = movers('sigd',`M110 70 V${yEnd}`,Math.max(2,Math.round(len/55)),Math.max(1.2,len/75),5); calm(svg);
+      $('#spD',root).innerHTML=`<h3>Injury in the ${s.n.toLowerCase()} region</h3><p>Signals can’t pass the injury, so movement and sensation at and below it are affected:</p><ul>${SEGS.slice(i).flatMap(x=>x.f).map(f=>`<li>${f}</li>`).join('')}</ul>${i<2?'<p>Injuries this high can also disrupt autonomic control of heart rate and blood pressure.</p>':''}`; };
+    svg.querySelectorAll('[data-s]').forEach(el=>el.addEventListener('click',()=>hit(el.dataset.s)));
+    orderer($('#o2',root), REFLEX, {key:'reflex', explain:['Sensory receptors in the skin detect the heat and start a signal.','The sensory neuron carries the signal into the back of the spinal cord.','The spinal cord makes the decision itself without waiting for the brain. That shortcut is why reflexes are so fast.','The motor neuron carries the command out of the front of the cord to the arm muscles.','The muscles pull your hand away. You feel the burn a moment later, once the signal reaches the brain.'], prompt:'Tap each step in order, from stimulus to response.'}); }},
+
+ {name:'Two dispatch modes', html:()=>`
+  <div class="eyebrow">Autonomic nervous system</div>
+  <h2>Fight or flight, or rest and digest?</h2>
+  <div id="s3"></div>
+  ${hook('Gas pedal and brake. <strong>S</strong>ympathetic is the gas: <strong>s</strong>tress, fight or flight. <strong>P</strong>arasympathetic is the brake: <strong>p</strong>eace, rest and digest.')}
+  <div class="cue-panel"><h3>Chemical messengers</h3><p>Sympathetic nerves mainly use norepinephrine (with epinephrine from the adrenal medulla). Parasympathetic nerves, including the vagus nerve, use acetylcholine.</p></div>
+  ${note('Spirals back to the stress module (sympathetic response, adrenal medulla) and forward to pharmacology. SCI above the thoracic level can disrupt sympathetic outflow.')}`,
+  init:root=>sorter($('#s3',root),[{id:'sym',h:'Sympathetic',s:'Fight or flight'},{id:'para',h:'Parasympathetic',s:'Rest and digest'}], ANS, {why:true,key:'ans'})},
+
+ {name:'Word match 2', html:()=>`
+  <div class="eyebrow">Key terms</div>
+  <h2>Signals, pressure and clinical clues: match each meaning to its term.</h2>
+  <p class="lead">These words come up again in the next two steps and in class. After you check, each answer comes with a memory hook.</p>
+  <div id="w2m"></div>
+  ${note('Bridges the A&amp;P review into the manifestations steps that follow.')}`,
+  init:root=>sorter($('#w2m',root), W2BINS, WORDS2, {why:true,key:'words2'})},
+
+ {name:'Neuro clues', html:()=>`
+  <div class="eyebrow">Common manifestations</div>
+  <h2>Location tells the story.</h2>
+  <p class="lead">A <strong>focal effect</strong> is a problem tied to the job of the damaged area. That’s why location matters: damage to the occipital lobe affects vision, and damage to the left motor area causes right-sided weakness.</p>
+  <h3>Left or right hemisphere?</h3>
+  <div id="s5"></div>
+  ${hook('<strong>L</strong>eft = <strong>L</strong>anguage and <strong>L</strong>ogic. Each side runs the <em>opposite</em> side of the body.')}
+  <h3>Which type of aphasia?</h3>
+  <div id="s6"></div>
+  ${hook('<strong>Broca’s</strong> = <strong>bro</strong>ken speech: knows what to say, can’t get it out. <strong>Wernicke’s</strong> = <strong>w</strong>ordy but <strong>w</strong>rong: fluent words that don’t make sense. <strong>Global</strong> = both.')}
+  <div class="cards">
+    <div class="cue-panel"><h3>Level of consciousness (LOC)</h3><p>How alert and aware a person is. A change in LOC suggests the brain isn’t getting what it needs or is being compressed, and it’s often the earliest sign that something is wrong.</p></div>
+    <div class="cue-panel"><h3>Glasgow Coma Scale</h3><p>A standard way to describe LOC. It scores three things: eye opening, verbal response and motor response. A lower score means a more impaired brain.</p></div>
+  </div>
+  ${hook('LOC is the first light on the dashboard to flicker. GCS checks <strong>E</strong>yes, <strong>V</strong>oice and <strong>M</strong>oves.')}
+  ${note('Matches the “Clues from the Nervous System” section of the Check Your Knowledge worksheet. GCS stays at the three categories; no scoring numbers.')}`,
+  init:root=>{ sorter($('#s5',root),[{id:'L',h:'Left hemisphere'},{id:'R',h:'Right hemisphere'}], HEMI, {why:true,key:'hemi'});
+    sorter($('#s6',root),[{id:'exp',h:'Expressive',s:'Broca’s area'},{id:'rec',h:'Receptive',s:'Wernicke’s area'},{id:'glo',h:'Global',s:'Both'}], APH, {why:true,key:'aph'}); }},
+
+ {name:'Pressure warning signs', html:()=>`
+  <div class="eyebrow">Increased intracranial pressure</div>
+  <h2>Early warning or late emergency?</h2>
+  <p class="lead">When the closed box runs out of room, pressure rises and the brain gets less blood. Early signs are subtle; late signs mean the brainstem is being squeezed.</p>
+  <div id="s7"></div>
+  <div class="cue-panel"><h3>Cushing’s triad</h3><p>A last-ditch reflex. Blood pressure climbs to force blood into the squeezed brain, while pressure on the brainstem slows the heart and disrupts the breathing center. It signals a true emergency.</p></div>
+  ${hook('Cushing’s triad: <strong>pressure up, pulse down, breathing all around</strong> (irregular).')}
+  ${note('Matches the “Pressure and Pathophysiology” section of the worksheet and the podcast’s description of Cushing’s reflex. Describe vital-sign changes qualitatively; no values.')}`,
+  init:root=>sorter($('#s7',root),[{id:'early',h:'Early sign'},{id:'late',h:'Late sign'}], ICP, {why:true,key:'icp'})},
+
+ {name:'Check yourself', html:()=>`
+  <div class="eyebrow">Quick check</div>
+  <h2>Ten questions on how Command Central works.</h2>
+  <div id="q1"></div>
+  ${note('Only the first answer on each item counts toward the score shown.')}`,
+  init:root=>mcq($('#q1',root), QUIZ, 'quiz')},
+
+ {name:'Wrap-up', html:()=>`
+  <div class="eyebrow">Wrap-up</div>
+  <h2>Protect, supply, signal, control.</h2>
+  <p class="lead">In class, we’ll look at what happens when Command Central is damaged: pressure builds in the closed box, blood supply is cut off, signals misfire, or the main cable is injured.</p>
+  <div class="cards">
+    <div class="panel"><label class="pl" for="w1">Which structure would you still struggle to explain to a classmate?</label><textarea id="w1"></textarea></div>
+    <div class="panel"><label class="pl" for="w2">Brain tissue swells inside the closed skull. In your own words, what happens next?</label><textarea id="w2"></textarea></div>
+    <div class="panel"><label class="pl" for="w3">What will you do before class to close your biggest gap?</label><textarea id="w3"></textarea></div>
+  </div>
+  <p class="hint">Nothing you type is sent to Blackboard or your instructor. Your answers appear on the next screen, your summary, which you can print or save as a PDF for later review.</p>
+  ${note('The third prompt is the SRL adjustment step and pairs with the module metacognition worksheet.')}`}
+];
+
+
+/* ---------- Concepts for the summary (feedback only, not a grade) ---------- */
+const SECTIONS=[
+  {keys:['div'], n:DIV.length, step:'Command Central’s jobs', label:'Somatic vs. autonomic', tip:'Ask: do I choose to do this (somatic), or does it happen on autopilot (autonomic)?'},
+  {keys:['words1'], n:WORDS1.length, step:'Word match 1', label:'Key terms: structures and organization', tip:'Redo the match, then read the memory hook that comes with each answer.'},
+  {keys:['lobes','deep'], n:LOBESORT.length+DEEPSORT.length, step:'Who does what?', label:'Who does what in the brain', tip:'Revisit the departments map and its memory hooks. For each job, ask which region would cause that problem if it were damaged.'},
+  {keys:['box'], n:BOXUD.length, step:'The closed box', label:'The closed box: how the skull makes room', tip:'Three in a box: brain, blood, CSF. Say what leaves the skull first, and what happens when nothing is left to move.'},
+  {keys:['signal'], n:SIGNAL.length, step:'Sending a signal', label:'How a neuron sends a signal', tip:'Trace the signal out loud, from the dendrites to the next cell. Sodium starts it; potassium puts it back.'},
+  {keys:['nt'], n:NT.length, step:'Sending a signal', label:'Neurotransmitters and their jobs', tip:'Use the memory hook: GABA is the brake, ACh is action and rest, dopamine is reward and smooth moves.'},
+  {keys:['reflex'], n:REFLEX.length, step:'The main cable', label:'The spinal cord and the reflex arc', tip:'Follow the hot-stove loop: receptor, sensory neuron, spinal cord, motor neuron, muscle.'},
+  {keys:['ans'], n:ANS.length, step:'Two dispatch modes', label:'Sympathetic vs. parasympathetic', tip:'Gas pedal or brake? Picture running from danger versus resting after a meal.'},
+  {keys:['words2'], n:WORDS2.length, step:'Word match 2', label:'Key terms: signals, pressure and clinical clues', tip:'Redo the match, then read the memory hook that comes with each answer.'},
+  {keys:['hemi','aph'], n:HEMI.length+APH.length, step:'Neuro clues', label:'Neuro clues: hemispheres and aphasia', tip:'Left = language and logic. Broca’s = broken speech; Wernicke’s = wordy but wrong.'},
+  {keys:['icp'], n:ICP.length, step:'Pressure warning signs', label:'Early vs. late signs of increased ICP', tip:'LOC changes come first; Cushing’s triad (pressure up, pulse down, breathing all around) comes late.'},
+  {keys:['quiz'], n:QUIZ.length, step:'Check yourself', label:'How Command Central works overall', tip:'Reread the explanation for any question you weren’t sure about.'}
+];
+
+/* ---------- Wrap-up: keep typed answers so they appear on the summary ---------- */
+(()=>{ const wu=steps.find(s=>s.name==='Wrap-up'); if(!wu) return; const prev=wu.init;
+  wu.init=root=>{ if(prev) prev(root); const n=T.notes();
+    root.querySelectorAll('textarea').forEach(t=>{ if(n[t.id]) t.value=n[t.id]; t.addEventListener('input',()=>T.note(t.id,t.value)); }); };
+})();
+
+/* ---------- My summary step ---------- */
+steps.push({name:'My summary', html:()=>{
+  const brand=document.querySelector('.brand');
+  const title=brand.childNodes[0].textContent.trim(), sub=brand.querySelector('small').textContent.trim();
+  const date=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  const rows=SECTIONS.map(s=>{
+    const step=steps.findIndex(x=>x.name===s.step);
+    let tried=0, right=0;
+    s.keys.forEach(k=>{ const res=T.get(k); Object.keys(res).forEach(i=>{ tried++; if(res[i]===1) right++; }); });
+    const status=!tried?'none':(right/tried<0.8?'review':(tried<s.n?'partial':'strong'));
+    return {...s,step,status};
+  });
+  const goBtn=r=>`<button class="btn small noprint" data-go="${r.step}">Go to step ${r.step+1}</button>`;
+  const strong=rows.filter(r=>r.status==='strong');
+  const review=rows.filter(r=>r.status==='review');
+  const unfinished=rows.filter(r=>r.status==='partial'||r.status==='none');
+  const wu=steps.find(s=>s.name==='Wrap-up'); const tmp=document.createElement('div'); if(wu) tmp.innerHTML=wu.html();
+  const notes=T.notes();
+  const refl=[...tmp.querySelectorAll('label.pl')].map(l=>{ const v=(notes[l.htmlFor]||'').trim();
+    return `<div class="refl"><div class="rq">${esc(l.textContent)}</div>${v?`<div class="rt">${esc(v)}</div>`:'<div class="blank">Left blank. Write your answer here.</div>'}</div>`; }).join('');
+  return `
+  <div class="eyebrow">Feedback for you</div>
+  <h2>My summary</h2>
+  <div class="sum-meta"><span>${esc(title)} · ${esc(sub)}</span><span>${date}</span></div>
+  <p class="print-only">Name: ______________________________</p>
+  <p class="lead">Here’s where your understanding looks solid and where to focus before class. This is feedback, not a grade.</p>
+  <p class="hint">Based on your first try in each section. Nothing here is sent to Blackboard or your instructor.</p>
+  <div class="cue-panel noprint"><h3>Save a copy for later review</h3>
+    <p>You can print this page or save it as a PDF to use when you study for class and exams. Your summary clears when you close this activity, so save a copy before you leave.</p>
+    <p>To save a PDF: click <strong>Print or save as PDF</strong>, then in the print window change the printer (destination) to <strong>Save as PDF</strong>.</p>
+    <div class="row"><button class="btn primary" id="sumPrint">Print or save as PDF</button></div></div>
+
+  <section class="sum-box good" aria-labelledby="sumS"><h3 id="sumS">Strengths</h3>
+    ${strong.length?`<ul>${strong.map(r=>`<li><strong>${esc(r.label)}</strong></li>`).join('')}</ul>`
+      :'<p>Your strengths will show up here as you finish each section.</p>'}</section>
+
+  <section class="sum-box gap" aria-labelledby="sumG"><h3 id="sumG">Concepts to review</h3>
+    ${review.length?`<ul>${review.map(r=>`<li><strong>${esc(r.label)}</strong><span class="ans">${esc(r.tip)}</span> ${goBtn(r)}</li>`).join('')}</ul>`
+      :`<p>${rows.some(r=>r.status!=='none')?'Nothing flagged for review. Nice work!':'Work through the activity, then come back here for your feedback.'}</p>`}</section>
+
+  ${unfinished.length?`<section class="sum-box" aria-labelledby="sumU"><h3 id="sumU">Not finished yet</h3>
+    <ul>${unfinished.map(r=>`<li><strong>${esc(r.label)}</strong> ${goBtn(r)}</li>`).join('')}</ul></section>`:''}
+
+  ${refl?`<h3>My reflections</h3>${refl}`:''}
+
+  <div class="row noprint"><button class="btn" id="sumClear">Clear my results and start over</button></div>`;
+ },
+ init:root=>{
+  root.querySelector('#sumPrint').onclick=()=>window.print();
+  root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+  const c=root.querySelector('#sumClear');
+  c.onclick=()=>{ if(c.dataset.confirm){ T.clear(); go(0); } else { c.dataset.confirm='1'; c.textContent='Tap again to clear everything'; } };
+ }});
+
+/* ---------- Shell ---------- */
+let cur=0; const rail=$('#rail');
+rail.innerHTML = steps.map((s,i)=>`<button data-i="${i}"><span class="n">${i+1}</span>${s.name}</button>`).join('');
+rail.querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.i));
+const KEY = FAC ? 'nc-step' : 'nc-step-s';
+function go(i){
+  const old=$('#stage'); old.replaceWith(old.cloneNode(false));
+  cur=Math.max(0,Math.min(steps.length-1,i)); const st=steps[cur]; const el=$('#stage');
+  el.innerHTML=`<section class="step">${st.html()}</section>`; if(st.init) st.init(el);
+  rail.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current', j===cur?'step':'false'));
+  rail.children[cur].scrollIntoView({block:'nearest',inline:'nearest'});
+  $('#back').disabled=cur===0; $('#next').disabled=cur===steps.length-1;
+  $('#count').textContent = `${cur+1} / ${steps.length}`;
+  if (window.scormStep) window.scormStep(cur, steps.length);
+  try{ localStorage.setItem(KEY,String(cur)); }catch(e){}
+}
+$('#back').onclick=()=>go(cur-1); $('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{ if(e.target.closest('textarea,input')) return; if(e.key==='ArrowRight') go(cur+1); if(e.key==='ArrowLeft') go(cur-1); });
+const ft=$('#facToggle');
+if (ft){ const setFac=on=>{ document.getElementById('app').classList.toggle('fac-hidden',!on); ft.setAttribute('aria-pressed',on); ft.textContent='Faculty notes: '+(on?'on':'off'); try{localStorage.setItem('nc-fac',on?'1':'0');}catch(e){} };
+  ft.onclick=()=>setFac(ft.getAttribute('aria-pressed')!=='true'); let f=true; try{ f=localStorage.getItem('nc-fac')!=='0'; }catch(e){} setFac(f); }
+let start=0; try{ start=+(localStorage.getItem(KEY)||0); }catch(e){}
+go(start||0);
+})();
+</script>
+
+<style id="reviewer-feedback-style">
+.reviewer-feedback-link{position:fixed;right:18px;bottom:24px;z-index:40;display:flex;flex-direction:column;gap:2px;padding:12px 16px;background:#302d75;color:#fff!important;border:2px solid #f2e2a3;border-radius:12px;box-shadow:0 4px 18px #24234440;text-decoration:none;font:700 15px/1.4 system-ui,sans-serif}
+.reviewer-feedback-link small{font-size:11px;font-weight:500;color:#fff}
+.reviewer-feedback-link:hover{background:#45438d}.reviewer-feedback-link:focus-visible{outline:3px solid #a84b14;outline-offset:4px}
+body{padding-bottom:100px}
+@media(max-width:600px){.reviewer-feedback-link{right:10px;bottom:12px;padding:10px 12px;font-size:14px}}
+@media print{.reviewer-feedback-link{display:none}}
+</style><a class="reviewer-feedback-link" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=GUsqSzXRDkKLsrHNI4mYzGBD0rUWEWNFvPF-3Q-HW29UNUdWTzY2WlI1NDFJUUVNNE85VUNIN1U4US4u" target="_blank" rel="noopener noreferrer" aria-label="Reviewer Feedback (opens Microsoft Forms in a new tab)"><span>Reviewer Feedback ↗</span><small>For prototype reviewers</small></a></body>
+</html>

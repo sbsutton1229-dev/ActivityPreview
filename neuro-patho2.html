@@ -1,0 +1,1275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Pressure, Impact & the Main Cable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+body{margin:0}[hidden]{display:none!important}img{max-width:100%}
+/* Layout: projector-first stage — step rail on top, one big working panel, Back/Next at the bottom. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#16202b; --muted:#536071; --line:#d3dae3;
+  --artery:#b5382c; --vein:#2d5c9c; --road:#4a525c; --break:#d99a00; --break-ink:#7a5600;
+  --good:#2b7a4b; --good-bg:#e3f2e8; --bad:#b5382c; --bad-bg:#f8e4e1;
+  --house:#fff4dc; --roof:#8a6656; --dim:#c9cdd2; --swell:#cfe0f6;
+  --note-bg:#e6f3ea; --note-ink:#1c5732; --note-line:#9ccbab;
+  --chip:#eef1f5; --sel:#ffe7a3;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --surface:#171f29; --ink:#e7ecf2; --muted:#9ba8b8; --line:#2b3644;
+  --artery:#e0675a; --vein:#6f9ce0; --road:#69727e; --break:#f0b429; --break-ink:#f6cf6a;
+  --good:#5cc489; --good-bg:#16301f; --bad:#ef7a6d; --bad-bg:#3a1c19;
+  --house:#3b3428; --roof:#a8857a; --dim:#3a414b; --swell:#22395a;
+  --note-bg:#14291c; --note-ink:#9fdcb4; --note-line:#2f5a3d;
+  --chip:#222c38; --sel:#5a4a12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --surface:#171f29; --ink:#e7ecf2; --muted:#9ba8b8; --line:#2b3644;
+  --artery:#e0675a; --vein:#6f9ce0; --road:#69727e; --break:#f0b429; --break-ink:#f6cf6a;
+  --good:#5cc489; --good-bg:#16301f; --bad:#ef7a6d; --bad-bg:#3a1c19;
+  --house:#3b3428; --roof:#a8857a; --dim:#3a414b; --swell:#22395a;
+  --note-bg:#14291c; --note-ink:#9fdcb4; --note-line:#2f5a3d;
+  --chip:#222c38; --sel:#5a4a12; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:16px 32px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:16px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px}
+.brand{font-family:var(--display);font-weight:800;font-size:1.35rem;letter-spacing:-.01em}
+.brand small{display:block;font-family:var(--body);font-weight:400;font-size:.9rem;color:var(--muted);letter-spacing:0}
+.tools{display:flex;gap:8px;align-items:center}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:700}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--break);outline-offset:2px}
+
+nav.rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+nav.rail button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.9rem;display:flex;gap:6px;align-items:center;white-space:nowrap}
+nav.rail button .n{font-family:var(--display);font-weight:800;color:var(--muted)}
+nav.rail button[aria-current="step"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.rail button[aria-current="step"] .n{color:var(--bg)}
+
+main.stage{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,32px);min-height:60vh}
+.step{display:flex;flex-direction:column;gap:18px}
+.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;font-weight:700;color:var(--muted)}
+h1,h2{font-family:var(--display);font-weight:800;letter-spacing:-.015em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,5vw,3.4rem)}
+h2{font-size:clamp(1.6rem,3.6vw,2.4rem)}
+h3{font-family:var(--display);font-weight:600;font-size:1.2rem;margin:0}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.2rem;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.svgbox{width:100%;overflow-x:auto}
+.svgbox svg{width:100%;height:auto;display:block;min-width:520px}
+
+.reveal{border:1.5px dashed var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;min-height:110px;justify-content:center;text-align:left;background:transparent}
+.reveal .q{font-weight:700;color:var(--muted)}
+.reveal .a{font-size:1.25rem}
+.reveal[data-open="false"] .a{display:none}
+.reveal[data-open="false"]::after{content:"Tap to reveal";font-size:.85rem;color:var(--muted)}
+.reveal[data-open="true"]{border-style:solid;border-color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+
+.term{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.term .k{font-family:var(--display);font-weight:800;font-size:1.15rem}
+.term.locked{color:var(--muted);border-style:dashed}
+.term.artery .k{color:var(--artery)} .term.vein .k{color:var(--vein)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* svg tokens */
+.road-case{stroke:var(--road);fill:none;stroke-width:30;stroke-linejoin:round}
+.road-art{stroke:var(--artery);fill:none;stroke-width:22;stroke-linejoin:round}
+.road-vein{stroke:var(--vein);fill:none;stroke-width:22;stroke-linejoin:round}
+.road-dash{stroke:var(--surface);fill:none;stroke-width:2;stroke-dasharray:12 10;stroke-linejoin:round}
+.hit{stroke:transparent;fill:none;stroke-width:46;cursor:pointer;pointer-events:stroke}
+.hitfill{fill:transparent;cursor:pointer}
+.heart{fill:var(--artery);stroke:var(--ink);stroke-width:2.5;transition:transform .4s, opacity .4s}
+.heart.weak{opacity:.45}
+.halo{fill:none;stroke:var(--break);stroke-width:5;stroke-dasharray:8 7;opacity:0;transition:opacity .3s}
+.halo.on{opacity:1}
+.box{fill:var(--surface);stroke:var(--ink);stroke-width:2.5}
+.house-wall{fill:var(--house);stroke:var(--ink);stroke-width:1.5;transition:fill .4s}
+.house-roof{fill:var(--roof);stroke:var(--ink);stroke-width:1.5;transition:fill .4s}
+.houses.dim .house-wall,.houses.dim .house-roof{fill:var(--dim)}
+.houses.swell .house-wall{fill:var(--swell)}
+.svg-label{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:17px}
+.svg-sub{fill:var(--muted);font-family:var(--body);font-size:13px;font-style:italic}
+.pod-o{fill:var(--artery);stroke:var(--surface);stroke-width:2}
+.pod-c{fill:var(--vein);stroke:var(--surface);stroke-width:2}
+.marker-x{fill:var(--break);stroke:var(--ink);stroke-width:2.5}
+.marker-line{stroke:var(--ink);stroke-width:3}
+.hot{transition:opacity .2s}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+.breaks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.breaks button{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;text-align:left;font-weight:700}
+.breaks button[aria-pressed="true"]{border-color:var(--break);background:var(--sel)}
+.cue-panel{border-left:6px solid var(--break);background:var(--chip);border-radius:0 12px 12px 0;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.cue-panel .lbl{font-weight:700;text-transform:uppercase;font-size:.78rem;letter-spacing:.07em}
+.cue-panel .down .lbl{color:var(--break-ink)} .cue-panel .up .lbl{color:var(--vein)}
+.cue-panel ul{margin:4px 0 0;padding-left:20px}
+
+/* sorter */
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:1.5px dashed var(--line);border-radius:12px}
+.chip{border:1.5px solid var(--line);background:var(--chip);border-radius:999px;padding:7px 14px;font-size:1rem;text-align:left}
+.chip[aria-pressed="true"]{background:var(--sel);border-color:var(--break)}
+.chip.right{background:var(--good-bg);border-color:var(--good)}
+.chip.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.bin{border:1.5px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:140px;background:var(--bg);cursor:pointer;text-align:left}
+.bin .bh{font-family:var(--display);font-weight:800;font-size:1.05rem}
+.bin .bs{font-size:.88rem;color:var(--muted)}
+.bin .items{display:flex;flex-wrap:wrap;gap:6px}
+.bin.ready{border-color:var(--break);border-style:dashed}
+.hint{color:var(--muted);font-size:.95rem}
+.fb{display:flex;flex-direction:column;gap:6px}
+.fb div{padding:8px 12px;border-radius:8px;background:var(--chip)}
+.fb .ok{background:var(--good-bg)} .fb .no{background:var(--bad-bg)}
+
+/* monitored */
+.mon{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.mcard{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.mcard .what{font-family:var(--display);font-weight:800;font-size:1.1rem}
+.mcard .ctx{color:var(--muted);font-size:.95rem}
+.arrows{display:flex;gap:8px}
+.arrows button{flex:1;border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:6px;font-size:1.35rem;font-weight:700}
+.arrows button.right{background:var(--good-bg);border-color:var(--good)}
+.arrows button.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.mcard .why{font-size:.95rem}
+
+/* timer + slider */
+.timer{font-family:var(--display);font-weight:800;font-size:clamp(3rem,10vw,5.5rem);line-height:1;font-variant-numeric:tabular-nums}
+.panel{border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+input[type=range]{width:100%;accent-color:var(--artery)}
+.stops{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)}
+.cellstate{display:flex;gap:14px;align-items:center}
+.cellstate svg{flex:0 0 auto;width:72px;height:72px}
+.cellstate .t{font-family:var(--display);font-weight:800;font-size:1.3rem}
+
+textarea{width:100%;min-height:80px;font:inherit;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+label.pl{font-weight:700}
+
+/* faculty notes */
+details.fac{border:1.5px solid var(--note-line);background:var(--note-bg);color:var(--note-ink);border-radius:10px;padding:10px 14px}
+details.fac summary{font-weight:700;cursor:pointer}
+details.fac p{margin-top:6px}
+.fac-hidden details.fac{display:none}
+
+footer.nav{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.count{color:var(--muted);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+/* heart house additions */
+.fp .peri{fill:none;stroke:var(--muted);stroke-width:4;stroke-dasharray:10 8}
+.fp .peri.on{stroke:var(--break)}
+.fp .room{fill:var(--bg);transition:fill .3s}
+.fp .room.on{fill:var(--sel)}
+.fp .room.lit-v{fill:var(--swell)} .fp .room.lit-a{fill:var(--bad-bg)}
+.fp .wall{fill:none;stroke:var(--ink);stroke-width:12;stroke-linejoin:round}
+.fp .lvwall{stroke-width:20}
+.fp .walls.on .wall{stroke:var(--artery)}
+.fp .gap{fill:var(--surface)}
+.fp .valve{fill:var(--break);stroke:var(--ink);stroke-width:2}
+.fp .valve.on,.fp .valve.lit-v,.fp .valve.lit-a{fill:var(--good)}
+.fp .arrow-v{stroke:var(--vein);stroke-width:8;fill:none;stroke-linecap:round}
+.fp .arrow-a{stroke:var(--artery);stroke-width:8;fill:none;stroke-linecap:round}
+.fp .arrow-v.lit-v,.fp .arrow-a.lit-a{stroke-width:14}
+.fp .fl,.ecg .fl{fill:var(--muted);font-family:var(--body);font-size:14px}
+.ecg .fl{font-family:var(--display);font-weight:800;font-size:18px;fill:var(--ink)}
+.fp .rl{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:18px;pointer-events:none}
+.fp .wires{display:none}
+.wired .fp .wires{display:inline}
+.fp .wire{fill:var(--dim);stroke:var(--ink);stroke-width:2}
+.fp .wire-l{fill:none;stroke:var(--dim);stroke-width:6;stroke-linecap:round}
+.fp .wire.lit-w{fill:var(--break)} .fp .wire-l.lit-w{stroke:var(--break)}
+.ecgline{fill:none;stroke:var(--artery);stroke-width:3.5;stroke-linejoin:round}
+.ecg svg{min-width:320px;max-width:640px}
+.seq{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:4px;min-height:24px}
+.seq li{font-weight:700}
+.mq{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.mq .qq{font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.opt{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;text-align:left}
+.opt.right{background:var(--good-bg);border-color:var(--good)} .opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+#q2{display:flex;flex-direction:column;gap:12px}
+.flash{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fc{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;min-height:110px;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:6px;text-align:left}
+.fc .ft{font-family:var(--display);font-weight:800;font-size:1.15rem}
+.fc .fd{display:none}
+.fc[aria-pressed="true"]{background:var(--chip);border-color:var(--ink)}
+.fc[aria-pressed="true"] .fd{display:block}
+.chip.wrong{transition:background .2s}
+
+:root{--brain:#efc3cc;--brain-ink:#7d3346;--csf:#cfe6f3}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--brain:#5a3540;--brain-ink:#f0b6c4;--csf:#1f3a4a}}
+:root[data-theme="dark"]{--brain:#5a3540;--brain-ink:#f0b6c4;--csf:#1f3a4a}
+.cue-panel p{max-width:none}
+/* meninges */
+.mn circle[data-p]{cursor:pointer;stroke:var(--ink);stroke-width:1.5;transition:fill .3s}
+.mn .scalp{fill:var(--house)} .mn .skull{fill:var(--chip)} .mn .dura{fill:var(--roof)}
+.mn .arach{fill:var(--muted)} .mn .csf{fill:var(--csf)} .mn .pia{fill:var(--artery)} .mn .brain{fill:var(--brain)}
+.mn circle[data-p].on{fill:var(--sel)}
+.mn .lead{stroke:var(--ink);stroke-width:1.5}
+.mn .ml{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:17px;cursor:pointer}
+/* brain map */
+.bm .lobe{fill:var(--brain);stroke:var(--ink);stroke-width:2.5;cursor:pointer;transition:fill .3s}
+.bm .lobe.on{fill:var(--sel)}
+.bm .bl{fill:var(--brain-ink);font-family:var(--display);font-weight:800;font-size:17px;pointer-events:none}
+.bm .face{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:6 6}
+.bm .fl{fill:var(--muted);font-family:var(--body);font-size:14px}
+/* blood supply */
+.cw .v{fill:none;stroke:var(--artery);stroke-width:12;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s}
+.cw .v.off{stroke:var(--dim);stroke-dasharray:10 8}
+.cw .ring{fill:none;stroke:var(--artery);stroke-width:12;stroke-linejoin:round;transition:stroke .3s}
+.cw .ring.halo{stroke:var(--break)}
+.cw .terr{fill:var(--brain);stroke:var(--ink);stroke-width:2;transition:fill .3s}
+.cw .terr.lost{fill:var(--dim)}
+.cw .tl{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:16px}
+.cw .ts{fill:var(--muted);font-family:var(--body);font-size:13px}
+.cw .vl{fill:var(--ink);font-family:var(--body);font-size:13px}
+/* closed box */
+.box3 .skullbox{fill:none;stroke:var(--ink);stroke-width:10}
+.box3 .t{fill:var(--brain)} .box3 .b{fill:var(--artery)} .box3 .c{fill:var(--csf)}
+.box3 rect{transition:height .4s, y .4s}
+.box3 .xl{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:15px}
+.box3 .gbg{fill:var(--chip);stroke:var(--line)} .box3 .g{fill:var(--good);transition:width .4s, fill .4s}
+.box3 .g.mid{fill:var(--break)} .box3 .g.hi{fill:var(--bad)}
+.box3 .out{stroke:var(--vein);stroke-width:6;fill:none;opacity:0;transition:opacity .3s} .box3 .out.on{opacity:1}
+/* neuron */
+.nr [data-p]{cursor:pointer}
+.nr .dend{fill:none;stroke:var(--brain-ink);stroke-width:5;stroke-linecap:round}
+.nr .soma{fill:var(--brain);stroke:var(--ink);stroke-width:2.5}
+.nr .nuc{fill:var(--brain-ink)}
+.nr .axon{fill:none;stroke:var(--ink);stroke-width:6;stroke-linecap:round}
+.nr .myelin{fill:var(--house);stroke:var(--ink);stroke-width:2}
+.nr .term{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.nr .bulb{fill:var(--break);stroke:var(--ink);stroke-width:1.5}
+.nr .next{fill:none;stroke:var(--muted);stroke-width:12;stroke-linecap:round}
+.nr .gap{fill:transparent}
+.nr .on,.nr .on .dend,.nr .on .myelin{stroke:var(--good)!important}
+.nr .soma.on,.nr .myelin.on{fill:var(--good-bg)}
+.nr .nl{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:16px}
+/* spine */
+.sp .seg{stroke:var(--ink);stroke-width:2;cursor:pointer;transition:fill .3s, opacity .3s}
+.sp .s-c{fill:#7fb3d5} .sp .s-t{fill:#8fc79a} .sp .s-l{fill:#e5c07b} .sp .s-s{fill:#d99a9a}
+.sp .seg.lost{opacity:.3}
+.sp .cord{stroke:var(--brain-ink);stroke-width:8;fill:none;stroke-linecap:round}
+.sp .brainb{fill:var(--brain);stroke:var(--ink);stroke-width:2.5}
+.sp .sl{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:16px;cursor:pointer}
+.sp .ss{fill:var(--muted);font-family:var(--body);font-size:13px}
+.sp .inj{fill:var(--break);stroke:var(--ink);stroke-width:2.5}
+/* memory hooks */
+.hook{border:1.5px solid var(--line);border-left:6px solid var(--vein);background:var(--surface);border-radius:0 12px 12px 0;padding:12px 16px;display:flex;flex-direction:column;gap:4px}
+.hook summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.hook .hl{font-weight:700;text-transform:uppercase;font-size:.78rem;letter-spacing:.07em;color:var(--vein)}
+.hook .hs{font-size:.88rem;color:var(--muted)}
+.hook[open] .hs{display:none}
+.hook p{max-width:none}
+/* matching: long definitions wrap neatly */
+.pool .chip,.bins .chip{border-radius:12px}
+/* circle of Willis as roads with flow */
+.cw .road-case{stroke-width:21;stroke-linecap:round}
+.cw .road-art{stroke-width:14;stroke-linecap:round;transition:stroke .3s}
+.cw .road-art.off{stroke:var(--dim)}
+.cw .road-art.reroute{stroke:var(--break)}
+.cw .road-dash{stroke-width:1.5;stroke-dasharray:8 7}
+/* motion */
+.csfdot{fill:var(--vein);opacity:.85}
+.nr .imp{fill:var(--break);stroke:var(--ink);stroke-width:2}
+.nr .ntd{fill:var(--good);stroke:var(--ink);stroke-width:1;transition:transform .6s ease-out}
+.nr .ntg.go .ntd{transform:translateX(28px)}
+.nr .next{transition:stroke .3s}
+.nr .next.lit{stroke:var(--good)}
+.sigd{fill:var(--break);stroke:var(--ink);stroke-width:1}
+/* detailed feedback */
+.mq .why.fb ul,.oexp ul{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.mq .why.fb{display:flex;flex-direction:column;gap:6px}
+/* hemispheres */
+.hm .hemi{fill:var(--brain);stroke:var(--ink);stroke-width:2.5;transition:fill .3s}
+.hm .hemi.fire{fill:var(--sel);stroke:var(--break);stroke-width:4}
+.hm .hemi.hit2{fill:var(--bad-bg);stroke:var(--bad);stroke-width:4}
+.hm .side{fill:var(--surface);stroke:var(--ink);stroke-width:2;transition:fill .3s}
+.hm .side.hit2{fill:var(--bad-bg);stroke:var(--bad)}
+.hm .cross{fill:none;stroke:var(--muted);stroke-width:3;stroke-dasharray:7 6;opacity:.25}
+.hm .cross.on{opacity:1;stroke:var(--bad)}
+.hm .spark path{fill:none;stroke:var(--break);stroke-width:5;stroke-linejoin:round}
+.hm .hl2{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:17px}
+.hm .hs2{fill:var(--ink);font-family:var(--body);font-size:14px}
+/* meter */
+.mt .mbg{fill:var(--chip);stroke:var(--line)}
+.mt .mfill{fill:var(--good);transition:width .4s, fill .4s}
+.mt .mfill.fired{fill:var(--bad)}
+.mt .mthr{stroke:var(--ink);stroke-width:4;stroke-dasharray:6 4;transition:all .4s}
+.mt .ml2{fill:var(--ink);font-family:var(--body);font-size:15px;font-weight:700;transition:x .4s}
+.mt .ml2.big{font-family:var(--display);font-size:19px;font-weight:800}
+/* artery */
+.ar .hrt{fill:var(--artery);stroke:var(--ink);stroke-width:2.5}
+.ar .wall{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.ar .lumen{fill:var(--bad-bg)}
+.ar .cell{fill:var(--artery)}
+.ar .tissue{fill:var(--brain);stroke:var(--ink);stroke-width:2.5;transition:fill .4s}
+.ar .tissue.lost{fill:var(--dim)} .ar .tissue.brief{fill:var(--sel)}
+.ar .plaque{fill:#e5c07b;stroke:var(--ink);stroke-width:1.5}
+.ar .clot{fill:#7a1f1f;stroke:var(--ink);stroke-width:1.5}
+.ar .clot.temp{opacity:.55}
+.ar .trail{stroke:#7a1f1f;stroke-width:3;stroke-dasharray:4 10;fill:none}
+.ar .bleed{fill:var(--artery);opacity:.85}
+.ar .tear{fill:none;stroke:var(--ink);stroke-width:3}
+.ar .al{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:16px}
+.ar .hrt + .al{fill:#fff}
+.ar .as{fill:var(--muted);font-family:var(--body);font-size:14px}
+/* coup-contrecoup */
+.cc .skullo{fill:none;stroke:var(--ink);stroke-width:12}
+.cc .brn{fill:var(--brain);stroke:var(--ink);stroke-width:2.5;transition:transform .45s ease}
+.cc .wallx{fill:var(--chip);stroke:var(--ink);stroke-width:2}
+.cc .hitm{fill:var(--bad);opacity:0;transition:opacity .3s}
+.cc .hitm.on{opacity:.85}
+.cc .cl{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:16px}
+.cc .cs{fill:var(--muted);font-family:var(--body);font-size:13px}
+.cc .arrowc{stroke:var(--ink);stroke-width:4;fill:none;marker-end:url(#ah)}
+/* bleeds on meninges diagram */
+.mn .bld{fill:var(--artery);opacity:.9;stroke:var(--ink);stroke-width:1.5}
+/* spine levels */
+.sl5 .seg{stroke:var(--ink);stroke-width:2;cursor:pointer;transition:opacity .3s}
+.sl5 .seg.lost{opacity:.28}
+.sl5 .s1{fill:#7fb3d5} .sl5 .s2{fill:#a5c8e6} .sl5 .s3{fill:#8fc79a} .sl5 .s4{fill:#bfe0c5} .sl5 .s5{fill:#e5c07b}
+.sl5 .lab{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:16px;cursor:pointer}
+.sl5 .sub{fill:var(--muted);font-family:var(--body);font-size:13px}
+.sl5 .cord{stroke:var(--brain-ink);stroke-width:8;fill:none;stroke-linecap:round;pointer-events:none}
+.sl5 .inj{fill:var(--break);stroke:var(--ink);stroke-width:2.5}
+.sl5 .brainb{fill:var(--brain);stroke:var(--ink);stroke-width:2.5}
+.cue-panel ul{margin:4px 0 0;padding-left:20px}
+/* ---------- motion (all collapse to the final state under reduce-motion) ---------- */
+@keyframes szflick{from{opacity:1}to{opacity:.55}}
+.mt .mfill.fired{animation:szflick .35s ease-in-out infinite alternate}
+.hm .hemi.fire{animation:szflick .4s ease-in-out infinite alternate}
+.hm .spark path{animation:szflick .3s steps(2) infinite}
+@keyframes dashflow{to{stroke-dashoffset:-26}}
+.hm .cross.on{animation:dashflow 1s linear infinite}
+.ar .plaque{transform-box:fill-box}
+.ar .pl-t{transform-origin:center top} .ar .pl-b{transform-origin:center bottom}
+@keyframes plaqueGrow{from{transform:scaleY(.15)}}
+.ar .plaque.anim{animation:plaqueGrow 1.6s ease-out}
+@keyframes clotIn{from{opacity:0;transform:scale(.3)}}
+.ar .clot{transform-box:fill-box;transform-origin:center}
+.ar .clot.late.anim{animation:clotIn .6s ease-out 1.6s both}
+@keyframes embTravel{from{transform:translateX(-470px)}}
+.ar #arE.anim{animation:embTravel 1.8s cubic-bezier(.4,0,.8,1)}
+@keyframes tiaClot{0%,100%{opacity:0}25%,65%{opacity:.95}}
+.ar .clot.temp{animation:tiaClot 4.5s ease-in-out infinite}
+@keyframes tiaTissue{0%,100%{fill:var(--brain)}30%,65%{fill:var(--sel)}}
+.ar .tissue.brief{animation:tiaTissue 4.5s ease-in-out infinite}
+.ar .bleed{transform-box:fill-box;transform-origin:center bottom}
+@keyframes bleedGrow{from{transform:scale(.1)}}
+.ar #arB.anim .bleed{animation:bleedGrow 1.1s ease-out}
+.ar #arB.anim .bleed.b2{animation-delay:.35s;animation-fill-mode:both}
+/* bleeds on the layers diagram grow at their own speeds */
+.mn .bld{transform-box:fill-box;transform-origin:center}
+@keyframes bldGrow{from{transform:scale(.05,.3);opacity:.3}}
+.mn .bld.grow{animation:bldGrow 1s ease-out}
+/* ---------- My summary (printable) ---------- */
+.print-only{display:none}
+.sum-meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:.95rem}
+.sum-table{width:100%;border-collapse:collapse;font-size:1rem}
+.sum-table caption{text-align:left;font-weight:700;padding-bottom:6px}
+.sum-table th,.sum-table td{border-bottom:1.5px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.sum-table thead th{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.sum-table tbody th{font-weight:700}
+.sum-table .sub{display:block;font-weight:400;font-size:.88rem;color:var(--muted)}
+.sum-scroll{width:100%;overflow-x:auto}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.88rem;font-weight:700;border:1.5px solid var(--line);background:var(--chip);white-space:nowrap}
+.tag-strong{background:var(--good-bg);border-color:var(--good)}
+.tag-review{background:var(--bad-bg);border-color:var(--bad)}
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.sum-box{border:1.5px solid var(--line);border-left-width:6px;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.sum-box.good{border-left-color:var(--good)} .sum-box.gap{border-left-color:var(--break)}
+.sum-box ul,.miss{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.sum-sec{display:flex;flex-direction:column;gap:8px}
+.sum-sec h4{margin:0;font-family:var(--display);font-weight:600;font-size:1.08rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sum-box .ans{display:block;margin-top:2px}
+.btn.small{padding:4px 10px;font-size:.88rem}
+.refl{border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.refl .rq{font-weight:700}
+.refl .rt{white-space:pre-wrap}
+.refl .blank{color:var(--muted);font-style:italic}
+@media print{
+  :root:not([data-theme="zz"]){--bg:#fff;--surface:#fff;--ink:#000;--muted:#444;--line:#999;--good:#2b7a4b;--good-bg:#e3f2e8;--bad:#b5382c;--bad-bg:#f8e4e1;--break:#b07c00;--chip:#f1f1f1;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  nav.rail,footer.nav,.noprint{display:none!important}
+  .print-only{display:block}
+  .wrap{padding:0;max-width:none;gap:10px}
+  main.stage{border:none;padding:0;min-height:0}
+  .step{gap:12px}
+  h2{font-size:20pt}
+  .tag,.sum-box{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sum-box,.refl,.miss li,.sum-table tr{break-inside:avoid}
+  .sum-sec h4,.step h3{break-after:avoid}
+  .sum-box li{break-inside:avoid}
+  .refl .blank{display:block;min-height:3.5em;border-bottom:1px solid #999;color:transparent}
+}
+@page{margin:14mm}
+</style>
+<script>
+(function(){
+  function findAPI(w){ var n=0; while(w && !w.API && w.parent && w.parent!==w && n<10){ w=w.parent; n++; } return w && w.API ? w.API : null; }
+  var api = findAPI(window) || (window.opener ? findAPI(window.opener) : null);
+  var done = false;
+  if (api) { try { api.LMSInitialize(""); var st = api.LMSGetValue("cmi.core.lesson_status");
+    if (st !== "completed") { api.LMSSetValue("cmi.core.lesson_status","incomplete"); api.LMSCommit(""); } } catch(e){} }
+  window.scormStep = function(i, total){
+    if (!api || done) return;
+    if (i === total - 1) { try { api.LMSSetValue("cmi.core.lesson_status","completed"); api.LMSCommit(""); done = true; } catch(e){} }
+  };
+  var finished = false;
+  function finish(){ if (api && !finished) { finished = true; try { api.LMSCommit(""); api.LMSFinish(""); } catch(e){} } }
+  window.addEventListener("pagehide", finish); window.addEventListener("beforeunload", finish);
+})();
+</script>
+</head>
+<body><nav aria-label="Activity navigation" style="padding:10px clamp(16px,4vw,48px);background:#efecfa;border-bottom:1px solid #c7cedc"><a href="./index.html" style="display:inline-block;padding:6px 10px;color:#302d75;font:700 16px/1.5 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px">← Return to home page</a></nav>
+
+<div class="wrap" id="app">
+  <header class="top">
+    <div class="brand">Pressure, Impact &amp; the Main Cable<small>NURS 216 · Module 14 · Neuro Patho 2: ICP, TBI &amp; SCI</small></div>
+    <div class="tools">
+      
+    </div>
+  </header>
+  <nav class="rail" id="rail" aria-label="Activity steps"></nav>
+  <main class="stage" id="stage" aria-live="polite"></main>
+  <footer class="nav">
+    <button class="btn" id="back">← Back</button>
+    <span class="count" id="count"></span>
+    <button class="btn primary" id="next">Next →</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const FAC = false;
+
+/* ---------- Results tracker: first try only, kept in this browser tab, never sent anywhere ---------- */
+const T = (()=>{
+  const SK = 'np2-results';
+  let d = {r:{}, n:{}};
+  try{ const s = JSON.parse(sessionStorage.getItem(SK)||'null'); if(s && s.r && s.n) d = s; }catch(e){}
+  const save = ()=>{ try{ sessionStorage.setItem(SK, JSON.stringify(d)); }catch(e){} };
+  return {
+    rec(sec,i,v){ if(!sec) return; const s = d.r[sec] || (d.r[sec]={}); if(!(i in s)){ s[i]=v; save(); } },
+    get:sec=>d.r[sec]||{},
+    note(id,v){ d.n[id]=v; save(); },
+    notes:()=>d.n,
+    clear(){ d={r:{},n:{}}; save(); }
+  };
+})();
+
+/* ---------- Sorter ---------- */
+function sortWhy(it,bins,ok){ if(ok) return esc(it.why); const bl=(bins.find(b=>b.id===it.bin)||{h:''}).h; let w=it.why; const lead=w.split(/[.:]/)[0].trim(); if(lead && (lead.toLowerCase().startsWith(bl.toLowerCase().split(' ')[0]))) w=w.slice(w.indexOf(lead)+lead.length).replace(/^[.:]\s*/,''); return 'Belongs in <strong>'+esc(bl)+'</strong>. '+esc(w); }
+function sorter(root, bins, items, opts={}){
+  let sel = null; const place = {};
+  root.innerHTML = `<p class="hint">Tap a card, then tap the box it belongs in. Tap a placed card to move it.</p>
+    <div class="pool" data-bin="pool"></div>
+    <div class="bins">${bins.map(b=>`<div class="bin" role="button" tabindex="0" data-bin="${b.id}"><div><div class="bh">${b.h}</div>${b.s?`<div class="bs">${b.s}</div>`:''}</div><div class="items"></div></div>`).join('')}</div>
+    <div class="row"><button class="btn primary" data-act="check">Check</button><button class="btn" data-act="show">Show answers</button><button class="btn" data-act="reset">Reset</button></div>
+    <div class="fb"></div>`;
+  const shuffled = items.map((it,i)=>({...it,i})).sort(()=>Math.random()-.5);
+  function render(){
+    root.querySelectorAll('[data-bin]').forEach(b=>{ const t = b.dataset.bin==='pool'?b:b.querySelector('.items'); t.innerHTML=''; b.classList.toggle('ready', !!sel && b.dataset.bin!=='pool'); });
+    shuffled.forEach(it=>{
+      const where = place[it.i] || 'pool';
+      const host = where==='pool' ? root.querySelector('[data-bin="pool"]') : root.querySelector(`[data-bin="${where}"] .items`);
+      const c = document.createElement('button'); c.className='chip'; c.textContent=it.t; c.dataset.i=it.i;
+      c.setAttribute('aria-pressed', sel===it.i ? 'true':'false');
+      if (it.state) c.classList.add(it.state);
+      c.addEventListener('click', e=>{ e.stopPropagation(); sel = sel===it.i?null:it.i; clearMarks(); render(); });
+      host.appendChild(c);
+    });
+  }
+  function clearMarks(){ shuffled.forEach(it=>delete it.state); root.querySelector('.fb').innerHTML=''; }
+  function drop(binId){ if (sel===null) return; if (binId==='pool') delete place[sel]; else place[sel]=binId; sel=null; render(); }
+  root.querySelectorAll('[data-bin]').forEach(b=>{
+    b.addEventListener('click', ()=>drop(b.dataset.bin));
+    b.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); drop(b.dataset.bin);} });
+  });
+  root.querySelector('[data-act="check"]').onclick = ()=>{
+    let right=0; const fb=[];
+    shuffled.forEach(it=>{ const p=place[it.i]; if(!p){it.state=null;return;} const ok = p===it.bin; it.state = ok?'right':'wrong'; if(ok) right++; T.rec(opts.key,it.i,ok?1:0);
+      if (opts.why) fb.push(`<div class="${ok?'ok':'no'}"><strong>${ok?'✓':'✗'} ${esc(it.t)}:</strong> ${sortWhy(it,bins,ok)}</div>`); });
+    const placed = Object.keys(place).length;
+    root.querySelector('.fb').innerHTML = `<div><strong>${right} of ${items.length} correct</strong>${placed<items.length?` · ${items.length-placed} still unplaced`:''}</div>` + fb.join('');
+    sel=null; render();
+  };
+  root.querySelector('[data-act="show"]').onclick = ()=>{ shuffled.forEach(it=>{ T.rec(opts.key,it.i,'s'); place[it.i]=it.bin; }); root.querySelector('[data-act="check"]').onclick(); };
+  root.querySelector('[data-act="reset"]').onclick = ()=>{ for (const k in place) delete place[k]; sel=null; clearMarks(); render(); };
+  render();
+}
+
+
+/* ---------- Order builder ---------- */
+function orderer(root, items, opts={}){
+  let pos=0, misses=0;
+  root.innerHTML = `<p class="hint">${opts.prompt||'Tap the steps in order.'}</p>
+   <ol class="seq"></ol>
+   <div class="pool"></div>
+   <div class="row"><span class="hint ostat"></span><button class="btn" data-act="show">Show answer</button><button class="btn" data-act="reset">Reset</button></div><div class="fb oexp"></div>`;
+  const pool=root.querySelector('.pool'), seq=root.querySelector('.seq'), stat=root.querySelector('.ostat');
+  function build(){
+    pos=0; misses=0; seq.innerHTML=''; pool.innerHTML='';
+    items.map((t,i)=>({t,i})).sort(()=>Math.random()-.5).forEach(o=>{
+      const b=document.createElement('button'); b.className='chip'; b.textContent=o.t;
+      b.onclick=()=>{ if(o.i===pos){ T.rec(opts.key,pos,1); place(o.i,b); } else { T.rec(opts.key,pos,0); misses++; b.classList.add('wrong'); setTimeout(()=>b.classList.remove('wrong'),600); status(); } };
+      pool.appendChild(b);
+    });
+    status(); if(opts.onReset) opts.onReset();
+  }
+  function place(i,b){ const li=document.createElement('li'); li.textContent=items[i]; seq.appendChild(li); if(b) b.remove(); if(opts.onStep) opts.onStep(i); pos++; status(); }
+  function status(){ const ex=root.querySelector('.oexp'); if(ex) ex.innerHTML=(pos===items.length&&opts.explain)?'<div><strong>Why this order</strong></div>'+opts.explain.map((e,i)=>`<div class="ok"><strong>${i+1}. ${esc(items[i])}:</strong> ${esc(e)}</div>`).join(''):''; stat.textContent = pos===items.length ? `Done${misses?` · ${misses} wrong tap${misses>1?'s':''} along the way`:' with no wrong taps'}.` : `${pos} of ${items.length} placed`; }
+  root.querySelector('[data-act="show"]').onclick=()=>{ while(pos<items.length){ T.rec(opts.key,pos,'s'); const b=[...pool.children].find(x=>x.textContent===items[pos]); place(pos,b);} };
+  root.querySelector('[data-act="reset"]').onclick=build;
+  build();
+}
+
+/* ---------- Multiple choice ---------- */
+function mcqFeedback(q,j,ok){ const wf=q.wf||[]; let h=`<div class="${ok?'ok':'no'}"><strong>${ok?'Correct.':'Not quite.'}</strong>${!ok&&wf[j]?' '+wf[j]:''}</div>`; h+=`<div><strong>Why “${q.o[q.a]}” is right:</strong> ${q.why}</div>`; const others=q.o.map((o,k)=>(k!==q.a&&k!==j&&wf[k])?`<li><strong>${o}:</strong> ${wf[k]}</li>`:'').join(''); if(others) h+=`<div><strong>${ok?'Why the other choices don’t fit':'Why the remaining choices don’t fit'}:</strong><ul>${others}</ul></div>`; return h; }
+function mcq(root, qs, key){
+  root.innerHTML = qs.map((q,i)=>`<div class="mq" data-i="${i}"><div class="qq">${i+1}. ${q.q}</div><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}</div><div class="why" hidden></div></div>`).join('') +
+    `<div class="row"><span class="hint" id="mqScore"></span><button class="btn" id="mqReset">Reset</button></div>`;
+  const answered={};
+  function score(){ const n=Object.keys(answered).length, r=Object.values(answered).filter(Boolean).length; root.querySelector('#mqScore').textContent = n?`${r} of ${n} correct on first try`:''; }
+  root.querySelectorAll('.mq').forEach(m=>{ const q=qs[m.dataset.i];
+    m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ const j=+b.dataset.j, ok=j===q.a;
+      if(!(m.dataset.i in answered)) answered[m.dataset.i]=ok; T.rec(key, m.dataset.i, ok?1:0);
+      b.classList.add(ok?'right':'wrong'); if(!ok) m.querySelector(`[data-j="${q.a}"]`).classList.add('right');
+      const w=m.querySelector('.why'); w.hidden=false; w.className='why fb'; w.innerHTML=mcqFeedback(q,j,ok); score(); }); });
+  root.querySelector('#mqReset').onclick=()=>mcq(root,qs,key);
+}
+
+/* ---------- Up / down ---------- */
+function updown(root, list, key){
+  root.innerHTML = `<div class="mon">${list.map((m,i)=>`<div class="mcard" data-i="${i}"><div class="what">${m.w}</div>${m.c?`<div class="ctx">${m.c}</div>`:''}
+    <div class="arrows"><button data-a="up" aria-label="Increases">↑</button><button data-a="down" aria-label="Decreases">↓</button></div><div class="why" hidden></div></div>`).join('')}</div>
+    <div class="row"><button class="btn" data-act="all">Show all answers</button><button class="btn" data-act="reset">Reset</button></div>`;
+  function answer(card,a){ const m=list[card.dataset.i]; T.rec(key, card.dataset.i, a===null?'s':(a===m.a?1:0)); card.querySelectorAll('.arrows button').forEach(b=>{ b.classList.remove('right','wrong'); if(b.dataset.a===m.a) b.classList.add('right'); else if(b.dataset.a===a) b.classList.add('wrong'); });
+    const w=card.querySelector('.why'); w.hidden=false; w.innerHTML=(a===null?'':(a===m.a?'<strong>Correct.</strong> ':'<strong>Not quite.</strong> '))+'<strong>Rationale:</strong> '+m.why; }
+  root.querySelectorAll('.mcard').forEach(c=>c.querySelectorAll('.arrows button').forEach(b=>b.onclick=()=>answer(c,b.dataset.a)));
+  root.querySelector('[data-act="all"]').onclick=()=>root.querySelectorAll('.mcard').forEach(c=>answer(c,null));
+  root.querySelector('[data-act="reset"]').onclick=()=>updown(root,list,key);
+}
+
+
+/* ---------- Motion helpers (respect reduce-motion) ---------- */
+const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function calm(svg){ if(RM && svg && svg.pauseAnimations) svg.pauseAnimations(); }
+function movers(cls, d, n, dur, r){ let s=''; for(let i=0;i<n;i++) s+=`<circle r="${r||5}" class="${cls}"><animateMotion dur="${dur}s" begin="-${(dur/n*i).toFixed(2)}s" repeatCount="indefinite" path="${d}"/></circle>`; return s; }
+
+/* ---------- Meninges (layers protecting the brain) ---------- */
+function meningesSVG(id){
+  const C=[300,520];
+  const bands=[['scalp',418,'scalp'],['skull',400,'skull'],['dura',362,'dura'],['arach',340,'arach'],['csf',330,'csf'],['pia',304,'pia'],['brain',296,'brain']];
+  const at=r=>(C[1]-Math.sqrt(r*r-170*170)).toFixed(1);  // y on each band at x=470
+  const mids={scalp:409,skull:381,dura:351,arach:335,csf:317,pia:300,brain:270};
+  const ly={scalp:120,skull:155,dura:190,arach:225,csf:260,pia:295,brain:330};
+  return `<svg id="${id}" class="mn" viewBox="0 0 760 360" role="img" aria-labelledby="${id}-t">
+  <title id="${id}-t">Cross-section of the layers covering the brain, from outside in: scalp, skull, dura mater, arachnoid mater, subarachnoid space filled with cerebrospinal fluid, pia mater, and brain tissue.</title>
+  ${bands.map(([k,r,cls])=>`<circle class="${cls}" data-p="${k}" cx="${C[0]}" cy="${C[1]}" r="${r}"/>`).join('')}
+  <g class="csfflow" pointer-events="none">${movers('csfdot','M26.4 360 A317 317 0 0 1 573.6 360',9,18,4)}</g>
+  ${Object.keys(mids).map(k=>`<line class="lead" x1="470" y1="${at(mids[k])}" x2="532" y2="${ly[k]-5}"/><text class="ml" data-p="${k}" data-lbl="${k}" x="540" y="${ly[k]}">?</text>`).join('')}
+  </svg>`;
+}
+
+/* ---------- Brain map (side view) ---------- */
+const LOBES = {
+  frontal:'M70 210 C50 140 90 60 190 45 C230 40 260 40 280 45 L270 190 C240 200 200 215 170 235 C130 240 90 235 70 210Z',
+  parietal:'M280 45 C360 45 420 70 450 110 L400 190 C360 195 320 195 270 190Z',
+  occipital:'M450 110 C505 150 524 222 490 264 C466 274 432 272 410 262 L400 190Z',
+  temporal:'M170 235 C200 215 240 200 270 190 L400 190 L410 262 C380 290 330 300 280 295 C230 292 185 275 170 235Z'
+};
+function brainSVG(id){
+  return `<svg id="${id}" class="bm" viewBox="0 0 560 420" role="img" aria-labelledby="${id}-t">
+  <title id="${id}-t">Side view of the brain, face toward the left: frontal lobe at the front, parietal lobe on top toward the back, occipital lobe at the back, temporal lobe on the lower side, cerebellum below the back of the brain, and the brainstem running down to the spinal cord.</title>
+  <path class="lobe" data-p="stem" d="M330 270 C332 320 336 360 332 410 L368 410 C364 360 366 320 372 272Z"/>
+  <path class="lobe" data-p="cereb" d="M360 300 C380 278 450 272 482 268 C512 290 504 342 456 352 C410 358 366 332 360 300Z"/>
+  ${Object.entries(LOBES).map(([k,d])=>`<path class="lobe" data-p="${k}" d="${d}"/>`).join('')}
+  <path class="face" d="M60 120 C30 160 30 230 60 270"/><text class="fl" x="22" y="300">face this way</text>
+  <text class="bl" x="165" y="140" text-anchor="middle" data-lbl="frontal">?</text>
+  <text class="bl" x="355" y="115" text-anchor="middle" data-lbl="parietal">?</text>
+  <text class="bl" x="458" y="212" text-anchor="middle" data-lbl="occipital" style="font-size:15px">?</text>
+  <text class="bl" x="295" y="252" text-anchor="middle" data-lbl="temporal">?</text>
+  <text class="bl" x="432" y="322" text-anchor="middle" data-lbl="cereb">?</text>
+  <text class="bl" x="380" y="392" text-anchor="start" data-lbl="stem">?</text>
+  </svg>`;
+}
+
+/* ---------- Blood supply (simplified circle of Willis) ---------- */
+/* vessels drawn as roads with moving blood cells, like the CV reviews; paths run in the direction of flow */
+const CWV = {
+  lica:['M239 388 V245',4], rica:['M361 388 V245',4], vl:['M276 388 L300 335',2], vr:['M324 388 L300 335',2], bas:['M300 335 V280',2],
+  lb:['M300 280 L239 245',2,1], rb:['M300 280 L361 245',2,1], ls:['M239 245 V175',2,1], rs:['M361 245 V175',2,1], lt:['M239 175 L300 140',2,1], rt:['M361 175 L300 140',2,1],
+  aca:['M300 140 V70',2], lmca:['M239 175 H170',2], rmca:['M361 175 H430',2]
+};
+function cwPods(d,n){ const dur=(n*1.6).toFixed(1); let s=''; for(let i=0;i<n;i++) s+=`<circle r="5.5" class="pod-o"><animateMotion dur="${dur}s" begin="-${(dur/n*i).toFixed(2)}s" repeatCount="indefinite" path="${d}"/></circle>`; return s; }
+function willisSVG(id){
+  const V=Object.entries(CWV);
+  return `<svg id="${id}" class="cw" viewBox="0 0 600 420" role="img" aria-labelledby="${id}-t">
+  <title id="${id}-t">Simplified brain blood supply: two carotid arteries and the basilar artery (formed by the two vertebral arteries) feed a ring of connected arteries, the circle of Willis. Arteries leave the ring to supply the front and both sides of the brain. Moving dots show blood flowing.</title>
+  <rect class="terr" data-t="front" x="215" y="18" width="170" height="52" rx="12"/><text class="tl" x="300" y="49" text-anchor="middle">Front of brain</text>
+  <rect class="terr" data-t="left" x="20" y="148" width="150" height="54" rx="12"/><text class="tl" x="95" y="172" text-anchor="middle">Left side</text><text class="ts" data-s="left" x="95" y="191" text-anchor="middle">supplied</text>
+  <rect class="terr" data-t="right" x="430" y="148" width="150" height="54" rx="12"/><text class="tl" x="505" y="172" text-anchor="middle">Right side</text><text class="ts" data-s="right" x="505" y="191" text-anchor="middle">supplied</text>
+  ${V.map(([k,v])=>`<path class="road-case" d="${v[0]}"/>`).join('')}
+  ${V.map(([k,v])=>`<path class="road-art" data-v="${k}"${v[2]?' data-ring="1"':''} d="${v[0]}"/>`).join('')}
+  ${V.map(([k,v])=>`<path class="road-dash" d="${v[0]}"/>`).join('')}
+  <g class="flow">${V.map(([k,v])=>`<g data-f="${k}">${cwPods(v[0],v[1])}</g>`).join('')}</g>
+  <text class="vl" x="300" y="208" text-anchor="middle">Circle of</text><text class="vl" x="300" y="224" text-anchor="middle">Willis</text>
+  <text class="vl" x="227" y="330" text-anchor="end">Left carotid</text><text class="vl" x="373" y="330">Right carotid</text>
+  <text class="vl" x="300" y="416" text-anchor="middle">Vertebrals → basilar</text>
+  <text class="vl" x="204" y="146" text-anchor="middle">Middle cerebral</text>
+  <g class="marker" style="display:none"><circle class="marker-x" r="18"/><line class="marker-line" x1="-8" y1="-8" x2="8" y2="8"/><line class="marker-line" x1="8" y1="-8" x2="-8" y2="8"/></g>
+  </svg>`;
+}
+const CWS = {
+  none:{t:'Normal flow', where:null, off:[], lost:[], ring:false,
+    d:'Blood from the two carotid arteries and the basilar artery meets in the circle of Willis, then flows out to every part of the brain.'},
+  ica:{t:'Block one carotid (before the circle)', where:[239,300], off:['lica'], lost:[], ring:true,
+    d:'The circle reroutes blood from the other arteries, so every area can still be supplied. This backup loop is why a single blockage before the circle may cause few or no symptoms.'},
+  mca:{t:'Block the left middle cerebral (after the circle)', where:[205,175], off:['lmca'], lost:['left'], ring:false,
+    d:'Past the circle there is no backup. The tissue that artery feeds loses its oxygen and glucose supply within minutes. The location of the blockage decides which functions are lost.'}
+};
+
+/* ---------- Closed box (skull contents) ---------- */
+const BOX = [
+  {t:'Normal', t1:80, b:10, c:10, g:25, gc:'', p:'Steady',
+    d:'The skull is a closed box holding three things: brain tissue, blood and CSF. Their total volume has to stay the same, so if one goes up, another must go down. This is the Monro-Kellie doctrine.'},
+  {t:'Swelling begins', t1:86, b:8, c:6, g:30, gc:'', p:'Steady (compensating)', out:true,
+    d:'Brain tissue swells. To make room, CSF is pushed down into the spinal canal and less blood stays in the veins. Pressure stays steady while there is still room to give.'},
+  {t:'Running out of room', t1:91, b:5, c:4, g:62, gc:'mid', p:'Starting to rise', out:true,
+    d:'There is little CSF or blood left to move out. Pressure starts to rise, and it gets harder for fresh blood to flow into the brain.'},
+  {t:'No room left', t1:95, b:3, c:2, g:92, gc:'hi', p:'Rising fast', out:true,
+    d:'Compensation is used up. Even a small extra volume raises pressure sharply, blood flow to brain tissue drops, and brain tissue can be pushed toward the openings in the skull. We pick this up in class as increased intracranial pressure.'}
+];
+function boxSVG(){
+  return `<svg class="box3" viewBox="0 0 560 300" role="img" aria-label="The skull as a closed box holding brain tissue, blood and cerebrospinal fluid, with a pressure gauge">
+  <rect class="skullbox" x="30" y="20" width="200" height="230" rx="24"/>
+  <rect class="t" id="bxT" x="40" y="30" width="180" height="0"/>
+  <rect class="b" id="bxB" x="40" y="30" width="180" height="0"/>
+  <rect class="c" id="bxC" x="40" y="30" width="180" height="0"/>
+  <path class="out" id="bxOut" d="M130 252 V290"/><g id="bxOutP" style="display:none">${movers('csfdot','M130 236 V292',3,1.6,5)}</g><text class="xl" x="150" y="290">CSF → spinal canal</text>
+  <rect class="t" x="270" y="47" width="16" height="16" rx="3" stroke="var(--ink)"/><text class="xl" x="294" y="60">Brain tissue</text><rect class="b" x="270" y="73" width="16" height="16" rx="3" stroke="var(--ink)"/><text class="xl" x="294" y="86">Blood</text><rect class="c" x="270" y="99" width="16" height="16" rx="3" stroke="var(--ink)"/><text class="xl" x="294" y="112">CSF</text>
+  <text class="xl" x="270" y="170">Pressure inside the skull</text>
+  <rect class="gbg" x="270" y="182" width="260" height="22" rx="11"/><rect class="g" id="bxG" x="270" y="182" width="60" height="22" rx="11"/>
+  <text class="xl" id="bxP" x="270" y="232"></text>
+  </svg>`;
+}
+function setBox(root,s){
+  const H=210, top=30; let y=top;
+  [['bxC',s.c],['bxB',s.b],['bxT',s.t1]].forEach(([id,v])=>{ const r=$('#'+id,root), h=H*v/100; r.setAttribute('y',y); r.setAttribute('height',h); y+=h; });
+  const g=$('#bxG',root); g.setAttribute('width',2.6*s.g); g.setAttribute('class','g '+s.gc);
+  $('#bxP',root).textContent=s.p; $('#bxOut',root).classList.toggle('on',!!s.out); const op=$('#bxOutP',root); if(op) op.style.display=s.out?'':'none'; calm(root.querySelector('.box3'));
+}
+
+/* ---------- Neuron ---------- */
+function neuronSVG(id){
+  return `<svg id="${id}" class="nr" viewBox="0 0 720 260" role="img" aria-labelledby="${id}-t">
+  <title id="${id}-t">A neuron: branching dendrites on the left feed into the cell body; a long axon wrapped in myelin segments runs to the right and ends in axon terminals, separated by a small gap, the synapse, from the next cell.</title>
+  <g data-p="dend"><path class="dend" d="M80 115 L30 70 M80 115 L20 118 M84 150 L28 196 M76 132 L40 150 M110 96 L92 40 M92 40 L70 28 M92 40 L110 22 M30 70 L20 46 M28 196 L16 220"/></g>
+  <circle class="soma" data-p="soma" cx="112" cy="130" r="38"/><circle class="nuc" cx="112" cy="130" r="11" pointer-events="none"/>
+  <path class="axon" data-p="axon" d="M150 130 H572"/>
+  <g data-p="myelin">${[184,272,360,448].map(x=>`<rect class="myelin" x="${x}" y="117" width="72" height="26" rx="12"/>`).join('')}</g>
+  <g data-p="term"><path class="term" d="M572 130 L612 92 M572 130 L616 130 M572 130 L612 168"/>${[[616,90],[620,130],[616,170]].map(([x,y])=>`<circle class="bulb" cx="${x}" cy="${y}" r="9"/>`).join('')}</g>
+  <path class="next" d="M664 58 V202"/>
+  <g class="ntg" id="${id}-nt" style="display:none" pointer-events="none">${[100,118,136,154].map((y,i)=>`<circle class="ntd" cx="${626+(i%2)*4}" cy="${y}" r="4.5"/>`).join('')}</g>
+  <circle class="imp" id="${id}-imp" r="10" cx="30" cy="70" style="display:none" pointer-events="none"/>
+  <rect class="gap" data-p="syn" x="628" y="70" width="30" height="120"/>
+  <text class="nl" x="60" y="245" text-anchor="middle" data-lbl="dend">?</text>
+  <text class="nl" x="118" y="196" text-anchor="middle" data-lbl="soma">?</text>
+  <text class="nl" x="300" y="180" text-anchor="middle" data-lbl="axon">?</text>
+  <text class="nl" x="308" y="100" text-anchor="middle" data-lbl="myelin">?</text>
+  <text class="nl" x="590" y="215" text-anchor="middle" data-lbl="term">?</text>
+  <text class="nl" x="660" y="40" text-anchor="middle" data-lbl="syn">?</text>
+  <g class="hits"><path class="hit" data-p="axon" d="M150 130 H572"/><path class="hit" data-p="dend" d="M80 115 L30 70 M84 150 L28 196 M110 96 L92 40"/><path class="hit" data-p="term" d="M572 130 L612 92 M572 130 L616 130 M572 130 L612 168"/></g>
+  </svg>`;
+}
+
+function runImpulse(svg,id){
+  const imp=svg.querySelector('#'+id+'-imp'), nt=svg.querySelector('#'+id+'-nt'), nx=svg.querySelector('.next');
+  nt.style.display='none'; nt.classList.remove('go'); nx.classList.remove('lit');
+  if(RM){ nt.style.display=''; nt.classList.add('go'); nx.classList.add('lit'); return; }
+  const pts=[[30,70,0],[80,115,450],[112,130,300],[150,130,250],[262,130,170],[350,130,170],[438,130,170],[526,130,170],[572,130,170],[616,130,260]];
+  let i=0; imp.style.display='';
+  const step=()=>{ if(i>=pts.length-1){ imp.style.display='none'; nt.style.display=''; nt.getBBox(); requestAnimationFrame(()=>nt.classList.add('go')); setTimeout(()=>nx.classList.add('lit'),650); return; }
+    const [x0,y0]=pts[i], [x1,y1,d]=pts[i+1]; const t0=performance.now();
+    const f=t=>{ const k=Math.min(1,(t-t0)/d); imp.setAttribute('cx',x0+(x1-x0)*k); imp.setAttribute('cy',y0+(y1-y0)*k); if(k<1) requestAnimationFrame(f); else { i++; step(); } };
+    requestAnimationFrame(f); };
+  imp.setAttribute('cx',30); imp.setAttribute('cy',70); step();
+}
+
+/* ---------- Spinal cord levels ---------- */
+const SEGS = [
+  {k:'c', n:'Cervical (neck)', y:70, h:100, f:['Arms and hands','Breathing muscles, including the diaphragm, if the injury is high in the neck']},
+  {k:'t', n:'Thoracic (chest)', y:170, h:120, f:['Chest and abdominal muscles, trunk control']},
+  {k:'l', n:'Lumbar (lower back)', y:290, h:70, f:['Hips and legs']},
+  {k:'s', n:'Sacral (base of spine)', y:360, h:50, f:['Bowel, bladder and sexual function']}
+];
+function spineSVG(id){
+  return `<svg id="${id}" class="sp" viewBox="0 0 420 430" role="img" aria-labelledby="${id}-t">
+  <title id="${id}-t">The spinal cord running down from the brain through four regions of the spine: cervical, thoracic, lumbar and sacral.</title>
+  <ellipse class="brainb" cx="110" cy="38" rx="70" ry="30"/>
+  ${SEGS.map(s=>`<rect class="seg s-${s.k}" data-s="${s.k}" x="80" y="${s.y}" width="60" height="${s.h}" rx="10"/>
+    <text class="sl" data-s="${s.k}" x="160" y="${s.y+s.h/2}">${s.n.split(' (')[0]}</text><text class="ss" x="160" y="${s.y+s.h/2+18}">(${s.n.split(' (')[1]}</text>`).join('')}
+  <path class="cord" d="M110 66 V400" pointer-events="none"/>
+  <g class="sig" id="${id}-sig" pointer-events="none">${movers('sigd','M110 70 V398',6,4.5,5)}</g>
+  <g class="marker" style="display:none" pointer-events="none"><circle class="inj" r="14"/></g>
+  </svg>`;
+}
+
+
+function tapParts(root, svg, PARTS, infoSel, ctSel, allSel){
+  const seen=new Set();
+  const open=p=>{ svg.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
+    svg.querySelectorAll(`[data-p="${p}"]:not(.hit):not(text)`).forEach(x=>x.classList.add('on'));
+    const l=svg.querySelector(`[data-lbl="${p}"]`); if(l) l.textContent=PARTS[p][2];
+    $(infoSel,root).innerHTML=`<span class="k">${PARTS[p][0]}</span><span>${PARTS[p][1]}</span>`; seen.add(p);
+    $(ctSel,root).textContent=`${seen.size} of ${Object.keys(PARTS).length} parts found`; };
+  svg.querySelectorAll('[data-p]').forEach(el=>el.addEventListener('click',()=>open(el.dataset.p)));
+  if(allSel) $(allSel,root).onclick=()=>{ Object.keys(PARTS).forEach(p=>{ const l=svg.querySelector(`[data-lbl="${p}"]`); if(l) l.textContent=PARTS[p][2]; seen.add(p); }); $(ctSel,root).textContent=`${seen.size} of ${Object.keys(PARTS).length} parts found`; };
+}
+
+
+/* ================= Neuro Patho 2: Pressure, Impact & the Main Cable ================= */
+const hook = t => `<details class="hook"><summary><span class="hl">Memory hook</span> <span class="hs">open after you try</span></summary><p>${t}</p></details>`;
+const note = t => FAC ? `<details class="fac"><summary>Faculty note</summary><p>${t}</p></details>` : '';
+const revealInit = root => root.querySelectorAll('.reveal').forEach(b=>b.onclick=()=>b.dataset.open=b.dataset.open==='true'?'false':'true');
+const reducedMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BOXP = BOX.map((s,i)=> i===3 ? {...s, d:'Compensation is used up. Even a small extra volume raises pressure sharply, blood flow to brain tissue drops, and brain tissue can be pushed toward openings in the skull (herniation).'} : s);
+
+/* ---------- Coup / contrecoup ---------- */
+function impactSVG(id){
+  return `<svg id="${id}" class="cc" viewBox="0 0 560 300" role="img" aria-labelledby="${id}-t">
+  <title id="${id}-t">A head striking a wall: the brain hits the inside of the skull on the impact side (coup), then rebounds and hits the opposite side (contrecoup).</title>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="currentColor"/></marker></defs>
+  <rect class="wallx" x="14" y="20" width="34" height="220" rx="4"/><text class="cs" x="31" y="258" text-anchor="middle">wall</text>
+  <ellipse class="skullo" cx="270" cy="130" rx="150" ry="105"/>
+  <g class="brn" id="${id}-b"><ellipse class="brn" cx="270" cy="130" rx="126" ry="84"/>
+    <path class="shear" id="${id}-sh" d="M200 110 q10 -10 20 0 t20 0 M260 150 q10 -10 20 0 t20 0 M300 100 q10 -10 20 0 t20 0" style="display:none;fill:none;stroke:var(--bad);stroke-width:3"/></g>
+  <ellipse class="hitm" id="${id}-c1" cx="146" cy="130" rx="14" ry="34"/>
+  <ellipse class="hitm" id="${id}-c2" cx="394" cy="130" rx="14" ry="34"/>
+  <text class="cl" x="146" y="262" text-anchor="middle">Coup</text><text class="cs" x="146" y="280" text-anchor="middle">impact side</text>
+  <text class="cl" x="394" y="262" text-anchor="middle">Contrecoup</text><text class="cs" x="394" y="280" text-anchor="middle">opposite side</text>
+  <path class="arrowc" d="M500 130 H432" style="color:var(--ink)"/><text class="cs" x="470" y="112" text-anchor="middle">head moving</text>
+  </svg>`;
+}
+
+/* ---------- Spine: five levels ---------- */
+const LV = [
+  {k:'c14', n:'C1–C4', y:70, h:62, f:['All four limbs affected (quadriplegia)','Breathing muscles, including the diaphragm, lost: may need a ventilator']},
+  {k:'c58', n:'C5–C8', y:132, h:62, f:['All four limbs affected, with some shoulder, arm or hand function','Diaphragm works, but breathing is weaker']},
+  {k:'t16', n:'T1–T6', y:194, h:92, f:['Legs and trunk affected (paraplegia); arms and hands work','At or above T6: risk of autonomic dysreflexia; sympathetic control of blood pressure affected']},
+  {k:'t7l1', n:'T7–L1', y:286, h:84, f:['Legs affected (paraplegia) with better trunk control']},
+  {k:'l2s5', n:'L2–S5', y:370, h:70, f:['Some leg function lost','Bowel, bladder and sexual function affected']}
+];
+function spine5SVG(id){
+  return `<svg id="${id}" class="sl5" viewBox="0 0 440 460" role="img" aria-labelledby="${id}-t">
+  <title id="${id}-t">The spinal cord divided into five injury levels from top to bottom: C1–C4, C5–C8, T1–T6, T7–L1 and L2–S5.</title>
+  <ellipse class="brainb" cx="110" cy="38" rx="70" ry="30"/>
+  ${LV.map((s,i)=>`<rect class="seg s${i+1}" data-l="${s.k}" x="80" y="${s.y}" width="60" height="${s.h}" rx="10"/><text class="lab" data-l="${s.k}" x="160" y="${s.y+s.h/2+6}">${s.n}</text>`).join('')}
+  <path class="cord" d="M110 66 V436"/>
+  <g id="${id}-sig" pointer-events="none">${movers('sigd','M110 70 V434',7,5,5)}</g>
+  <g class="marker" style="display:none" pointer-events="none"><circle class="inj" r="14"/></g>
+  </svg>`;
+}
+
+/* ---------- Bleeds ---------- */
+const BLEEDS = {
+  epi:{t:'Epidural hematoma', loc:'Between the skull and the dura', cause:'Arterial bleeding, usually from a skull fracture', speed:'Fast. Often a brief loss of consciousness, a lucid interval, then rapid decline', fx:'Intense headache, vomiting, a dilated pupil, altered consciousness',
+    shape:'<ellipse class="bld grow" style="animation-duration:.9s" cx="300" cy="164" rx="70" ry="13"/>'},
+  sub:{t:'Subdural hematoma', loc:'Between the dura and the arachnoid', cause:'Venous bleeding from torn veins beneath the dura', speed:'Slower. Hours to days, sometimes longer', fx:'Headache, confusion, weakness, seizures',
+    shape:'<ellipse class="bld grow" style="animation-duration:5s" cx="300" cy="182" rx="150" ry="8"/>'},
+  sah:{t:'Subarachnoid bleed', loc:'Between the arachnoid and the pia, in the CSF space', cause:'Severe head trauma or a ruptured aneurysm', speed:'Sudden', fx:'Sudden severe headache, stiff neck, vision problems, light sensitivity (photophobia)',
+    shape:'<ellipse class="bld grow" style="opacity:.75;animation-duration:1.2s" cx="300" cy="206" rx="180" ry="10"/>'}
+};
+const MLABELS = {scalp:'Scalp',skull:'Skull',dura:'Dura mater',arach:'Arachnoid',csf:'CSF space',pia:'Pia mater',brain:'Brain'};
+
+/* ---------- Data ---------- */
+const W1BINS = [{id:'ed',h:'Cerebral edema'},{id:'hy',h:'Hydrocephalus'},{id:'pa',h:'Papilledema'},{id:'he',h:'Brain herniation'},{id:'cu',h:'Cushing’s triad'},
+  {id:'cn',h:'Concussion'},{id:'ct',h:'Contusion'},{id:'cc',h:'Contrecoup injury'},{id:'da',h:'Diffuse axonal injury'},{id:'hm',h:'Hematoma'}];
+const WORDS1 = [
+  {t:'Swelling of brain tissue from excess fluid', bin:'ed', why:'Edema = swelling; in a closed box, it raises pressure.'},
+  {t:'Excess CSF from blocked flow or poor reabsorption', bin:'hy', why:'Hydro- = water; -cephalus = head.'},
+  {t:'Swelling of the optic disc from high pressure in the skull', bin:'pa', why:'Pressure travels along the optic nerve: an early sign.'},
+  {t:'Brain tissue pushed through an opening in the skull', bin:'he', why:'When the box is full, tissue gets squeezed out.'},
+  {t:'Widened pulse pressure, slow pulse and irregular breathing', bin:'cu', why:'Pressure up, pulse down, breathing all around: a late sign.'},
+  {t:'Temporary disruption of brain function: a mild diffuse injury', bin:'cn', why:'A brief “reboot” of the system.'},
+  {t:'A bruise on the brain tissue', bin:'ct', why:'Contusion = bruise.'},
+  {t:'Injury on the side opposite the impact', bin:'cc', why:'Contre- = opposite: the brain rebounds.'},
+  {t:'Widespread tearing of axons from acceleration and deceleration', bin:'da', why:'Shearing the wiring: coma even when scans look clear.'},
+  {t:'A collection of blood outside the vessels', bin:'hm', why:'Hemat- = blood; -oma = mass.'}
+];
+const COMP = [
+  {t:'Brain tumor', bin:'tis', why:'Adds brain tissue volume.'},
+  {t:'Cerebral edema after a stroke or head injury', bin:'tis', why:'Swollen tissue takes up more room.'},
+  {t:'Swelling from a brain infection', bin:'tis', why:'Inflamed tissue swells.'},
+  {t:'Bleeding inside the skull (hematoma)', bin:'bld', why:'Adds blood volume.'},
+  {t:'Hemorrhagic stroke', bin:'bld', why:'Blood spills into the closed box.'},
+  {t:'Brain blood vessels dilate', bin:'bld', why:'Vasodilation increases blood volume and ICP.'},
+  {t:'Blocked CSF flow (hydrocephalus)', bin:'csf', why:'CSF builds up behind the block.'},
+  {t:'CSF isn’t reabsorbed', bin:'csf', why:'Production continues, so volume rises.'}
+];
+const CYCLE = ['Swelling or bleeding adds volume inside the skull','CSF and blood shift out to make room (compensation)','Compensation runs out and ICP rises','Blood flow into the brain falls','Brain tissue becomes ischemic and swells more','Tissue is pushed toward openings in the skull (herniation)'];
+const SIGNS = [
+  {t:'Headache', bin:'early', why:'Early: pressure stretches the membranes and vessels.'},
+  {t:'Nausea and vomiting, sometimes projectile', bin:'early', why:'Early: pressure on the brainstem’s vomiting center.'},
+  {t:'Restless, confused or drowsy', bin:'early', why:'Early: the cortex is most sensitive to falling perfusion.'},
+  {t:'Papilledema', bin:'early', why:'Early: pressure transmitted along the optic nerve.'},
+  {t:'Slow heart rate (bradycardia)', bin:'late', why:'Late, Cushing’s triad: the brain responds to brainstem compression.'},
+  {t:'Irregular respirations', bin:'late', why:'Late, Cushing’s triad: the breathing center is compressed.'},
+  {t:'Widened pulse pressure', bin:'late', why:'Late, Cushing’s triad: systolic pressure climbs to push blood into the squeezed brain.'},
+  {t:'Fixed and dilated pupils', bin:'late', why:'Late: the oculomotor nerve (CN III) is compressed.'},
+  {t:'Coma', bin:'late', why:'Late: widespread loss of brain function.'},
+  {t:'Decorticate or decerebrate posturing', bin:'late', why:'Late: damaged motor pathways through the brainstem.'}
+];
+const PRISEC = [
+  {t:'Direct impact to the skull', bin:'pri', why:'Primary: damage at the moment of trauma.'},
+  {t:'Coup and contrecoup bruising', bin:'pri', why:'Primary: the brain strikes the skull.'},
+  {t:'Shearing of axons in a sudden stop', bin:'pri', why:'Primary: acceleration and deceleration.'},
+  {t:'Penetrating injury', bin:'pri', why:'Primary: an object enters the skull.'},
+  {t:'Inflammation', bin:'sec', why:'Secondary: a delayed response that adds swelling.'},
+  {t:'Ischemia and hypoxia', bin:'sec', why:'Secondary: neurons starve without oxygen (spiral back to Module 1).'},
+  {t:'Cerebral edema', bin:'sec', why:'Secondary: swelling in the closed box.'},
+  {t:'Increased ICP', bin:'sec', why:'Secondary: pressure cuts off blood flow.'}
+];
+const TBIT = [
+  {t:'Brief confusion, headache and dizziness; full recovery expected', bin:'cn', why:'Concussion: a temporary disruption.'},
+  {t:'Repeated injuries can cause long-term damage', bin:'cn', why:'Concussion: damage adds up.'},
+  {t:'A bruise with bleeding into brain tissue', bin:'ct', why:'Contusion.'},
+  {t:'More serious: changes the brain’s structure', bin:'ct', why:'Contusion vs. concussion: structure vs. temporary function.'},
+  {t:'Coma after a high-speed crash with little bleeding on CT', bin:'da', why:'Diffuse axonal injury: widespread shearing.'},
+  {t:'Widespread tearing of axons', bin:'da', why:'Diffuse axonal injury: disconnects brain regions.'},
+  {t:'Clear fluid (CSF) leaking from the nose or ears', bin:'bf', why:'Basilar skull fracture: an opening at the base of the skull.'},
+  {t:'Raises the risk of meningitis', bin:'bf', why:'Basilar skull fracture: a route for bacteria to reach the meninges.'}
+];
+const BLEEDSORT = [
+  {t:'Between the skull and the dura', bin:'epi', why:'Epidural: epi- = on top of the dura.'},
+  {t:'Arterial bleeding from a skull fracture', bin:'epi', why:'Epidural: arteries bleed fast.'},
+  {t:'Lucid interval, then rapid decline', bin:'epi', why:'Epidural: “talk, then crash.”'},
+  {t:'Between the dura and the arachnoid', bin:'sub', why:'Subdural: sub- = under the dura.'},
+  {t:'Venous bleeding from torn veins', bin:'sub', why:'Subdural: veins bleed slowly.'},
+  {t:'Symptoms build over hours to days', bin:'sub', why:'Subdural: slow and sneaky.'},
+  {t:'In the CSF space under the arachnoid', bin:'sah', why:'Subarachnoid: blood mixes with CSF.'},
+  {t:'Sudden severe headache and stiff neck', bin:'sah', why:'Subarachnoid: blood irritates the meninges.'},
+  {t:'Can follow a ruptured aneurysm', bin:'sah', why:'Subarachnoid: also a hemorrhagic stroke link.'}
+];
+const W2BINS = [{id:'co',h:'Complete injury'},{id:'in',h:'Incomplete injury'},{id:'ss',h:'Spinal shock'},{id:'ad',h:'Autonomic dysreflexia'},{id:'pa',h:'Paraplegia'},
+  {id:'qu',h:'Quadriplegia (tetraplegia)'},{id:'de',h:'Dermatome'},{id:'fl',h:'Flaccid'},{id:'sp',h:'Spastic'},{id:'tr',h:'Transection'}];
+const WORDS2 = [
+  {t:'Total loss of movement and sensation below the injury', bin:'co', why:'Complete = nothing gets through.'},
+  {t:'Some movement or sensation remains below the injury', bin:'in', why:'Some signals still get past.'},
+  {t:'Temporary loss of all reflexes and function below the injury right after trauma', bin:'ss', why:'The cord goes offline for a while.'},
+  {t:'Sudden, severe hypertension from a stimulus below an injury at or above T6', bin:'ad', why:'The alarm is stuck on.'},
+  {t:'Paralysis of the legs and lower body', bin:'pa', why:'Para- = both legs.'},
+  {t:'Paralysis of all four limbs', bin:'qu', why:'Quad = four.'},
+  {t:'Skin area supplied by one spinal nerve', bin:'de', why:'Derma- = skin: a map for finding the level.'},
+  {t:'Limp, with no muscle tone', bin:'fl', why:'Flaccid = floppy.'},
+  {t:'Stiff, with exaggerated reflexes', bin:'sp', why:'Spinal circuits firing without brain control.'},
+  {t:'A complete cut across the spinal cord', bin:'tr', why:'Trans- = across.'}
+];
+const MECH = [
+  {t:'Head thrown forward in a sudden stop', bin:'fl', why:'Flexion: excessive forward bending.'},
+  {t:'Head-on collision', bin:'fl', why:'Flexion: sudden deceleration.'},
+  {t:'Rear-end collision', bin:'ex', why:'Extension: the neck is forced backward.'},
+  {t:'Older adult falls and hits the chin', bin:'ex', why:'Extension: common in older adults with degenerative changes.'},
+  {t:'Diving into shallow water', bin:'cm', why:'Compression: vertical force along the spine.'},
+  {t:'Landing on the feet from a height', bin:'cm', why:'Compression: force travels up the spine.'},
+  {t:'Vertebra shatters (burst fracture)', bin:'cm', why:'Compression: high impact or weakened bone.'},
+  {t:'Twisting force that tears ligaments', bin:'ro', why:'Rotation.'},
+  {t:'Rollover crash combining twist and bend', bin:'ro', why:'Rotation, often with flexion.'}
+];
+const LEVELSORT = [
+  {t:'Needs a ventilator to breathe', bin:'c14', why:'C1–C4: the diaphragm’s nerve supply is lost.'},
+  {t:'All four limbs affected, some arm movement kept', bin:'c58', why:'C5–C8: shoulders and some arms work.'},
+  {t:'Arms work; at risk for autonomic dysreflexia', bin:'t16', why:'T1–T6: at or above T6.'},
+  {t:'Legs paralyzed, trunk control mostly intact', bin:'t7l1', why:'T7–L1: paraplegia with trunk control.'},
+  {t:'Bowel and bladder affected, some leg function kept', bin:'l2s5', why:'L2–S5: lower lumbar and sacral.'}
+];
+const SHOCK = [
+  {t:'Flaccid paralysis right after the injury', bin:'ss', why:'Spinal shock: the cord goes offline.'},
+  {t:'Reflexes absent below the injury', bin:'ss', why:'Spinal shock.'},
+  {t:'Temporary: days to weeks', bin:'ss', why:'Spinal shock resolves.'},
+  {t:'Ends when reflexes return, often spastic', bin:'ss', why:'Spinal shock is over when spinal circuits restart.'},
+  {t:'Only with injuries at or above T6', bin:'ad', why:'Autonomic dysreflexia.'},
+  {t:'Sudden, severe hypertension', bin:'ad', why:'Autonomic dysreflexia: massive vasoconstriction below the injury.'},
+  {t:'Slow pulse, pounding headache, flushing above the injury', bin:'ad', why:'Autonomic dysreflexia: the brain tries to compensate.'},
+  {t:'Triggered by a full bladder or bowel impaction', bin:'ad', why:'Autonomic dysreflexia: bladder distention is the most common trigger.'}
+];
+const ADCHAIN = ['Something below the injury irritates the body, often a full bladder','Sensory signals travel up the cord but stop at the injury','A massive sympathetic reflex fires below the injury','Blood vessels below the injury clamp down and blood pressure soars','The brain senses the high pressure and slows the heart','Calming signals can’t get past the injury, so pressure stays dangerously high'];
+const CX = [
+  {t:'Pressure injuries', bin:'imm', why:'Immobility plus no sensation of pressure.'},
+  {t:'Deep vein thrombosis (DVT)', bin:'imm', why:'Immobility: blood pools in still legs.'},
+  {t:'Pneumonia', bin:'imm', why:'Immobility and weak breathing muscles.'},
+  {t:'Orthostatic hypotension', bin:'aut', why:'Loss of sympathetic control: vessels can’t tighten when sitting up.'},
+  {t:'Autonomic dysreflexia', bin:'aut', why:'Loss of autonomic regulation.'},
+  {t:'Trouble regulating body temperature', bin:'aut', why:'No sweating or vessel control below the injury.'},
+  {t:'Loss of bladder and bowel control', bin:'aut', why:'Signals to and from these organs are cut off.'}
+];
+const CASES = [
+  {q:'A client with a head injury becomes increasingly drowsy and hard to arouse. What is the best interpretation?', o:['The brainstem has already herniated','Cerebral perfusion is falling as ICP rises','Spinal shock is setting in','A focal seizure is beginning'], a:1,
+   why:'The cortex is the part of the brain most sensitive to falling blood flow. As swelling or bleeding raises ICP, perfusion drops, and the first change is often level of consciousness: restlessness, confusion, then drowsiness. It’s an early warning.',
+   wf:['Herniation is a late event, with signs such as fixed, dilated pupils, posturing and Cushing’s triad. Increasing drowsiness comes earlier.','','Spinal shock follows spinal cord injury and causes flaccid paralysis below the injury, not drowsiness.','A focal seizure starts with abnormal activity in one area, such as twitching. Steadily worsening drowsiness after a head injury points to rising pressure.']},
+  {q:'A teen is knocked out by a baseball, wakes and talks normally, then two hours later rapidly declines with one dilated pupil. Which mechanism fits?', o:['Venous bleeding beneath the dura','Bleeding into the CSF space','Arterial bleeding between the skull and dura','Widespread tearing of axons'], a:2,
+   why:'A blow, often with a skull fracture, tears an artery between the skull and dura. After a brief loss of consciousness, the person may seem fine (the lucid interval) while arterial blood rapidly collects. Pressure then climbs fast, causing rapid decline and a dilated pupil on the same side as the bleed.',
+   wf:['Venous bleeding beneath the dura (subdural) builds slowly over hours to days, not this fast.','Subarachnoid bleeding typically causes a sudden severe headache and stiff neck, not a lucid interval followed by collapse.','','Diffuse axonal injury causes immediate, prolonged unconsciousness, not a lucid interval.']},
+  {q:'An 80-year-old fell a week ago. Family notices increasing confusion and headache. Which mechanism fits?', o:['Fast arterial bleeding above the dura','A temporary clot in a brain artery','Bleeding into the CSF space','Slow venous bleeding beneath the dura'], a:3,
+   why:'In older adults, the veins that cross beneath the dura are stretched and fragile, so a fall can tear them. Venous bleeding is low pressure, so blood collects slowly and symptoms such as headache and confusion can appear days or weeks later.',
+   wf:['Arterial epidural bleeding causes rapid decline within hours, not gradual change over a week.','A TIA causes brief symptoms that resolve; this client is getting steadily worse.','Subarachnoid bleeding usually causes a sudden severe headache and stiff neck.','']},
+  {q:'After a high-speed crash, a client is in a coma, but the CT scan shows little bleeding. What best explains this?', o:['A small epidural bleed','A mild concussion','Widespread shearing of axons','Spinal shock'], a:2,
+   why:'In a high-speed crash, the brain twists and stretches inside the skull, tearing axons throughout the white matter. Brain regions are disconnected from each other, so the person can stay unconscious even when scans show little bleeding.',
+   wf:['An epidural bleed would show on CT and typically follows a lucid interval.','A mild concussion causes brief confusion or loss of consciousness, not a lasting coma.','','Spinal shock affects the body below a spinal cord injury; it doesn’t cause coma.']},
+  {q:'After a head injury, clear fluid drips from a client’s nose. Why is this a concern?', o:['Blood is draining from a subdural bleed','CSF is leaking, opening a route for infection','The sinuses are producing extra mucus','ICP is falling back to normal'], a:1,
+   why:'A basilar skull fracture cracks the base of the skull next to the sinuses and ears. CSF can leak out through the nose or ears, and the opening gives bacteria a path to the meninges, so meningitis is a real risk.',
+   wf:['Blood from a subdural hematoma stays inside the skull; it doesn’t drain as clear fluid from the nose.','','After head trauma, clear drainage should be considered possible CSF, not assumed to be mucus.','A leak doesn’t mean pressure is safely normal. The bigger concern is the open path for infection.']},
+  {q:'A client with a C3 spinal cord injury cannot breathe independently. Why?', o:['The lungs lose their elasticity','The brainstem breathing center is damaged','Spinal shock blocks oxygen delivery','The nerve supply to the diaphragm is cut off'], a:3,
+   why:'The diaphragm is controlled by the phrenic nerve, which comes from C3, C4 and C5. An injury at C3 cuts off the signals the diaphragm needs, so the client can’t breathe without support. “C3, 4, 5 keeps the diaphragm alive.”',
+   wf:['The lungs themselves aren’t injured; the muscle that moves air has lost its nerve supply.','The brainstem still generates the breathing rhythm, but the signal can’t get past the C3 injury to the diaphragm.','Spinal shock causes a temporary loss of reflexes below the injury; it doesn’t block oxygen delivery.','']},
+  {q:'A client with a T4 injury suddenly has a pounding headache, very high blood pressure and a slow pulse. The urinary catheter is kinked. What is happening?', o:['Spinal shock is returning','Increased ICP from a brain bleed','Autonomic dysreflexia triggered by a full bladder','Orthostatic hypotension'], a:2,
+   why:'With an injury at or above T6, a stimulus below the injury (here, a full bladder from a kinked catheter) triggers a massive sympathetic reflex. Vessels below the injury clamp down and blood pressure soars. The brain slows the heart, but its calming signals can’t get past the injury, so pressure stays dangerously high until the trigger is removed.',
+   wf:['Spinal shock occurs right after the injury and causes flaccid paralysis and absent reflexes, not sudden hypertension.','Increased ICP can also cause high blood pressure with a slow pulse, but there’s no head injury here, and the kinked catheter points to a trigger below the spinal injury.','','Orthostatic hypotension is low blood pressure when sitting up, the opposite of this picture.']},
+  {q:'A client with rising ICP develops a slow pulse, irregular breathing and a widening pulse pressure. What do these findings mean?', o:['Early signs of mild swelling','Late signs: the brainstem is being compressed','Signs of spinal shock','Normal recovery after injury'], a:1,
+   why:'Cushing’s triad (widened pulse pressure, slow pulse, irregular breathing) is a late sign of increased ICP. As the brainstem is squeezed, systolic pressure climbs to force blood in, the pulse slows and the breathing center falters. It signals impending herniation, a true emergency.',
+   wf:['Early signs are subtle: headache, vomiting, papilledema and changes in level of consciousness. Vital sign changes like these come late.','','Spinal shock follows spinal cord injury and causes low blood pressure and absent reflexes below the injury.','These changes signal worsening, not recovery.']}
+];
+const QUIZ = [
+  {q:'According to the Monro-Kellie doctrine, what happens when brain tissue swells?', o:['The skull expands to make room','Blood or CSF volume must decrease','CSF production increases','Pressure always stays normal'], a:1,
+   why:'The skull is a rigid box holding brain tissue, blood and CSF. If one increases, another must decrease to keep pressure steady: CSF shifts into the spinal canal and blood volume drops. When that compensation runs out, ICP rises.',
+   wf:['The adult skull is rigid and can’t expand.','','More CSF would add volume and raise pressure. The body shifts CSF out to make room.','Pressure stays normal only while compensation works; once it’s used up, ICP rises quickly.']},
+  {q:'What is usually the earliest sign of increased ICP?', o:['Fixed and dilated pupils','A change in level of consciousness','Irregular respirations','Decerebrate posturing'], a:1,
+   why:'The cortex is the part of the brain most sensitive to falling blood flow, so restlessness, confusion or drowsiness often appear first. Catching that change early is the best chance to intervene.',
+   wf:['Fixed, dilated pupils mean the oculomotor nerve is compressed: a late sign.','','Irregular breathing is part of Cushing’s triad: a late sign.','Posturing means pathways through the brainstem are damaged: a late sign.']},
+  {q:'Which set of findings is Cushing’s triad?', o:['Fever, tachycardia, hypotension','Bradycardia, irregular respirations, widened pulse pressure','Headache, vomiting, papilledema','Tachycardia, rapid breathing, narrow pulse pressure'], a:1,
+   why:'Cushing’s triad is the brain’s last-ditch response to brainstem compression: systolic pressure rises (widening the pulse pressure) to push blood in, the pulse slows and breathing becomes irregular. It’s a late sign of increased ICP.',
+   wf:['Fever, a fast heart rate and low blood pressure suggest infection or shock, not rising ICP.','','These are early signs of increased ICP, not Cushing’s triad.','A fast heart rate and narrow pulse pressure suggest shock or blood loss: the opposite pattern.']},
+  {q:'A pupil becomes fixed and dilated as ICP rises. Why?', o:['The optic nerve is inflamed','The oculomotor nerve (CN III) is compressed','The occipital lobe is damaged','The cerebellum is swelling'], a:1,
+   why:'Cranial nerve III controls pupil constriction. As pressure rises or the temporal lobe shifts (uncal herniation), CN III is compressed, so the pupil on that side dilates and stops reacting to light.',
+   wf:['Pressure on the optic nerve causes papilledema, an early sign; it doesn’t fix and dilate the pupil.','','Occipital damage causes vision loss, but the pupils can still react.','Cerebellar swelling causes coordination problems and can compress the brainstem, but the classic blown pupil comes from CN III compression.']},
+  {q:'Which is a secondary brain injury?', o:['Bruising at the point of impact','Shearing of axons during a crash','Cerebral edema that develops hours later','A penetrating wound'], a:2,
+   why:'Secondary brain injury is the delayed damage after the impact: edema, inflammation, ischemia and rising ICP. It can be worse than the primary injury, but unlike the primary injury, care can help limit it.',
+   wf:['Bruising at impact happens instantly: primary injury.','Axons tear at the moment of acceleration and deceleration: primary injury.','','A penetrating wound is immediate damage: primary injury.']},
+  {q:'What is a contrecoup injury?', o:['Bruising directly under the impact','Injury on the side opposite the impact','A skull fracture at the base of the skull','Bleeding between the skull and dura'], a:1,
+   why:'When the head strikes an object, the brain hits the skull under the impact (coup), then rebounds and strikes the opposite side (contrecoup). One blow can bruise two areas.',
+   wf:['That’s the coup injury.','','That’s a basilar skull fracture.','That’s an epidural hematoma.']},
+  {q:'Why does a subdural hematoma often develop more slowly than an epidural hematoma?', o:['It involves faster arterial bleeding','The dura absorbs the blood','It involves slower venous bleeding','It occurs only in children'], a:2,
+   why:'Subdural hematomas usually come from torn veins beneath the dura. Veins bleed under low pressure, so blood collects gradually and symptoms can take hours, days or longer to appear. Epidural bleeds are arterial and build fast.',
+   wf:['Faster arterial bleeding describes an epidural hematoma, which is why it causes rapid decline.','The dura doesn’t absorb blood; the slow onset comes from low-pressure venous bleeding.','','Subdural hematomas are common in older adults, especially after falls.']},
+  {q:'What defines a complete spinal cord injury?', o:['Some sensation remains below the injury','Total loss of movement and sensation below the injury','Only reflexes are lost','Paralysis of the arms only'], a:1,
+   why:'In a complete injury, no motor or sensory signals pass the injured level, so movement and sensation below it are lost. In an incomplete injury, some signals still get through, so some function remains.',
+   wf:['Remaining sensation below the injury means the injury is incomplete.','','Reflexes are lost in spinal shock, but completeness is about whether movement and sensation pass the injury.','Which limbs are affected depends on the level of the injury, not on whether it’s complete.']},
+  {q:'Why does spinal shock cause flaccid paralysis at first?', o:['Muscles are permanently destroyed','Spinal reflexes become exaggerated','The brain sends extra motor signals','Reflex activity below the injury temporarily stops'], a:3,
+   why:'Right after a severe spinal cord injury, the cord below the injury goes temporarily silent: no reflexes, no tone, flaccid paralysis. It can look like a complete injury even when it isn’t. When reflexes return, often becoming spastic, spinal shock is over.',
+   wf:['The muscles aren’t destroyed; they’ve lost their nerve signals, and the silence is temporary.','Exaggerated reflexes (spasticity) come later, after spinal shock ends.','The problem is that signals can’t get past the injury, not that the brain sends extra signals.','']},
+  {q:'Autonomic dysreflexia occurs with injuries at or above which level?', o:['L2','T12','T6','S2'], a:2,
+   why:'Injuries at or above T6 cut the brain off from the sympathetic nerves that control the large network of blood vessels in the gut. A trigger below the injury can then cause massive vasoconstriction and dangerous hypertension that the brain can’t calm.',
+   wf:['L2 is well below T6, so the brain still controls the gut’s large network of vessels.','T12 is below T6, so the brain can still regulate most of that sympathetic outflow.','','S2 is a sacral level, far below T6.']}
+];
+
+/* ---------- Steps ---------- */
+const steps = [
+ {name:'Pressure, impact, cable', html:()=>`
+  <div class="eyebrow">Neuro patho, part 2</div>
+  <h1>Pressure, impact and the main cable.</h1>
+  <p class="lead">Three ways Command Central gets hurt from the outside in. Tap each card.</p>
+  <div class="cards">
+    <button class="reveal" data-open="false"><span class="q">Pressure: increased ICP</span><span class="a">Something adds volume to the closed box. When compensation runs out, pressure rises and blood flow to the brain falls.</span></button>
+    <button class="reveal" data-open="false"><span class="q">Impact: traumatic brain injury</span><span class="a">An external force alters brain function. The impact does the primary damage; swelling and ischemia add secondary damage over hours to days.</span></button>
+    <button class="reveal" data-open="false"><span class="q">The main cable: spinal cord injury</span><span class="a">Damage to the cord blocks signals at that level. The higher the injury, the more the body loses.</span></button>
+  </div>
+  ${hook('Three in a box: brain, blood, CSF. <strong>Primary</strong> = the punch; <strong>secondary</strong> = the aftermath. The higher the injury, the more you lose.')}
+  ${note('Objectives 1–4 and 14–19. Builds directly on the closed box and spinal cord steps of the Neuro A&amp;P review.')}`, init:revealInit},
+
+ {name:'Word match 1', html:()=>`
+  <div class="eyebrow">Key terms: pressure and brain injury</div>
+  <h2>Match each meaning to its term.</h2>
+  <p class="lead">After you check, each answer comes with a memory hook.</p>
+  <div id="w1m"></div>
+  ${note('ICP and TBI terms from the Patho CheckPoint Section 1 list.')}`,
+  init:root=>sorter($('#w1m',root), W1BINS, WORDS1, {why:true,key:'w1'})},
+
+ {name:'When the box overflows', html:()=>`
+  <div class="eyebrow">Increased intracranial pressure</div>
+  <h2>What’s adding volume to the box?</h2>
+  <div class="grid2"><div class="svgbox">${boxSVG()}</div>
+    <div class="panel"><input type="range" id="bxR" min="0" max="3" step="1" value="0" aria-label="Amount of added volume">
+      <div class="stops"><span>Normal</span><span>Swelling</span><span>Less room</span><span>No room</span></div><div id="bxD"></div></div></div>
+  <h3>Which part of the box increases?</h3>
+  <div id="s1"></div>
+  <h3>Why ICP feeds itself: put the cycle in order</h3>
+  <div id="o1"></div>
+  ${hook('<strong>Three in a box: brain, blood, CSF.</strong> Name the one that’s growing and you’ve named the cause. Less flow → more swelling → less flow: a vicious cycle.')}
+  ${note('Objectives 1–4. Slide 18 (ICP factors) and slide 19 (Monro-Kellie). Patho CheckPoint: conditions that cause increased ICP and its consequences.')}`,
+  init:root=>{ const r=$('#bxR',root); const set=()=>{ const s=BOXP[r.value]; setBox(root,s); $('#bxD',root).innerHTML=`<h3>${s.t}</h3><p>${s.d}</p>`; }; r.oninput=set; set();
+    sorter($('#s1',root),[{id:'tis',h:'Brain tissue'},{id:'bld',h:'Blood'},{id:'csf',h:'CSF'}], COMP, {why:true,key:'comp'});
+    orderer($('#o1',root), CYCLE, {key:'cycle', prompt:'Tap each step in order, from the first added volume to herniation.'}); }},
+
+ {name:'Warning signs', html:()=>`
+  <div class="eyebrow">Signs of increased ICP</div>
+  <h2>Early warning or late emergency?</h2>
+  <div id="s2"></div>
+  <div class="cue-panel"><h3>Herniation: when tissue is squeezed out</h3><ul>
+    <li><strong>Uncal:</strong> the inner temporal lobe slides down and presses the oculomotor nerve, so the pupil on that side dilates and stops reacting.</li>
+    <li><strong>Transtentorial (downward):</strong> the brain is pushed down toward the brainstem.</li>
+    <li><strong>Cerebellar:</strong> the cerebellum is pushed through the opening at the base of the skull, compressing the breathing and heart centers. Often fatal.</li></ul></div>
+  ${hook('LOC is the <strong>first</strong> light on the dashboard to flicker. Cushing’s triad: <strong>pressure up</strong> (widening pulse pressure), <strong>pulse down</strong>, <strong>breathing all around</strong>. Blown pupil = CN III squeezed.')}
+  ${note('Early and late signs follow the Part 2 slides (20–21). Herniation types are from the Patho CheckPoint term list; uncal herniation appears in the Exam 4 application bank.')}`,
+  init:root=>sorter($('#s2',root),[{id:'early',h:'Early sign'},{id:'late',h:'Late sign'}], SIGNS, {why:true,key:'signs'})},
+
+ {name:'The impact', html:()=>`
+  <div class="eyebrow">Traumatic brain injury</div>
+  <h2>Hit the wall. Where is the brain hurt?</h2>
+  <div class="breaks" id="im"><button data-k="hit" aria-pressed="false">Head strikes a wall</button><button data-k="dec" aria-pressed="false">Sudden stop: acceleration–deceleration</button></div>
+  <div class="grid2"><div class="svgbox">${impactSVG('cc1')}</div><div class="cue-panel" id="imD"><h3>Choose an injury</h3><p>Watch where the brain strikes the skull.</p></div></div>
+  <h3>Primary or secondary injury?</h3>
+  <div id="s3"></div>
+  ${hook('<strong>Coup</strong> = the hit; <strong>contre</strong>coup = the <strong>counter</strong>-hit on the opposite side. <strong>Primary</strong> = the punch, done in an instant. <strong>Secondary</strong> = the swelling aftermath, the part care can still limit.')}
+  ${note('Objectives 14–15. Patho CheckPoint TBI questions 1, 3 and 4.')}`,
+  init:root=>{ const b=$('#cc1-b',root), c1=$('#cc1-c1',root), c2=$('#cc1-c2',root), sh=$('#cc1-sh',root); let tm=[];
+    const play=k=>{ tm.forEach(clearTimeout); tm=[]; root.querySelectorAll('#im button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));
+      c1.classList.remove('on'); c2.classList.remove('on'); sh.style.display='none';
+      const mv=(x,t)=>tm.push(setTimeout(()=>{ if(!reducedMotion) b.style.transform=`translateX(${x}px)`; },t));
+      mv(-12,0); tm.push(setTimeout(()=>c1.classList.add('on'),250)); mv(12,500); tm.push(setTimeout(()=>{ c2.classList.add('on'); if(k==='dec') sh.style.display=''; },750)); mv(0,1000);
+      $('#imD',root).innerHTML = k==='hit'
+        ? '<h3>Coup and contrecoup</h3><p>The brain strikes the skull under the impact (coup), then rebounds and strikes the opposite side (contrecoup). Two bruised areas from one blow.</p>'
+        : '<h3>Acceleration–deceleration</h3><p>The head stops but the brain keeps moving. Besides coup and contrecoup bruising, the twisting and stretching shear axons throughout the brain: diffuse axonal injury.</p>'; };
+    root.querySelectorAll('#im button').forEach(x=>x.onclick=()=>play(x.dataset.k));
+    sorter($('#s3',root),[{id:'pri',h:'Primary injury',s:'At the moment of trauma'},{id:'sec',h:'Secondary injury',s:'Hours to days later'}], PRISEC, {why:true,key:'prisec'}); }},
+
+ {name:'Types of brain injury', html:()=>`
+  <div class="eyebrow">Concussion, contusion and more</div>
+  <h2>Match each description to the injury.</h2>
+  <div id="s4"></div>
+  ${hook('<strong>Concussion</strong> = a brief reboot (function). <strong>Contusion</strong> = a bruise (structure). <strong>Diffuse</strong> axonal injury = the wiring is sheared everywhere. <strong>Basilar</strong> fracture = a crack at the base, so watch for leaking CSF.')}
+  ${note('Objectives 15–16. Patho CheckPoint TBI questions 5 and 6; basilar fracture and DAI are in the Exam 4 bank.')}`,
+  init:root=>sorter($('#s4',root),[{id:'cn',h:'Concussion'},{id:'ct',h:'Contusion'},{id:'da',h:'Diffuse axonal injury'},{id:'bf',h:'Basilar skull fracture'}], TBIT, {why:true,key:'tbitype'})},
+
+ {name:'Where’s the bleed?', html:()=>`
+  <div class="eyebrow">Intracranial bleeds</div>
+  <h2>Pick a bleed. Where does the blood collect, and how fast?</h2>
+  <p class="hint">Watch the speed: arterial bleeds fill fast; venous bleeds creep. The blue dots are CSF circulating.</p>
+  <div class="breaks" id="bl">${Object.entries(BLEEDS).map(([k,v])=>`<button data-k="${k}" aria-pressed="false">${v.t}</button>`).join('')}</div>
+  <div class="grid2"><div class="svgbox">${meningesSVG('m1')}</div><div class="cue-panel" id="blD"><h3>Choose a bleed</h3><p>Layers from outside in: skull, dura, arachnoid, CSF space, pia, brain.</p></div></div>
+  <h3>Epidural, subdural or subarachnoid?</h3>
+  <div id="s5"></div>
+  ${hook('Outside in: <strong>Epi</strong>dural sits on the dura; <strong>sub</strong>dural sits under it; <strong>subarachnoid</strong> is in the CSF. Epidural = <strong>express</strong> (arterial, “talk then crash”). Subdural = <strong>slow</strong> (venous, sneaks up). Subarachnoid = worst headache and a stiff neck.')}
+  ${note('Part 2 slide 14 (hematoma table) and the Patho CheckPoint bleed table and question 7.')}`,
+  init:root=>{ const svg=$('#m1',root); calm(svg); Object.entries(MLABELS).forEach(([k,v])=>{ const l=svg.querySelector(`[data-lbl="${k}"]`); if(l) l.textContent=v; });
+    svg.insertAdjacentHTML('beforeend','<g id="bldG"></g>');
+    const show=k=>{ const s=BLEEDS[k]; root.querySelectorAll('#bl button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));
+      svg.querySelector('#bldG').innerHTML=s.shape;
+      $('#blD',root).innerHTML=`<h3>${s.t}</h3><ul><li><strong>Location:</strong> ${s.loc}</li><li><strong>Cause:</strong> ${s.cause}</li><li><strong>Speed of onset:</strong> ${s.speed}</li><li><strong>Key signs:</strong> ${s.fx}</li></ul>`; };
+    root.querySelectorAll('#bl button').forEach(x=>x.onclick=()=>show(x.dataset.k));
+    sorter($('#s5',root),[{id:'epi',h:'Epidural'},{id:'sub',h:'Subdural'},{id:'sah',h:'Subarachnoid'}], BLEEDSORT, {why:true,key:'bleed'}); }},
+
+ {name:'Word match 2', html:()=>`
+  <div class="eyebrow">Key terms: spinal cord injury</div>
+  <h2>Match each meaning to its term.</h2>
+  <p class="lead">These words return in the next four steps. After you check, each answer comes with a memory hook.</p>
+  <div id="w2m"></div>
+  ${note('SCI terms from the Patho CheckPoint Section 1 list.')}`,
+  init:root=>sorter($('#w2m',root), W2BINS, WORDS2, {why:true,key:'w2'})},
+
+ {name:'How the cable gets hurt', html:()=>`
+  <div class="eyebrow">Mechanisms of spinal cord injury</div>
+  <h2>Which force caused it?</h2>
+  <div id="s6"></div>
+  <div class="cards">
+    <div class="cue-panel"><h3>Primary vs. secondary</h3><p>The primary injury is the immediate mechanical damage and is usually irreversible. Secondary injury follows over hours to days: inflammation, ischemia and edema expand the zone of damage.</p></div>
+    <div class="cue-panel"><h3>Why older adults are at risk</h3><p>Degenerative changes and weaker bones mean even a minor fall can injure the cord, often through extension of the neck.</p></div>
+  </div>
+  ${hook('<strong>Flex</strong>ion = forward (sudden stop). <strong>Ext</strong>ension = backward (rear-ended). <strong>Compression</strong> = straight down the spine (diving, landing on the feet). <strong>Rotation</strong> = twisting.')}
+  ${note('Objective 17. Part 2 slides 28–30; Patho CheckPoint SCI questions 1–3.')}`,
+  init:root=>sorter($('#s6',root),[{id:'fl',h:'Flexion'},{id:'ex',h:'Extension'},{id:'cm',h:'Compression'},{id:'ro',h:'Rotation'}], MECH, {why:true,key:'mech'})},
+
+ {name:'Level matters', html:()=>`
+  <div class="eyebrow">Level and completeness of injury</div>
+  <h2>Tap a level to injure the cord there.</h2>
+  <div class="breaks" id="cmpl"><button data-k="c" aria-pressed="true">Complete injury</button><button data-k="i" aria-pressed="false">Incomplete injury</button></div>
+  <div class="grid2"><div class="svgbox">${spine5SVG('sp5')}</div><div class="cue-panel" id="lvD"><h3>Choose a level</h3><p>Everything below the injury depends on signals passing through it. The moving dots are signals heading down the cord.</p></div></div>
+  <h3>Match the finding to the level.</h3>
+  <div id="s7"></div>
+  ${hook('<strong>C3, 4, 5 keeps the diaphragm alive.</strong> <strong>Quad</strong> = four limbs (cervical). <strong>Para</strong> = legs (thoracic and below). <strong>T6 and above</strong> = dysreflexia risk.')}
+  ${note('Objectives 18–19. Levels follow the Patho CheckPoint physiologic impact table (C1–C4, C5–C8, T1–T6, T7–L1, L2–S5).')}`,
+  init:root=>{ const svg=$('#sp5',root), mk=svg.querySelector('.marker'); let comp='c', cur=null; calm(svg);
+    const draw=()=>{ if(cur===null) return; const i=LV.findIndex(s=>s.k===cur), s=LV[i];
+      LV.forEach((x,j)=>svg.querySelector(`rect[data-l="${x.k}"]`).classList.toggle('lost', j>=i));
+      mk.style.display=''; mk.setAttribute('transform',`translate(110 ${s.y+14})`);
+      const yEnd=s.y+4, len=Math.max(yEnd-70,20); $('#sp5-sig',root).innerHTML=movers('sigd',`M110 70 V${yEnd}`,Math.max(2,Math.round(len/55)),Math.max(1.2,len/75),5); calm(svg);
+      $('#lvD',root).innerHTML=`<h3>${comp==='c'?'Complete':'Incomplete'} injury at ${s.n}</h3><ul>${s.f.map(f=>`<li>${f}</li>`).join('')}</ul><p>${comp==='c'?'Complete: no movement or sensation below the level.':'Incomplete: some movement or sensation remains below the level, so the deficits are partial.'} Injuries above the sacral level also disrupt bowel and bladder control.</p>`; };
+    svg.querySelectorAll('[data-l]').forEach(el=>el.addEventListener('click',()=>{ cur=el.dataset.l; draw(); }));
+    root.querySelectorAll('#cmpl button').forEach(x=>x.onclick=()=>{ comp=x.dataset.k; root.querySelectorAll('#cmpl button').forEach(y=>y.setAttribute('aria-pressed',y===x)); draw(); });
+    sorter($('#s7',root), LV.map(s=>({id:s.k,h:s.n})), LEVELSORT, {why:true,key:'level'}); }},
+
+ {name:'Shock or dysreflexia?', html:()=>`
+  <div class="eyebrow">Spinal shock and autonomic dysreflexia</div>
+  <h2>Which one is it?</h2>
+  <div id="s8"></div>
+  <h3>Autonomic dysreflexia: put the chain reaction in order</h3>
+  <div id="o2"></div>
+  ${hook('<strong>Spinal shock</strong> = the cord goes offline: floppy and silent. <strong>Dysreflexia</strong> = the alarm is stuck on below the injury, and the brain’s off switch can’t reach it. <strong>T6 and above.</strong> Check the bladder first.')}
+  ${note('Objective 18. Part 2 slides 34–36; Patho CheckPoint SCI questions 5, 6 and 9. Injuries at or above T6 cut the brain off from the large vascular bed of the gut, so a reflex there can raise blood pressure massively.')}`,
+  init:root=>{ sorter($('#s8',root),[{id:'ss',h:'Spinal shock'},{id:'ad',h:'Autonomic dysreflexia'}], SHOCK, {why:true,key:'shock'});
+    orderer($('#o2',root), ADCHAIN, {key:'adchain', prompt:'Tap each step in order, from the trigger to the dangerous result.'}); }},
+
+ {name:'Complications', html:()=>`
+  <div class="eyebrow">Complications of SCI</div>
+  <h2>From immobility, or from lost autonomic control?</h2>
+  <div id="s9"></div>
+  ${hook('Can’t <strong>move</strong>: skin, clots and lungs. Can’t <strong>regulate</strong>: blood pressure, temperature, bladder and bowel.')}
+  ${note('Part 2 slide 33; Patho CheckPoint SCI question 8.')}`,
+  init:root=>sorter($('#s9',root),[{id:'imm',h:'Immobility'},{id:'aut',h:'Loss of autonomic control'}], CX, {why:true,key:'cx'})},
+
+ {name:'Who’s on the unit?', html:()=>`
+  <div class="eyebrow">Apply it</div>
+  <h2>Eight patients. What’s going on?</h2>
+  <p class="lead">Use the mechanism, not just the name. Each answer explains why.</p>
+  <div id="q0"></div>
+  ${note('Application items modeled on the Exam 4 neuro bank: no lab values, no treatment.')}`,
+  init:root=>mcq($('#q0',root), CASES, 'cases')},
+
+ {name:'Check yourself', html:()=>`
+  <div class="eyebrow">Quick check</div>
+  <h2>Ten questions on pressure, impact and the main cable.</h2>
+  <div id="q1"></div>
+  ${note('Only the first answer on each item counts toward the score shown.')}`,
+  init:root=>mcq($('#q1',root), QUIZ, 'quiz')},
+
+ {name:'Wrap-up', html:()=>`
+  <div class="eyebrow">Wrap-up</div>
+  <h2>Pressure, impact, cable.</h2>
+  <p class="lead">In class, we’ll classify TBI and SCI cases by mechanism and the deficits that follow.</p>
+  <div class="cards">
+    <div class="panel"><label class="pl" for="w1">Brain tissue swells after an injury. Walk through what happens next in the closed box.</label><textarea id="w1"></textarea></div>
+    <div class="panel"><label class="pl" for="w2">How would you tell an epidural bleed from a subdural bleed by timing alone?</label><textarea id="w2"></textarea></div>
+    <div class="panel"><label class="pl" for="w3">What will you do before class to close your biggest gap?</label><textarea id="w3"></textarea></div>
+  </div>
+  <p class="hint">Nothing you type is sent to Blackboard or your instructor. Your answers appear on the next screen, your summary, which you can print or save as a PDF for later review.</p>
+  ${note('The third prompt is the SRL adjustment step and pairs with the Patho CheckPoint.')}`}
+];
+
+
+/* ---------- Concepts for the summary (feedback only, not a grade) ---------- */
+const SECTIONS=[
+  {keys:['w1'], n:WORDS1.length, step:'Word match 1', label:'Key terms: pressure and brain injury', tip:'Redo the match, then read the memory hook that comes with each answer.'},
+  {keys:['comp','cycle'], n:COMP.length+CYCLE.length, step:'When the box overflows', label:'Causes of increased ICP and why it feeds itself', tip:'Three in a box: name the part that’s growing. Then trace the cycle: less flow, more swelling, less flow.'},
+  {keys:['signs'], n:SIGNS.length, step:'Warning signs', label:'Early vs. late signs of increased ICP', tip:'LOC changes come first. Cushing’s triad and a blown pupil come late.'},
+  {keys:['prisec'], n:PRISEC.length, step:'The impact', label:'Primary vs. secondary brain injury', tip:'Primary = the punch; secondary = the swelling aftermath over hours to days.'},
+  {keys:['tbitype'], n:TBIT.length, step:'Types of brain injury', label:'Concussion, contusion, DAI and basilar fracture', tip:'Concussion = function; contusion = structure; DAI = sheared wiring; basilar fracture = watch for leaking CSF.'},
+  {keys:['bleed'], n:BLEEDSORT.length, step:'Where’s the bleed?', label:'Epidural, subdural and subarachnoid bleeds', tip:'Outside in: epi on the dura, sub under it, subarachnoid in the CSF. Express vs. slow.'},
+  {keys:['w2'], n:WORDS2.length, step:'Word match 2', label:'Key terms: spinal cord injury', tip:'Redo the match, then read the memory hook that comes with each answer.'},
+  {keys:['mech'], n:MECH.length, step:'How the cable gets hurt', label:'Mechanisms of spinal cord injury', tip:'Flexion forward, extension backward, compression straight down, rotation twisting.'},
+  {keys:['level'], n:LEVELSORT.length, step:'Level matters', label:'Level of injury and what’s lost', tip:'C3, 4, 5 keeps the diaphragm alive. Quad = cervical; para = thoracic and below. T6 and above = dysreflexia risk.'},
+  {keys:['shock','adchain'], n:SHOCK.length+ADCHAIN.length, step:'Shock or dysreflexia?', label:'Spinal shock vs. autonomic dysreflexia', tip:'Shock = offline and floppy. Dysreflexia = alarm stuck on below the injury; trace the chain from the full bladder.'},
+  {keys:['cx'], n:CX.length, step:'Complications', label:'Complications of spinal cord injury', tip:'Can’t move: skin, clots, lungs. Can’t regulate: blood pressure, temperature, bladder and bowel.'},
+  {keys:['cases'], n:CASES.length, step:'Who’s on the unit?', label:'Applying it to patients', tip:'Reread each explanation and name the mechanism before the diagnosis.'},
+  {keys:['quiz'], n:QUIZ.length, step:'Check yourself', label:'Pressure, impact and the main cable overall', tip:'Reread the explanation for any question you weren’t sure about.'}
+];
+
+/* ---------- Wrap-up: keep typed answers so they appear on the summary ---------- */
+(()=>{ const wu=steps.find(s=>s.name==='Wrap-up'); if(!wu) return; const prev=wu.init;
+  wu.init=root=>{ if(prev) prev(root); const n=T.notes();
+    root.querySelectorAll('textarea').forEach(t=>{ if(n[t.id]) t.value=n[t.id]; t.addEventListener('input',()=>T.note(t.id,t.value)); }); };
+})();
+
+/* ---------- My summary step ---------- */
+steps.push({name:'My summary', html:()=>{
+  const brand=document.querySelector('.brand');
+  const title=brand.childNodes[0].textContent.trim(), sub=brand.querySelector('small').textContent.trim();
+  const date=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  const rows=SECTIONS.map(s=>{
+    const step=steps.findIndex(x=>x.name===s.step);
+    let tried=0, right=0;
+    s.keys.forEach(k=>{ const res=T.get(k); Object.keys(res).forEach(i=>{ tried++; if(res[i]===1) right++; }); });
+    const status=!tried?'none':(right/tried<0.8?'review':(tried<s.n?'partial':'strong'));
+    return {...s,step,status};
+  });
+  const goBtn=r=>`<button class="btn small noprint" data-go="${r.step}">Go to step ${r.step+1}</button>`;
+  const strong=rows.filter(r=>r.status==='strong');
+  const review=rows.filter(r=>r.status==='review');
+  const unfinished=rows.filter(r=>r.status==='partial'||r.status==='none');
+  const wu=steps.find(s=>s.name==='Wrap-up'); const tmp=document.createElement('div'); if(wu) tmp.innerHTML=wu.html();
+  const notes=T.notes();
+  const refl=[...tmp.querySelectorAll('label.pl')].map(l=>{ const v=(notes[l.htmlFor]||'').trim();
+    return `<div class="refl"><div class="rq">${esc(l.textContent)}</div>${v?`<div class="rt">${esc(v)}</div>`:'<div class="blank">Left blank. Write your answer here.</div>'}</div>`; }).join('');
+  return `
+  <div class="eyebrow">Feedback for you</div>
+  <h2>My summary</h2>
+  <div class="sum-meta"><span>${esc(title)} · ${esc(sub)}</span><span>${date}</span></div>
+  <p class="print-only">Name: ______________________________</p>
+  <p class="lead">Here’s where your understanding looks solid and where to focus before class. This is feedback, not a grade.</p>
+  <p class="hint">Based on your first try in each section. Nothing here is sent to Blackboard or your instructor.</p>
+  <div class="cue-panel noprint"><h3>Save a copy for later review</h3>
+    <p>You can print this page or save it as a PDF to use when you study for class and exams. Your summary clears when you close this activity, so save a copy before you leave.</p>
+    <p>To save a PDF: click <strong>Print or save as PDF</strong>, then in the print window change the printer (destination) to <strong>Save as PDF</strong>.</p>
+    <div class="row"><button class="btn primary" id="sumPrint">Print or save as PDF</button></div></div>
+
+  <section class="sum-box good" aria-labelledby="sumS"><h3 id="sumS">Strengths</h3>
+    ${strong.length?`<ul>${strong.map(r=>`<li><strong>${esc(r.label)}</strong></li>`).join('')}</ul>`
+      :'<p>Your strengths will show up here as you finish each section.</p>'}</section>
+
+  <section class="sum-box gap" aria-labelledby="sumG"><h3 id="sumG">Concepts to review</h3>
+    ${review.length?`<ul>${review.map(r=>`<li><strong>${esc(r.label)}</strong><span class="ans">${esc(r.tip)}</span> ${goBtn(r)}</li>`).join('')}</ul>`
+      :`<p>${rows.some(r=>r.status!=='none')?'Nothing flagged for review. Nice work!':'Work through the activity, then come back here for your feedback.'}</p>`}</section>
+
+  ${unfinished.length?`<section class="sum-box" aria-labelledby="sumU"><h3 id="sumU">Not finished yet</h3>
+    <ul>${unfinished.map(r=>`<li><strong>${esc(r.label)}</strong> ${goBtn(r)}</li>`).join('')}</ul></section>`:''}
+
+  ${refl?`<h3>My reflections</h3>${refl}`:''}
+
+  <div class="row noprint"><button class="btn" id="sumClear">Clear my results and start over</button></div>`;
+ },
+ init:root=>{
+  root.querySelector('#sumPrint').onclick=()=>window.print();
+  root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+  const c=root.querySelector('#sumClear');
+  c.onclick=()=>{ if(c.dataset.confirm){ T.clear(); go(0); } else { c.dataset.confirm='1'; c.textContent='Tap again to clear everything'; } };
+ }});
+
+/* ---------- Shell ---------- */
+let cur=0; const rail=$('#rail');
+rail.innerHTML = steps.map((s,i)=>`<button data-i="${i}"><span class="n">${i+1}</span>${s.name}</button>`).join('');
+rail.querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.i));
+const KEY = FAC ? 'np2-step' : 'np2-step-s';
+function go(i){
+  const old=$('#stage'); old.replaceWith(old.cloneNode(false));
+  cur=Math.max(0,Math.min(steps.length-1,i)); const st=steps[cur]; const el=$('#stage');
+  el.innerHTML=`<section class="step">${st.html()}</section>`; if(st.init) st.init(el);
+  rail.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current', j===cur?'step':'false'));
+  rail.children[cur].scrollIntoView({block:'nearest',inline:'nearest'});
+  $('#back').disabled=cur===0; $('#next').disabled=cur===steps.length-1;
+  $('#count').textContent = `${cur+1} / ${steps.length}`;
+  if (window.scormStep) window.scormStep(cur, steps.length);
+  try{ localStorage.setItem(KEY,String(cur)); }catch(e){}
+}
+$('#back').onclick=()=>go(cur-1); $('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{ if(e.target.closest('textarea,input')) return; if(e.key==='ArrowRight') go(cur+1); if(e.key==='ArrowLeft') go(cur-1); });
+const ft=$('#facToggle');
+if (ft){ const setFac=on=>{ document.getElementById('app').classList.toggle('fac-hidden',!on); ft.setAttribute('aria-pressed',on); ft.textContent='Faculty notes: '+(on?'on':'off'); try{localStorage.setItem('np2-fac',on?'1':'0');}catch(e){} };
+  ft.onclick=()=>setFac(ft.getAttribute('aria-pressed')!=='true'); let f=true; try{ f=localStorage.getItem('np2-fac')!=='0'; }catch(e){} setFac(f); }
+let start=0; try{ start=+(localStorage.getItem(KEY)||0); }catch(e){}
+go(start||0);
+})();
+</script>
+
+<style id="reviewer-feedback-style">
+.reviewer-feedback-link{position:fixed;right:18px;bottom:24px;z-index:40;display:flex;flex-direction:column;gap:2px;padding:12px 16px;background:#302d75;color:#fff!important;border:2px solid #f2e2a3;border-radius:12px;box-shadow:0 4px 18px #24234440;text-decoration:none;font:700 15px/1.4 system-ui,sans-serif}
+.reviewer-feedback-link small{font-size:11px;font-weight:500;color:#fff}
+.reviewer-feedback-link:hover{background:#45438d}.reviewer-feedback-link:focus-visible{outline:3px solid #a84b14;outline-offset:4px}
+body{padding-bottom:100px}
+@media(max-width:600px){.reviewer-feedback-link{right:10px;bottom:12px;padding:10px 12px;font-size:14px}}
+@media print{.reviewer-feedback-link{display:none}}
+</style><a class="reviewer-feedback-link" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=GUsqSzXRDkKLsrHNI4mYzGBD0rUWEWNFvPF-3Q-HW29UNUdWTzY2WlI1NDFJUUVNNE85VUNIN1U4US4u" target="_blank" rel="noopener noreferrer" aria-label="Reviewer Feedback (opens Microsoft Forms in a new tab)"><span>Reviewer Feedback ↗</span><small>For prototype reviewers</small></a></body>
+</html>

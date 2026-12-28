@@ -1,0 +1,1944 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mr. J: One Patient, Many Threads (Faculty review)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+body{margin:0}[hidden]{display:none!important}img{max-width:100%}
+/* Layout: projector-first stage — step rail on top, one big working panel, Back/Next at the bottom. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#16202b; --muted:#536071; --line:#d3dae3;
+  --artery:#b5382c; --vein:#2d5c9c; --road:#4a525c; --break:#d99a00; --break-ink:#7a5600;
+  --good:#2b7a4b; --good-bg:#e3f2e8; --bad:#b5382c; --bad-bg:#f8e4e1;
+  --house:#fff4dc; --roof:#8a6656; --dim:#c9cdd2; --swell:#cfe0f6;
+  --note-bg:#e6f3ea; --note-ink:#1c5732; --note-line:#9ccbab;
+  --chip:#eef1f5; --sel:#ffe7a3;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --surface:#171f29; --ink:#e7ecf2; --muted:#9ba8b8; --line:#2b3644;
+  --artery:#e0675a; --vein:#6f9ce0; --road:#69727e; --break:#f0b429; --break-ink:#f6cf6a;
+  --good:#5cc489; --good-bg:#16301f; --bad:#ef7a6d; --bad-bg:#3a1c19;
+  --house:#3b3428; --roof:#a8857a; --dim:#3a414b; --swell:#22395a;
+  --note-bg:#14291c; --note-ink:#9fdcb4; --note-line:#2f5a3d;
+  --chip:#222c38; --sel:#5a4a12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --surface:#171f29; --ink:#e7ecf2; --muted:#9ba8b8; --line:#2b3644;
+  --artery:#e0675a; --vein:#6f9ce0; --road:#69727e; --break:#f0b429; --break-ink:#f6cf6a;
+  --good:#5cc489; --good-bg:#16301f; --bad:#ef7a6d; --bad-bg:#3a1c19;
+  --house:#3b3428; --roof:#a8857a; --dim:#3a414b; --swell:#22395a;
+  --note-bg:#14291c; --note-ink:#9fdcb4; --note-line:#2f5a3d;
+  --chip:#222c38; --sel:#5a4a12; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:16px 32px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:16px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px}
+.brand{font-family:var(--display);font-weight:800;font-size:1.35rem;letter-spacing:-.01em}
+.brand small{display:block;font-family:var(--body);font-weight:400;font-size:.9rem;color:var(--muted);letter-spacing:0}
+.tools{display:flex;gap:8px;align-items:center}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:700}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--break);outline-offset:2px}
+
+nav.rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+nav.rail button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.9rem;display:flex;gap:6px;align-items:center;white-space:nowrap}
+nav.rail button .n{font-family:var(--display);font-weight:800;color:var(--muted)}
+nav.rail button[aria-current="step"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.rail button[aria-current="step"] .n{color:var(--bg)}
+
+main.stage{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,32px);min-height:60vh}
+.step{display:flex;flex-direction:column;gap:18px}
+.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;font-weight:700;color:var(--muted)}
+h1,h2{font-family:var(--display);font-weight:800;letter-spacing:-.015em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,5vw,3.4rem)}
+h2{font-size:clamp(1.6rem,3.6vw,2.4rem)}
+h3{font-family:var(--display);font-weight:600;font-size:1.2rem;margin:0}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.2rem;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.svgbox{width:100%;overflow-x:auto}
+.svgbox svg{width:100%;height:auto;display:block;min-width:520px}
+
+.reveal{border:1.5px dashed var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;min-height:110px;justify-content:center;text-align:left;background:transparent}
+.reveal .q{font-weight:700;color:var(--muted)}
+.reveal .a{font-size:1.25rem}
+.reveal[data-open="false"] .a{display:none}
+.reveal[data-open="false"]::after{content:"Tap to reveal";font-size:.85rem;color:var(--muted)}
+.reveal[data-open="true"]{border-style:solid;border-color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+
+.term{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.term .k{font-family:var(--display);font-weight:800;font-size:1.15rem}
+.term.locked{color:var(--muted);border-style:dashed}
+.term.artery .k{color:var(--artery)} .term.vein .k{color:var(--vein)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* svg tokens */
+.road-case{stroke:var(--road);fill:none;stroke-width:30;stroke-linejoin:round}
+.road-art{stroke:var(--artery);fill:none;stroke-width:22;stroke-linejoin:round}
+.road-vein{stroke:var(--vein);fill:none;stroke-width:22;stroke-linejoin:round}
+.road-dash{stroke:var(--surface);fill:none;stroke-width:2;stroke-dasharray:12 10;stroke-linejoin:round}
+.hit{stroke:transparent;fill:none;stroke-width:46;cursor:pointer;pointer-events:stroke}
+.hitfill{fill:transparent;cursor:pointer}
+.heart{fill:var(--artery);stroke:var(--ink);stroke-width:2.5;transition:transform .4s, opacity .4s}
+.heart.weak{opacity:.45}
+.halo{fill:none;stroke:var(--break);stroke-width:5;stroke-dasharray:8 7;opacity:0;transition:opacity .3s}
+.halo.on{opacity:1}
+.box{fill:var(--surface);stroke:var(--ink);stroke-width:2.5}
+.house-wall{fill:var(--house);stroke:var(--ink);stroke-width:1.5;transition:fill .4s}
+.house-roof{fill:var(--roof);stroke:var(--ink);stroke-width:1.5;transition:fill .4s}
+.houses.dim .house-wall,.houses.dim .house-roof{fill:var(--dim)}
+.houses.swell .house-wall{fill:var(--swell)}
+.svg-label{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:17px}
+.svg-sub{fill:var(--muted);font-family:var(--body);font-size:13px;font-style:italic}
+.pod-o{fill:var(--artery);stroke:var(--surface);stroke-width:2}
+.pod-c{fill:var(--vein);stroke:var(--surface);stroke-width:2}
+.marker-x{fill:var(--break);stroke:var(--ink);stroke-width:2.5}
+.marker-line{stroke:var(--ink);stroke-width:3}
+.hot{transition:opacity .2s}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+.breaks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.breaks button{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;text-align:left;font-weight:700}
+.breaks button[aria-pressed="true"]{border-color:var(--break);background:var(--sel)}
+.cue-panel{border-left:6px solid var(--break);background:var(--chip);border-radius:0 12px 12px 0;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.cue-panel .lbl{font-weight:700;text-transform:uppercase;font-size:.78rem;letter-spacing:.07em}
+.cue-panel .down .lbl{color:var(--break-ink)} .cue-panel .up .lbl{color:var(--vein)}
+.cue-panel ul{margin:4px 0 0;padding-left:20px}
+
+/* sorter */
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:1.5px dashed var(--line);border-radius:12px}
+.chip{border:1.5px solid var(--line);background:var(--chip);border-radius:999px;padding:7px 14px;font-size:1rem;text-align:left}
+.chip[aria-pressed="true"]{background:var(--sel);border-color:var(--break)}
+.chip.right{background:var(--good-bg);border-color:var(--good)}
+.chip.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.bin{border:1.5px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:140px;background:var(--bg);cursor:pointer;text-align:left}
+.bin .bh{font-family:var(--display);font-weight:800;font-size:1.05rem}
+.bin .bs{font-size:.88rem;color:var(--muted)}
+.bin .items{display:flex;flex-wrap:wrap;gap:6px}
+.bin.ready{border-color:var(--break);border-style:dashed}
+.hint{color:var(--muted);font-size:.95rem}
+.fb{display:flex;flex-direction:column;gap:6px}
+.fb div{padding:8px 12px;border-radius:8px;background:var(--chip)}
+.fb .ok{background:var(--good-bg)} .fb .no{background:var(--bad-bg)}
+
+/* monitored */
+.mon{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.mcard{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.mcard .what{font-family:var(--display);font-weight:800;font-size:1.1rem}
+.mcard .ctx{color:var(--muted);font-size:.95rem}
+.arrows{display:flex;gap:8px}
+.arrows button{flex:1;border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:6px;font-size:1.35rem;font-weight:700}
+.arrows button.right{background:var(--good-bg);border-color:var(--good)}
+.arrows button.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.mcard .why{font-size:.95rem}
+
+/* timer + slider */
+.timer{font-family:var(--display);font-weight:800;font-size:clamp(3rem,10vw,5.5rem);line-height:1;font-variant-numeric:tabular-nums}
+.panel{border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+input[type=range]{width:100%;accent-color:var(--artery)}
+.stops{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)}
+.cellstate{display:flex;gap:14px;align-items:center}
+.cellstate svg{flex:0 0 auto;width:72px;height:72px}
+.cellstate .t{font-family:var(--display);font-weight:800;font-size:1.3rem}
+
+textarea{width:100%;min-height:80px;font:inherit;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+label.pl{font-weight:700}
+
+/* faculty notes */
+details.fac{border:1.5px solid var(--note-line);background:var(--note-bg);color:var(--note-ink);border-radius:10px;padding:10px 14px}
+details.fac summary{font-weight:700;cursor:pointer}
+details.fac p{margin-top:6px}
+.fac-hidden details.fac{display:none}
+
+footer.nav{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.count{color:var(--muted);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.seq{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:4px;min-height:24px}
+.seq li{font-weight:700}
+.mq{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.mq .qq{font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.opt{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;text-align:left}
+.opt.right{background:var(--good-bg);border-color:var(--good)} .opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+/* memory hooks */
+.hook{border:1.5px solid var(--line);border-left:6px solid var(--vein);background:var(--surface);border-radius:0 12px 12px 0;padding:12px 16px;display:flex;flex-direction:column;gap:4px}
+.hook summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.hook .hl{font-weight:700;text-transform:uppercase;font-size:.78rem;letter-spacing:.07em;color:var(--vein)}
+.hook .hs{font-size:.88rem;color:var(--muted)}
+.hook[open] .hs{display:none}
+.hook p{max-width:none}
+.pool .chip,.bins .chip{border-radius:12px}
+.mq .why.fb ul,.oexp ul{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.mq .why.fb{display:flex;flex-direction:column;gap:6px}
+/* shared labels */
+.lead{stroke:var(--muted);stroke-width:1.5}
+.tl{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:17px;cursor:pointer}
+.ws{fill:var(--muted);font-family:var(--body);font-size:13px}
+/* ---------- My summary (printable) ---------- */
+.print-only{display:none}
+.sum-meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:.95rem}
+.sum-table{width:100%;border-collapse:collapse;font-size:1rem}
+.sum-table caption{text-align:left;font-weight:700;padding-bottom:6px}
+.sum-table th,.sum-table td{border-bottom:1.5px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.sum-table thead th{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.sum-table tbody th{font-weight:700}
+.sum-table .sub{display:block;font-weight:400;font-size:.88rem;color:var(--muted)}
+.sum-scroll{width:100%;overflow-x:auto}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.88rem;font-weight:700;border:1.5px solid var(--line);background:var(--chip);white-space:nowrap}
+.tag-strong{background:var(--good-bg);border-color:var(--good)}
+.tag-review{background:var(--bad-bg);border-color:var(--bad)}
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.sum-box{border:1.5px solid var(--line);border-left-width:6px;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.sum-box.good{border-left-color:var(--good)} .sum-box.gap{border-left-color:var(--break)}
+.sum-box ul,.miss{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.sum-sec{display:flex;flex-direction:column;gap:8px}
+.sum-sec h4{margin:0;font-family:var(--display);font-weight:600;font-size:1.08rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sum-box .ans{display:block;margin-top:2px}
+.btn.small{padding:4px 10px;font-size:.88rem}
+.refl{border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.refl .rq{font-weight:700}
+.refl .rt{white-space:pre-wrap}
+.refl .blank{color:var(--muted);font-style:italic}
+@media print{
+  :root:not([data-theme="zz"]){--bg:#fff;--surface:#fff;--ink:#000;--muted:#444;--line:#999;--good:#2b7a4b;--good-bg:#e3f2e8;--bad:#b5382c;--bad-bg:#f8e4e1;--break:#b07c00;--chip:#f1f1f1;color-scheme:light}
+  body{background:#fff;font-size:11pt}
+  nav.rail,footer.nav,.noprint{display:none!important}
+  .print-only{display:block}
+  .wrap{padding:0;max-width:none;gap:10px}
+  main.stage{border:none;padding:0;min-height:0}
+  .step{gap:12px}
+  h2{font-size:20pt}
+  .tag,.sum-box{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sum-box,.refl,.miss li,.sum-table tr{break-inside:avoid}
+  .sum-sec h4,.step h3{break-after:avoid}
+  .sum-box li{break-inside:avoid}
+  .refl .blank{display:block;min-height:3.5em;border-bottom:1px solid #999;color:transparent}
+}
+@page{margin:14mm}
+/* ===== Connecting the Threads additions ===== */
+.objs{border:1.5px solid var(--line);border-left:6px solid var(--good);border-radius:0 12px 12px 0;padding:12px 16px}
+.objs summary{cursor:pointer;font-weight:700;color:var(--good)}
+.objs ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.objs .m{font-weight:700}
+.cue-panel.tb{border-left-color:var(--vein)}
+.cue-panel.tb .lbl{color:var(--vein)}
+.ex{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.tnum{display:inline-block;font-family:var(--display);font-weight:800;background:var(--chip);border:1.5px solid var(--line);border-radius:999px;padding:2px 12px;font-size:.9rem}
+.anim-cap{min-height:4.5em}
+.pickopts{display:flex;flex-wrap:wrap;gap:6px}
+.pickopts button{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-weight:700;text-align:left}
+.pickopts button.right{background:var(--good-bg);border-color:var(--good)}
+.pickopts button.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.pcard{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.pcard .pt{font-weight:700}
+.pcard .why{font-size:.98rem}
+.conf{display:flex;flex-direction:column;gap:8px}
+.confrow{display:grid;grid-template-columns:minmax(180px,1.3fr) minmax(0,2fr);gap:8px;align-items:center;border-bottom:1.5px solid var(--line);padding-bottom:8px}
+.confrow .cn{font-weight:700}
+.confbtns{display:flex;flex-wrap:wrap;gap:6px}
+.confbtns button{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 10px;min-width:2.6em;font-weight:700}
+.confbtns button[aria-pressed="true"]{background:var(--sel);border-color:var(--break)}
+@media (max-width:640px){.confrow{grid-template-columns:minmax(0,1fr)}}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.spotbtns{display:flex;flex-wrap:wrap;gap:6px}
+.credits{font-size:.9rem;color:var(--muted);border-top:1.5px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:2px}
+.svgbox svg.tw{min-width:480px}
+/* generic: show a label only in some states */
+.vis{opacity:0;transition:opacity .5s}
+svg[data-s="0"] .vis[data-on~="0"],svg[data-s="1"] .vis[data-on~="1"],svg[data-s="2"] .vis[data-on~="2"],svg[data-s="3"] .vis[data-on~="3"],svg[data-s="4"] .vis[data-on~="4"]{opacity:1}
+.tw .bg{fill:var(--bg)}
+.tw .lab{fill:var(--ink);font-family:var(--display);font-weight:800;font-size:17px}
+.tw .sm{fill:var(--muted);font-family:var(--body);font-size:13px}
+.tw .bad{fill:var(--bad)} .tw .good{fill:var(--good)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.1)}30%{transform:scale(1)}}
+/* cell (thread 1) */
+.cz .cellg{transform-origin:360px 160px;transition:transform 1s}
+.cz[data-s="1"] .cellg{transform:scale(1.14)}
+.cz[data-s="3"] .cellg{transform:scale(1.2)}
+.cz .mem{fill:var(--bad-bg);stroke:var(--artery);stroke-width:5;transition:stroke-dasharray .6s}
+.cz[data-s="3"] .mem{stroke-dasharray:16 14}
+.cz .nuc{fill:#c9b3d9;stroke:var(--ink);stroke-width:2}
+.cz .mito{fill:#e9a86b;stroke:var(--ink);stroke-width:2}
+.cz .cris{fill:none;stroke:var(--ink);stroke-width:1.5}
+.cz .na{transition:transform 1.2s}
+.cz .na circle{fill:var(--break);stroke:var(--ink);stroke-width:1}
+.cz .na text,.cz .pump text{fill:#111;font-family:var(--body);font-weight:700;font-size:10px}
+.cz .h2o{fill:#4aa3df;stroke:var(--surface);stroke-width:1;transition:transform 1.4s .4s}
+.cz[data-s="1"] .na,.cz[data-s="3"] .na,.cz[data-s="1"] .h2o,.cz[data-s="3"] .h2o{transform:translate(var(--tx),var(--ty))}
+.cz .pumpbody{fill:#7fb6a8;stroke:var(--ink);stroke-width:2}
+.cz .blade{fill:none;stroke:var(--ink);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:spin 1.4s linear infinite}
+.cz[data-s="1"] .blade{animation-duration:7s}
+.cz[data-s="3"] .blade{animation:none}
+.cz .o2dot{fill:#d33;stroke:var(--surface);stroke-width:1}
+.cz .o2b{transition:opacity .6s}
+.cz[data-s="1"] .o2b,.cz[data-s="3"] .o2b{opacity:0}
+.cz .leak circle{fill:#c9b3d9;stroke:var(--ink);stroke-width:1}
+/* inflammation (thread 2) */
+.iz .vesg{transform-origin:360px 72px;transition:transform 1s}
+.iz:not([data-s="0"]) .vesg{transform:scaleY(1.35)}
+.iz .ves{fill:var(--bad-bg);stroke:none}
+.iz .wall{stroke:var(--artery);stroke-width:5;transition:stroke-dasharray .6s}
+.iz:not([data-s="0"]) .wall.lo{stroke-dasharray:30 16}
+.iz .rbc{fill:var(--artery);stroke:var(--surface);stroke-width:1}
+.iz .tc{fill:var(--house);stroke:var(--ink);stroke-width:1.5;transition:opacity 1s}
+.iz .tc.hurt{fill:var(--bad-bg);stroke:var(--bad);stroke-width:3}
+.iz[data-s="3"] .tc.lost{opacity:.1}
+.iz .mast{fill:#9b7cc4;stroke:var(--ink);stroke-width:2}
+.iz .hist{fill:#9b7cc4}
+.iz .fl{fill:#4aa3df;opacity:0;transition:transform 1.6s,opacity .6s}
+.iz:not([data-s="0"]) .fl{opacity:.9;transform:translate(var(--tx),var(--ty))}
+.iz .wbc{opacity:0;transition:transform 1.6s,opacity .6s}
+.iz .wbc.mac{transition-delay:.7s}
+.iz[data-s="2"] .wbc,.iz[data-s="3"] .wbc{opacity:1;transform:translate(var(--tx),var(--ty))}
+.iz .neu{fill:#efe7f8;stroke:#6a4f99;stroke-width:2}
+.iz .neu-n{fill:#6a4f99}
+.iz .mac circle.b{fill:#f3dcc0;stroke:#8a5a2b;stroke-width:2}
+.iz .mac .n{fill:#8a5a2b}
+.iz .lym{fill:#3d4f7a;stroke:var(--surface);stroke-width:1.5}
+.iz .scar{fill:none;stroke:#8a7f74;stroke-width:5;stroke-linecap:round}
+/* fluid forces (thread 3) */
+.fz .capf{fill:var(--bad-bg)}
+.fz .capwall{stroke:var(--artery);stroke-width:6;transition:stroke-dasharray .5s}
+.fz.perm .capwall.lo{stroke-dasharray:30 18}
+.fz .alb{fill:#e8c64a;stroke:var(--ink);stroke-width:1;transition:opacity .6s}
+.fz.onc .alb.x{opacity:0}
+.fz .shaft{stroke-linecap:round;transition:stroke-width .5s,opacity .5s}
+.fz .push{stroke:var(--artery);stroke-width:7}
+.fz.hyd .push{stroke-width:16}
+.fz .pull{stroke:#b8860b;stroke-width:9}
+.fz.onc .pull{stroke-width:3;opacity:.45}
+.fz .headp{fill:var(--artery)} .fz .headu{fill:#b8860b;transition:opacity .5s} .fz.onc .headu{opacity:.45}
+.fz .tc{fill:var(--house);stroke:var(--ink);stroke-width:1.5}
+.fz .pool{fill:#4aa3df;opacity:.28;transform-box:fill-box;transform-origin:center top;transition:transform .9s}
+.fz .lymv{fill:none;stroke:#6a9a3a;stroke-width:14;stroke-linecap:round}
+.fz .lymd{fill:#d7efc0;stroke:#4f7a2a;stroke-width:1;transition:opacity .4s}
+.fz.lym .lymd{opacity:0}
+.fz .lymx{opacity:0;transition:opacity .4s} .fz.lym .lymx{opacity:1}
+.fz .fd{fill:#4aa3df;transition:opacity .5s}
+.fz .xmark{fill:var(--break);stroke:var(--ink);stroke-width:2}
+/* compensation (thread 4) */
+.kz .dial{fill:none;stroke:var(--line);stroke-width:18}
+.kz .dlo{fill:none;stroke:var(--vein);stroke-width:18} .kz .dok{fill:none;stroke:var(--good);stroke-width:18} .kz .dhi{fill:none;stroke:var(--bad);stroke-width:18}
+.kz .needle{transform-origin:150px 190px;transition:transform 1.1s cubic-bezier(.4,1.4,.6,1);transform:rotate(-62deg)}
+.kz[data-s="2"] .needle{transform:rotate(0deg)} .kz[data-s="3"] .needle{transform:rotate(55deg)}
+.kz .needle line{stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+.kz .hrt{fill:var(--artery);stroke:var(--ink);stroke-width:2.5;transform-origin:370px 150px;animation:beat 1.4s ease-in-out infinite}
+.kz[data-s="2"] .hrt{animation-duration:.65s} .kz[data-s="3"] .hrt{animation-duration:.55s}
+.kz .tank{fill:var(--surface);stroke:var(--ink);stroke-width:2.5}
+.kz .water{fill:#4aa3df;opacity:.8;transform-box:fill-box;transform-origin:center bottom;transform:scaleY(.25);transition:transform 1.2s}
+.kz[data-s="2"] .water{transform:scaleY(.6)} .kz[data-s="3"] .water{transform:scaleY(.97)}
+.kz .work{fill:var(--break);transform-box:fill-box;transform-origin:left center;transform:scaleX(.2);transition:transform 1.2s,fill .6s}
+.kz[data-s="2"] .work{transform:scaleX(.5)} .kz[data-s="3"] .work{transform:scaleX(1);fill:var(--bad)}
+.kz .workbg{fill:var(--chip);stroke:var(--line)}
+.kz .sig{stroke:var(--break);stroke-width:3;stroke-dasharray:6 6;fill:none}
+/* oxygen chain (thread 5) */
+.oz .node{fill:var(--surface);stroke:var(--ink);stroke-width:2.5}
+.oz .road{stroke:var(--line);stroke-width:14;stroke-linecap:round}
+.oz .o2{fill:#d33;stroke:var(--surface);stroke-width:1;transition:opacity .5s}
+.oz .seg.low .m1,.oz .seg.low .m2,.oz .seg.low .m3{opacity:0}
+.oz .xm{opacity:0;transition:opacity .4s} .oz .xm.on{opacity:1}
+.oz .xm path{stroke:var(--bad);stroke-width:7;stroke-linecap:round}
+.oz .cellb{fill:var(--good-bg);stroke:var(--good);stroke-width:3;transition:fill .6s,stroke .6s}
+.oz.hyp .cellb{fill:var(--bad-bg);stroke:var(--bad)}
+.oz .comp{opacity:0;transition:opacity .5s} .oz.hyp .comp{opacity:1}
+.oz .ok{transition:opacity .5s} .oz.hyp .ok{opacity:0}
+.oz .alv{fill:#f6c8c0;stroke:var(--ink);stroke-width:1.5}
+.oz .rbcx{fill:var(--artery);stroke:var(--ink);stroke-width:1.5}
+/* backup (thread 6) */
+.bz .kid{fill:#b9675a;stroke:var(--ink);stroke-width:2.5;transform-box:fill-box;transform-origin:center;transition:transform 1s,fill .8s}
+.bz[data-s="4"] .kid{transform:scale(1.18);fill:#d98a7c}
+.bz .tube{fill:none;stroke:#e8c64a;stroke-linecap:round}
+.bz .tubec{fill:none;stroke:var(--ink);stroke-linecap:round}
+.bz .ure{stroke-width:12;transition:stroke-width 1s} .bz .urec{stroke-width:16;transition:stroke-width 1s}
+.bz[data-s="3"] .ure,.bz[data-s="4"] .ure{stroke-width:24} .bz[data-s="3"] .urec,.bz[data-s="4"] .urec{stroke-width:28}
+.bz .uth{stroke-width:12} .bz .uthc{stroke-width:16}
+.bz .bla{fill:#f3e3a3;stroke:var(--ink);stroke-width:3;transform-box:fill-box;transform-origin:center;transition:transform 1s,stroke-width 1s}
+.bz[data-s="2"] .bla,.bz[data-s="3"] .bla,.bz[data-s="4"] .bla{transform:scale(1.3);stroke-width:5}
+.bz .pro{fill:#d8a3b6;stroke:var(--ink);stroke-width:2;transform-box:fill-box;transform-origin:center;transition:transform 1s}
+.bz:not([data-s="0"]) .pro{transform:scale(1.45)}
+.bz .u{fill:#c9a227;stroke:var(--surface);stroke-width:1;transition:opacity .5s}
+.bz:not([data-s="0"]) .dn .m1,.bz:not([data-s="0"]) .dn .m2,.bz:not([data-s="0"]) .dn .m3{opacity:0}
+
+/* case pieces */
+.cuechips{display:flex;flex-wrap:wrap;gap:8px}
+.cue{border:2px solid #ffd43b;background:#fff9db;border-radius:999px;padding:5px 12px;font-weight:700}
+.patient{display:flex;gap:16px;align-items:flex-start;border:2px solid #f3dc8a;border-left:8px solid var(--c-teal);border-radius:14px;padding:14px 16px;background:linear-gradient(160deg,#ebfbee,#fff)}
+.patient .pav{font-size:2.2rem;line-height:1}
+.patient .pname{font-family:var(--display);font-weight:800;font-size:1.25rem;margin-bottom:4px}
+.patient p{max-width:none}
+/* ring */
+.rz .rroad{stroke:#c3e6cb;stroke-width:12;stroke-linecap:round}
+.rz .germ{fill:#c2255c;stroke:#fff;stroke-width:1;transition:opacity .4s}
+.rz .rseg.stop .germ{opacity:0}
+.rz .rnode{fill:#fff;stroke:#2b8a3e;stroke-width:3}
+.rz .xm{opacity:0;transition:opacity .3s} .rz .xm.on{opacity:1}
+.rz .xm path{stroke:var(--bad);stroke-width:7;stroke-linecap:round}
+/* biliary */
+.gz .liv{fill:#b9675a;stroke:var(--ink);stroke-width:2.5;transition:fill .8s}
+.gz[data-s="2"] .liv,.gz[data-s="3"] .liv,.gz[data-s="4"] .liv{fill:#c98a3e}
+.gz .duct{fill:none;stroke:#6a9a3a;stroke-width:9;stroke-linecap:round;transition:stroke-width .8s}
+.gz .ductc{fill:none;stroke:var(--ink);stroke-width:13;stroke-linecap:round;transition:stroke-width .8s}
+.gz[data-s="2"] .duct,.gz[data-s="3"] .duct,.gz[data-s="4"] .duct{stroke-width:17}
+.gz[data-s="2"] .ductc,.gz[data-s="3"] .ductc,.gz[data-s="4"] .ductc{stroke-width:21}
+.gz .gbl{fill:#6a9a3a;stroke:var(--ink);stroke-width:2}
+.gz .pan{fill:#f1d08e;stroke:var(--ink);stroke-width:2;transition:fill .8s}
+.gz[data-s="4"] .pan{fill:#ff6b6b}
+.gz .pduct{fill:none;stroke:#c98f1f;stroke-width:7}
+.gz .pductc{fill:none;stroke:var(--ink);stroke-width:10}
+.gz .duo{fill:none;stroke:#f3d3c7;stroke-width:34;stroke-linecap:round}
+.gz .bdot{fill:#2f6b1e;stroke:#fff;stroke-width:1}
+.gz .edot{fill:#c98f1f;stroke:#fff;stroke-width:1}
+.gz .stone{fill:#2e2e2e;stroke:#fff;stroke-width:2.5;opacity:0;transition:opacity .5s}
+.gz:not([data-s="0"]) .stone{opacity:1}
+.gz:not([data-s="0"]) .bflow .m2,.gz:not([data-s="0"]) .bflow .m3,.gz:not([data-s="0"]) .pflow .m1,.gz:not([data-s="0"]) .pflow .m2{opacity:0}
+.gz .blood{fill:#f8d7d3;stroke:var(--artery);stroke-width:3}
+
+/* Colorful theme, light mode only (as in Starting Strong) */
+@media all{
+  :root:not([data-theme="dark"]){ --bg:#f7fbef; --line:#c3e6cb; --head:var(--c-indigo); --sub:var(--c-teal); --eyebrow:var(--c-coral); --accent:var(--c-indigo); --accent-bg:var(--c-sky); }
+  header.top{background:linear-gradient(110deg,var(--c-teal),var(--c-indigo));color:#fff;border-radius:14px;padding:14px 18px}
+  header.top .brand small{color:#fff9db}
+  header.top button{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.6)}
+  main.stage{border:2px solid #b2f2bb;box-shadow:0 4px 18px rgba(43,138,62,.08)}
+  .btn.primary,.btn.check{background:var(--c-teal);border-color:var(--c-teal);color:#fff}
+  nav.rail button{border-color:#b2f2bb}
+  nav.rail button .n{color:var(--c-teal)}
+  nav.rail button[aria-current="step"]{background:var(--c-indigo);border-color:var(--c-indigo);color:#fff}
+  nav.rail button[aria-current="step"] .n{color:#ffe08a}
+  .panel{border-top:5px solid var(--c-teal)}
+  .cards > .panel:nth-child(4n+2){border-top-color:var(--c-indigo)}
+  .cards > .panel:nth-child(4n+3){border-top-color:var(--c-coral)}
+  .cards > .panel:nth-child(4n+4){border-top-color:var(--c-green)}
+  .lo,.callout{background:#fff8e1;border-left-color:var(--c-gold)}
+  .hooks{background:#fff8e1;border-color:#f3dc8a}
+  .words{border-top:5px solid var(--c-indigo)}
+  .video{border-color:var(--c-coral);background:#fff4ec}
+  .refs{background:var(--c-sky);border-radius:12px;padding:12px 16px;border-top:0}
+  table.def thead th{background:#ebfbee}
+}
+
+
+</style>
+<style id="rs-spark">
+/* ===== Running Start "Spark" layer: color, motion, collapsible references (shared by every guided review) ===== */
+:root{
+  --c-teal:#2b8a3e; --c-indigo:#c2255c; --c-gold:#f4b400; --c-coral:#e8590c; --c-green:#2b8a3e; --c-magenta:#f08c00; --c-sky:#fff9db;
+  --acc:var(--c-teal); --acc-soft:#ebfbee;
+  --bg:#f7fbef;
+}
+body{background:radial-gradient(1200px 500px at 10% -10%,#ebfbee 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#fff0f6 0,transparent 55%),var(--bg);background-attachment:fixed}
+
+/* Header: moving gradient band */
+header.top{background:linear-gradient(110deg,var(--c-teal),var(--c-indigo),var(--c-magenta),var(--c-teal));background-size:300% 100%;animation:rsHue 18s ease-in-out infinite;color:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 6px 20px rgba(194,37,92,.18);position:relative;overflow:hidden}
+header.top .brand,header.top .brand small,header.top h1,header.top .sub{color:#fff}
+header.top .brand small{opacity:.92}
+header.top .btn,header.top button{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:999px}
+header.top .btn:hover,header.top button:hover{background:rgba(255,255,255,.3)}
+header.top .tools{display:flex;gap:8px;align-items:center}
+@keyframes rsHue{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* Progress track with a runner */
+.rs-prog{position:relative;height:14px;border-radius:999px;background:#e9f5e1;overflow:visible;margin:2px 4px 6px}
+.rs-prog .rs-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--c-teal),var(--c-indigo),var(--c-magenta),var(--c-coral),var(--c-gold));background-size:200% 100%;transition:width .8s cubic-bezier(.3,1.4,.5,1);position:relative;overflow:hidden}
+.rs-prog .rs-fill::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 8px,transparent 8px 16px);animation:rsStripes 1.2s linear infinite}
+.rs-prog .rs-runner{position:absolute;top:50%;left:0;transform:translate(-50%,-58%) scaleX(-1);font-size:1.5rem;line-height:1;transition:left .8s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+.rs-prog .rs-pct{position:absolute;right:0;top:-1.45rem;font-size:.8rem;font-weight:700;color:var(--c-indigo)}
+@keyframes rsStripes{to{background-position:32px 0}}
+.rs-prog.rs-bounce .rs-runner{animation:rsHop .5s ease}
+@keyframes rsHop{0%,100%{transform:translate(-50%,-58%) scaleX(-1)}40%{transform:translate(-50%,-110%) scaleX(-1)}}
+
+/* Step rail: colorful numbered pills */
+nav.rail button{border:2px solid #c3e6cb;background:#fff;transition:transform .2s,box-shadow .2s,background .2s;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+nav.rail button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(43,138,62,.18)}
+nav.rail button .n{display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;border-radius:999px;background:var(--c-sky);color:var(--c-teal)}
+nav.rail button[aria-current="step"]{background:linear-gradient(120deg,var(--c-indigo),var(--c-magenta));border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(194,37,92,.25)}
+nav.rail button[aria-current="step"] .n{background:#fff;color:var(--c-magenta)}
+nav.rail button.doneitem .n{background:#d3f0dc;color:var(--c-green)}
+nav.rail button.doneitem .n::after{content:""}
+nav.rail button.doneitem::after{content:" ✓";content:" ✓" / "";color:var(--c-green);font-weight:800}
+nav.rail button[aria-current="step"].doneitem::after{color:#fff}
+
+/* Working panel: accent band that changes color each step */
+main.stage{border:2px solid color-mix(in srgb,var(--acc) 30%,#fff);border-top:8px solid var(--acc);box-shadow:0 8px 28px rgba(22,32,43,.08);transition:border-color .5s}
+main.stage h1,main.stage h2{color:var(--acc);transition:color .5s}
+main.stage .eyebrow{display:inline-block;align-self:flex-start;background:var(--acc-soft);color:var(--acc);border-radius:999px;padding:3px 12px;letter-spacing:.06em}
+main.stage h3{color:var(--c-indigo)}
+main.stage h3::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:3px;background:var(--acc);margin-right:.45em;transform:rotate(45deg) translateY(-2px)}
+
+/* Entrance: content glides in, one block after another */
+.rs-enter > *{animation:rsUp .55s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i,0) * 70ms)}
+@keyframes rsUp{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+
+/* Content blocks */
+.lo{background:linear-gradient(90deg,#fff6d6,#fffdf3);border-left:6px solid var(--c-gold);border-radius:0 12px 12px 0}
+.lo strong:first-child::before{content:"🎯 ";content:"🎯 " / ""}
+.callout{background:linear-gradient(90deg,#fff1e6,#fffaf5);border-left:6px solid var(--c-coral)}
+.note,.tip{background:linear-gradient(90deg,#fff9db,#fffdf0);border-left:5px solid #fab005;border-radius:0 10px 10px 0}
+.warn{background:linear-gradient(90deg,#fde8ef,#fff6f9);border-left:5px solid var(--c-magenta)}
+table.def thead th{background:linear-gradient(90deg,#ebfbee,#ffdeeb);color:#1d2b3a}
+table.def tbody tr{transition:background .2s}
+table.def tbody tr:hover{background:#fff8dc}
+.cards > .panel{transition:transform .25s,box-shadow .25s}
+.cards > .panel:hover{transform:translateY(-4px) rotate(-.3deg);box-shadow:0 10px 22px rgba(194,37,92,.14)}
+.two>div{border-top:4px solid var(--c-teal);background:#fff}
+.two>div:nth-child(2){border-top-color:var(--c-coral)}
+
+/* Word parts and memory hooks */
+.words{border:2px solid #fcc2d7;border-top:6px solid var(--c-indigo);background:#fff}
+.words h4::before{content:"🧩 ";content:"🧩 " / ""}
+.words dt{display:inline-block;background:#fff0f6;color:var(--c-indigo);border-radius:6px;padding:0 8px;margin:2px 0;transition:transform .2s}
+.words dt:hover{transform:scale(1.08)}
+.hooks{background:linear-gradient(160deg,#fff8d9,#fffdf2);border:2px solid #f3dc8a;border-top:6px solid var(--c-gold)}
+.hooks h4::before{content:"💡 ";content:"💡 " / "";display:inline-block;animation:rsGlow 2.4s ease-in-out infinite}
+.hooks li{transition:transform .2s;border-radius:6px}
+.hooks li:hover{transform:translateX(4px);background:#fff3c4}
+@keyframes rsGlow{0%,100%{transform:scale(1);filter:none}50%{transform:scale(1.18);filter:drop-shadow(0 0 6px #f4b400)}}
+
+/* Video and figures */
+.video{border:2px solid #ffc9a8;background:linear-gradient(160deg,#fff3ea,#fff);border-radius:14px}
+.video h4::before{content:"🎬 ";content:"🎬 " / ""}
+.tbfig{border:2px solid #c3e6cb;border-radius:14px;background:#fff;padding:.75rem}
+.tbfig img{border-radius:8px;transition:transform .35s;cursor:zoom-in}
+.tbfig img:hover{transform:scale(1.02)}
+
+/* Animation frames */
+figure.anim{border:3px solid transparent;border-radius:16px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,var(--c-teal),var(--c-indigo),var(--c-magenta)) border-box;box-shadow:0 6px 18px rgba(194,37,92,.12)}
+figure.anim .atitle{color:var(--c-indigo)}
+figure.anim .atitle::before{content:"✨ ";content:"✨ " / ""}
+figure.anim .acap{background:linear-gradient(90deg,#fffbe6,#fff0f6);border-left:4px solid var(--c-indigo)}
+figure.anim .actrl .btn{border-radius:999px;border:2px solid #d3dae3;background:#fff;color:#16202b;transition:transform .15s}
+figure.anim .actrl .btn:not(:disabled):hover{transform:translateY(-2px)}
+figure.anim .actrl .btn:nth-child(2){background:var(--c-green);border-color:var(--c-green);color:#fff}
+figure.anim .actrl .btn:nth-child(3){background:var(--c-indigo);border-color:var(--c-indigo);color:#fff}
+figure.anim .actrl .btn:disabled{opacity:.4}
+.acap{transition:background .3s}
+.acap.rs-flash{animation:rsFlash .6s ease}
+@keyframes rsFlash{0%{transform:scale(.98);background:#fff3bf}100%{transform:none}}
+
+/* Buttons */
+.btn{transition:transform .15s,box-shadow .2s,filter .2s}
+.btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.btn:not(:disabled):active{transform:translateY(1px) scale(.98)}
+.btn.primary,.btn.check,#next,#nextBtn{background:linear-gradient(120deg,var(--c-teal),var(--c-indigo));border-color:transparent;color:#fff}
+#nextBtn.rs-ready:not(:disabled),#next.rs-ready:not(:disabled){animation:rsReady 1.6s ease-in-out 3}
+@keyframes rsReady{0%,100%{box-shadow:0 0 0 0 rgba(43,138,62,.55)}50%{box-shadow:0 0 0 10px rgba(43,138,62,0)}}
+
+/* Questions */
+.item fieldset,.mq{border:2px solid #dbe4ee;border-radius:14px;background:#fff;transition:border-color .3s,box-shadow .3s}
+.item fieldset:focus-within{border-color:#ffd43b;box-shadow:0 0 0 4px #fff9db}
+.item legend{background:#fff;color:#1d2b3a}
+label.opt{border:2px solid transparent;transition:transform .15s,background .15s,border-color .15s}
+label.opt:hover{background:#fffbe6;transform:translateX(3px)}
+label.opt:has(input:checked){background:#fff0f6;border-color:#f783ac}
+.opt{transition:transform .15s,background .15s}
+.opt:hover{transform:translateY(-2px)}
+.fb.ok{background:linear-gradient(90deg,#e3f7e9,#f4fcf6);border-left:6px solid var(--c-green);border-radius:0 10px 10px 0}
+.fb.ok strong:first-child::before{content:"🎉 ";content:"🎉 " / ""}
+.fb.no{background:linear-gradient(90deg,#fdeceb,#fff8f7);border-left:6px solid var(--c-coral);border-radius:0 10px 10px 0}
+.fb.no strong:first-child::before{content:"🔎 ";content:"🔎 " / ""}
+.mark.ok{color:var(--c-green)}.mark.no{color:var(--c-coral)}
+.rs-pop{animation:rsPop .55s cubic-bezier(.2,1.6,.4,1)}
+.rs-shake{animation:rsShake .45s ease}
+.mark.rs-pop{display:inline-block}
+@keyframes rsPop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes rsShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.item.rs-solved fieldset{border-color:#9fd8b0;box-shadow:0 0 0 4px #e3f7e9}
+
+/* Confidence pills: each level gets its own color */
+label.pill{transition:transform .15s,background .2s,border-color .2s}
+label.pill:hover{transform:translateY(-2px)}
+fieldset.conf label.pill:nth-of-type(1):has(input:checked){background:#ffe3d3;border-color:var(--c-coral)}
+fieldset.conf label.pill:nth-of-type(2):has(input:checked){background:#fff1bf;border-color:var(--c-gold)}
+fieldset.conf label.pill:nth-of-type(3):has(input:checked){background:#d3f9d8;border-color:var(--c-teal)}
+fieldset.conf label.pill:nth-of-type(4):has(input:checked){background:#d3f0dc;border-color:var(--c-green)}
+textarea{border:2px solid #dbe4ee;transition:border-color .2s,box-shadow .2s}
+textarea:focus{border-color:var(--c-indigo);box-shadow:0 0 0 4px #ffdeeb;outline:none}
+
+/* References: collapsed by default, open with one click */
+details.refs,details.credits{border:2px solid #c3e6cb;border-radius:14px;background:#fff;padding:0;overflow:hidden;color:var(--ink);font-size:.92rem;display:block}
+details.refs > summary,details.credits > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 16px;font-weight:700;color:var(--c-indigo);background:linear-gradient(90deg,#fffbe6,#fff0f6);transition:background .2s}
+details.refs > summary::-webkit-details-marker,details.credits > summary::-webkit-details-marker{display:none}
+details.refs > summary:hover,details.credits > summary:hover{background:linear-gradient(90deg,#fff3bf,#ffdeeb)}
+details.refs > summary .rs-chev,details.credits > summary .rs-chev{margin-left:auto;display:inline-grid;place-items:center;width:1.8em;height:1.8em;border-radius:999px;background:#fff;border:2px solid #fcc2d7;transition:transform .3s}
+details[open].refs > summary .rs-chev,details[open].credits > summary .rs-chev{transform:rotate(90deg)}
+details.refs > summary .rs-hint,details.credits > summary .rs-hint{font-weight:400;font-size:.85rem;color:var(--muted)}
+details[open] > summary .rs-hint{display:none}
+details.refs > :not(summary),details.credits > :not(summary){margin-left:16px;margin-right:16px}
+details[open].refs > :not(summary),details[open].credits > :not(summary){animation:rsUp .35s ease both}
+details.refs .reflist{padding-left:0;margin-top:10px}
+details.credits ul{padding-left:20px}
+details.credits > div{padding:4px 0 12px;display:flex;flex-direction:column;gap:6px}
+details.refs .small{margin-bottom:12px}
+
+/* Celebration */
+.rs-confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.rs-confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:rsFall linear forwards}
+@keyframes rsFall{to{transform:translate(var(--dx,0),110vh) rotate(var(--rot,720deg))}}
+.rs-burst{position:absolute;pointer-events:none;z-index:40;width:0;height:0}
+.rs-burst i{position:absolute;width:8px;height:8px;border-radius:50%;animation:rsSpark .8s ease-out forwards}
+@keyframes rsSpark{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+.rs-trophy{font-size:3rem;line-height:1;display:inline-block;animation:rsTrophy 1.2s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes rsTrophy{0%{transform:scale(0) rotate(-30deg)}100%{transform:scale(1) rotate(0)}}
+
+/* Reduced motion: everything holds still */
+html.reduce *,html.reduce *::before,html.reduce *::after{animation:none!important;transition:none!important}
+html.reduce .rs-confetti,html.reduce .rs-burst{display:none!important}
+@media (prefers-reduced-motion: reduce){.rs-confetti,.rs-burst{display:none!important}}
+@media print{.rs-prog,.rs-confetti,.rs-burst{display:none!important}details.refs,details.credits{border:0}details.refs > summary .rs-chev,details.refs > summary .rs-hint{display:none}}
+
+
+/* ===== Colorful dressing for Connecting the Threads widgets ===== */
+.tw .bg{fill:#fbfdff}
+.svgbox.frame{border:3px solid transparent;border-radius:16px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,var(--c-teal),var(--c-indigo),var(--c-magenta)) border-box;box-shadow:0 6px 18px rgba(194,37,92,.12);padding:6px}
+.breaks button{border:2px solid #dbe4ee;border-radius:999px;transition:transform .15s,background .2s}
+.breaks button:hover{transform:translateY(-2px)}
+.breaks button[aria-pressed="true"]{background:linear-gradient(120deg,var(--c-indigo),var(--c-magenta));border-color:transparent;color:#fff}
+.anim-cap{background:linear-gradient(90deg,#fffbe6,#fff0f6);border-left:6px solid var(--c-indigo)}
+.cue-panel.tb{background:linear-gradient(90deg,#fff9db,#fffdf0);border-left:6px solid #3b7d23}
+.cue-panel.tb .lbl{color:#3b7d23}
+.cue-panel.tb .lbl::before{content:"⏪ ";content:"⏪ " / ""}
+.hook{background:linear-gradient(160deg,#fff8d9,#fffdf2);border:2px solid #f3dc8a;border-left:6px solid var(--c-gold)}
+.hook .hl{color:#8a5a00}
+.hook .hl::before{content:"💡 ";content:"💡 " / "";display:inline-block;animation:rsGlow 2.4s ease-in-out infinite}
+.objs{background:linear-gradient(90deg,#fff6d6,#fffdf3);border:2px solid #f3dc8a;border-left:6px solid var(--c-gold)}
+.objs summary{color:#7a4f00}
+.objs summary::before{content:"🎯 ";content:"🎯 " / ""}
+.tnum{background:linear-gradient(120deg,var(--c-teal),var(--c-indigo));color:#fff;border:0}
+.ex li::marker{color:var(--c-coral)}
+.pcard,.mq{border:2px solid #dbe4ee;background:#fff;border-radius:14px}
+.pcard:nth-child(4n+1){border-top:5px solid var(--c-teal)} .pcard:nth-child(4n+2){border-top:5px solid var(--c-indigo)}
+.pcard:nth-child(4n+3){border-top:5px solid var(--c-coral)} .pcard:nth-child(4n+4){border-top:5px solid var(--c-green)}
+.reveal{border:2px dashed #b2f2bb;background:#fff}
+.cards > .reveal:nth-child(6n+1){border-color:var(--c-teal)} .cards > .reveal:nth-child(6n+2){border-color:var(--c-indigo)} .cards > .reveal:nth-child(6n+3){border-color:var(--c-coral)}
+.cards > .reveal:nth-child(6n+4){border-color:var(--c-green)} .cards > .reveal:nth-child(6n+5){border-color:#3b7d23} .cards > .reveal:nth-child(6n+6){border-color:var(--c-magenta)}
+.reveal[data-open="true"]{border-style:solid;background:linear-gradient(160deg,#fff0f6,#fff)}
+.reveal .q{color:var(--c-indigo)}
+.confrow:nth-child(odd){background:#f7fbff}
+.confbtns button:nth-child(1)[aria-pressed="true"]{background:#ffe3d3;border-color:var(--c-coral)}
+.confbtns button:nth-child(2)[aria-pressed="true"]{background:#fff1bf;border-color:var(--c-gold)}
+.confbtns button:nth-child(3)[aria-pressed="true"]{background:#fff9db;border-color:#3b7d23}
+.confbtns button:nth-child(4)[aria-pressed="true"]{background:#d3f9d8;border-color:var(--c-teal)}
+.confbtns button:nth-child(5)[aria-pressed="true"]{background:#d3f0dc;border-color:var(--c-green)}
+.bin{background:#fff;border:2px solid #dbe4ee}
+.bins .bin:nth-child(4n+1){border-top:5px solid var(--c-teal)} .bins .bin:nth-child(4n+2){border-top:5px solid var(--c-indigo)}
+.bins .bin:nth-child(4n+3){border-top:5px solid var(--c-coral)} .bins .bin:nth-child(4n+4){border-top:5px solid var(--c-green)}
+.pool{background:#fff;border:2px dashed #b2f2bb}
+.chip{background:#fffbe6;border:2px solid #ffec99}
+.fb .ok{background:linear-gradient(90deg,#e3f7e9,#f4fcf6);border-left:5px solid var(--c-green)}
+.fb .no{background:linear-gradient(90deg,#fdeceb,#fff8f7);border-left:5px solid var(--c-coral)}
+.credits{background:var(--c-sky);border-radius:12px;padding:12px 16px;border-top:0}
+.sum-box.good{background:linear-gradient(90deg,#e3f7e9,#fff)} .sum-box.gap{background:linear-gradient(90deg,#fff6d6,#fff)}
+details.fac{border-width:2px}
+
+.row [data-act="play"]{background:var(--c-green);border-color:var(--c-green);color:#fff;border-radius:999px}
+
+.callout.disclaimer{border-radius:0 12px 12px 0;padding:12px 16px}
+.callout.disclaimer p{max-width:none}
+.callout.disclaimer strong:first-child::before{content:"📌 ";content:"📌 " / ""}
+header.top{background-image:linear-gradient(110deg,#2b8a3e,#e67700,#c2255c,#e67700,#2b8a3e)}
+header.top .brand,header.top .brand small,header.top .btn{text-shadow:0 1px 2px rgba(0,0,0,.45)}
+header.top .btn,header.top button{background:rgba(0,0,0,.18)}
+
+main.stage h3.num::before{content:none}
+h3.num{display:flex;align-items:center;gap:10px;margin-top:6px}
+.stepn{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:999px;background:var(--acc);color:#fff;font-size:1rem;flex:0 0 auto}
+
+.lockrow{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#fff9db,#fff);border:2px dashed #fab005;border-radius:12px;padding:8px 14px;font-weight:700}
+.lockic{font-size:1.6rem;display:inline-block;transition:transform .4s}
+.lockic.open{animation:rsPop .6s ease}
+.lockrow .letter{display:inline-grid;place-items:center;min-width:1.8em;height:1.8em;border-radius:8px;background:var(--c-teal);color:#fff;font-size:1.1rem;margin-left:4px}
+.tbtag{margin:0;font-weight:700;color:#3b7d23;background:#ebfbee;border-radius:999px;padding:4px 12px;display:inline-block}
+.prove{border:2px solid #fcc2d7;border-left:6px solid var(--c-indigo);border-radius:0 12px 12px 0;padding:12px 16px;background:linear-gradient(160deg,#fff0f6,#fff);display:flex;flex-direction:column;gap:8px}
+.prove .formula{margin:0;font-size:.95rem;color:var(--muted)}
+.pfb .model{border-left:5px solid var(--c-teal);background:#ebfbee;padding:10px 14px;border-radius:0 10px 10px 0;margin:6px 0}
+.pfb .selfcheck{margin:4px 0 0;padding-left:20px}
+#letters{display:flex;gap:10px;flex-wrap:wrap}
+#letters .lt{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:72px;border-radius:12px;background:linear-gradient(160deg,var(--c-teal),#5c940d);color:#fff;font-family:var(--display);font-weight:800;font-size:1.8rem}
+#letters .lt small{font-size:.7rem;font-weight:700;opacity:.9}
+#letters .lt.empty{background:#e9ecef;color:#868e96}
+.codebox{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.codebox input{font:inherit;font-size:1.3rem;letter-spacing:.3em;text-transform:uppercase;width:10em;padding:8px 12px;border:2px solid #ffd43b;border-radius:10px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sata .opt[aria-pressed="true"]{background:#fff3bf;border-color:#f59f00;box-shadow:inset 0 0 0 2px #f59f00}
+.sata .opt[aria-pressed="true"]::before{content:"☑ ";content:"☑ " / ""}
+.sata .opt[aria-pressed="false"]::before{content:"☐ ";content:"☐ " / ""}
+.sata .others{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.bowtie{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:center}
+.bt-col{border:2px solid #dbe4ee;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;margin:0;background:#fff}
+.bt-col legend{font-family:var(--display);font-weight:800;padding:0 6px;display:flex;flex-direction:column}
+.bt-col legend small{font-weight:600;color:var(--muted);font-family:var(--body)}
+.bt-left{border-top:6px solid var(--c-teal)} .bt-center{border-top:6px solid var(--c-indigo);background:linear-gradient(160deg,#fff0f6,#fff)} .bt-right{border-top:6px solid #f59f00}
+.bt[aria-pressed="true"]{background:#fff3bf;border-color:#f59f00;box-shadow:inset 0 0 0 2px #f59f00}
+.bt-arrow{font-size:1.6rem;color:var(--c-indigo)}
+@media (max-width:760px){.bowtie{grid-template-columns:1fr}.bt-arrow{transform:rotate(90deg);justify-self:center}}
+.swt-part{border:2px solid #dbe4ee;border-radius:14px;padding:12px 14px;margin-bottom:12px;background:#fff}
+.swt-head{font-weight:700;margin-bottom:6px}
+.swtag{display:inline-block;border-radius:999px;padding:2px 12px;color:#fff;font-weight:800;font-family:var(--display);margin-right:6px}
+.swt-part:nth-child(1) .swtag{background:var(--c-teal)} .swt-part:nth-child(2) .swtag{background:var(--c-indigo)} .swt-part:nth-child(3) .swtag{background:#e67700}
+.clz{border:2px solid #fcc2d7;border-left:6px solid var(--c-indigo);border-radius:0 12px 12px 0;padding:12px 16px;background:linear-gradient(160deg,#fff0f6,#fff)}
+.clz .formula{margin:0 0 8px;font-size:.95rem;color:var(--muted)}
+.czs{line-height:2.4;max-width:none}
+.czsel{font:inherit;font-weight:700;border:2px solid #ffd43b;border-radius:8px;padding:3px 6px;background:#fff9db;max-width:100%}
+.czsel.right{border-color:var(--good);background:var(--good-bg)} .czsel.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.clz .model{border-left:5px solid var(--c-teal);background:#ebfbee;padding:10px 14px;border-radius:0 10px 10px 0;margin-top:8px}
+.mtx-wrap{overflow-x:auto}
+.mtx{border-collapse:separate;border-spacing:0;width:100%;background:#fff;border:2px solid #dbe4ee;border-radius:12px;overflow:hidden}
+.mtx th,.mtx td{padding:8px 10px;border-bottom:1.5px solid #e9ecef;text-align:center}
+.mtx thead th{background:linear-gradient(90deg,#ebfbee,#fff9db);font-family:var(--display)}
+.mtx tbody th{text-align:left;font-weight:700}
+.mcell{width:30px;height:30px;border-radius:50%;border:2px solid #adb5bd;background:#fff;padding:0}
+.mcell[aria-pressed="true"]{background:radial-gradient(circle,#f59f00 45%,#fff 50%);border-color:#f59f00}
+.mcell.right{border-color:var(--good);box-shadow:0 0 0 3px var(--good-bg)} .mcell.right[aria-pressed="true"]{background:radial-gradient(circle,var(--good) 45%,#fff 50%)}
+.mcell.wrong{border-color:var(--bad);background:radial-gradient(circle,var(--bad) 45%,#fff 50%)}
+
+.swt-exp{margin-top:12px;padding-top:12px;border-top:2px dashed #dbe4ee}
+.swt-part .swtag.exp{background:#c2255c!important}
+
+</style>
+<script>
+(function(){
+  function findAPI(w){ var n=0; while(w && !w.API && w.parent && w.parent!==w && n<10){ w=w.parent; n++; } return w && w.API ? w.API : null; }
+  var api = findAPI(window) || (window.opener ? findAPI(window.opener) : null);
+  var done = false;
+  if (api) { try { api.LMSInitialize(""); var st = api.LMSGetValue("cmi.core.lesson_status");
+    if (st !== "completed") { api.LMSSetValue("cmi.core.lesson_status","incomplete"); api.LMSCommit(""); } } catch(e){} }
+  window.scormStep = function(i, total){
+    if (!api || done) return;
+    if (i === total - 1) { try { api.LMSSetValue("cmi.core.lesson_status","completed"); api.LMSCommit(""); done = true; } catch(e){} }
+  };
+  var finished = false;
+  function finish(){ if (api && !finished) { finished = true; try { api.LMSCommit(""); api.LMSFinish(""); } catch(e){} } }
+  window.addEventListener("pagehide", finish); window.addEventListener("beforeunload", finish);
+})();
+</script>
+</head>
+<body><nav aria-label="Activity navigation" style="padding:10px clamp(16px,4vw,48px);background:#efecfa;border-bottom:1px solid #c7cedc"><a href="./index.html" style="display:inline-block;padding:6px 10px;color:#302d75;font:700 16px/1.5 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px">← Return to home page</a></nav>
+<div class="wrap" id="app">
+  <header class="top">
+    <div class="brand">Mr. J: One Patient, Many Threads<small>NURS 216 · Final review · Case E · Faculty review copy</small></div>
+    <div class="tools"><button class="btn" id="facToggle" aria-pressed="true">Faculty notes: on</button></div>
+  </header>
+  <nav class="rail" id="rail" aria-label="Activity steps"></nav>
+  <main class="stage" id="stage" aria-live="polite"></main>
+  <footer class="nav">
+    <button class="btn" id="back">← Back</button>
+    <span class="count" id="count"></span>
+    <button class="btn primary" id="next">Next →</button>
+  </footer>
+</div>
+<script>
+(function(){
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const FAC = true;
+/* ---------- Results tracker: first try only, kept in this browser tab, never sent anywhere ---------- */
+const T = (()=>{
+  const SK = 'cse-results';
+  let d = {r:{}, n:{}};
+  try{ const s = JSON.parse(sessionStorage.getItem(SK)||'null'); if(s && s.r && s.n) d = s; }catch(e){}
+  const save = ()=>{ try{ sessionStorage.setItem(SK, JSON.stringify(d)); }catch(e){} };
+  return {
+    rec(sec,i,v){ if(!sec) return; const s = d.r[sec] || (d.r[sec]={}); if(!(i in s)){ s[i]=v; save(); } },
+    get:sec=>d.r[sec]||{},
+    note(id,v){ d.n[id]=v; save(); },
+    notes:()=>d.n,
+    clear(){ d={r:{},n:{}}; save(); }
+  };
+})();
+
+function sortWhy(it,bins,ok){ if(ok) return esc(it.why); const bl=(bins.find(b=>b.id===it.bin)||{h:''}).h; let w=it.why; const lead=w.split(/[.:]/)[0].trim(); if(lead && (lead.toLowerCase().startsWith(bl.toLowerCase().split(' ')[0]))) w=w.slice(w.indexOf(lead)+lead.length).replace(/^[.:]\s*/,''); return 'Belongs in <strong>'+esc(bl)+'</strong>. '+esc(w); }
+function sorter(root, bins, items, opts={}){
+  let sel = null; const place = {};
+  root.innerHTML = `<p class="hint">Tap a card, then tap the box it belongs in. Tap a placed card to move it.</p>
+    <div class="pool" data-bin="pool"></div>
+    <div class="bins">${bins.map(b=>`<div class="bin" role="button" tabindex="0" data-bin="${b.id}"><div><div class="bh">${b.h}</div>${b.s?`<div class="bs">${b.s}</div>`:''}</div><div class="items"></div></div>`).join('')}</div>
+    <div class="row"><button class="btn primary" data-act="check">Check</button><button class="btn" data-act="show">Show answers</button><button class="btn" data-act="reset">Reset</button></div>
+    <div class="fb"></div>`;
+  const shuffled = items.map((it,i)=>({...it,i})).sort(()=>Math.random()-.5);
+  function render(){
+    root.querySelectorAll('[data-bin]').forEach(b=>{ const t = b.dataset.bin==='pool'?b:b.querySelector('.items'); t.innerHTML=''; b.classList.toggle('ready', !!sel && b.dataset.bin!=='pool'); });
+    shuffled.forEach(it=>{
+      const where = place[it.i] || 'pool';
+      const host = where==='pool' ? root.querySelector('[data-bin="pool"]') : root.querySelector(`[data-bin="${where}"] .items`);
+      const c = document.createElement('button'); c.className='chip'; c.textContent=it.t; c.dataset.i=it.i;
+      c.setAttribute('aria-pressed', sel===it.i ? 'true':'false');
+      if (it.state) c.classList.add(it.state);
+      c.addEventListener('click', e=>{ e.stopPropagation(); sel = sel===it.i?null:it.i; clearMarks(); render(); });
+      host.appendChild(c);
+    });
+  }
+  function clearMarks(){ shuffled.forEach(it=>delete it.state); root.querySelector('.fb').innerHTML=''; }
+  function drop(binId){ if (sel===null) return; if (binId==='pool') delete place[sel]; else place[sel]=binId; sel=null; render(); }
+  root.querySelectorAll('[data-bin]').forEach(b=>{
+    b.addEventListener('click', ()=>drop(b.dataset.bin));
+    b.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); drop(b.dataset.bin);} });
+  });
+  root.querySelector('[data-act="check"]').onclick = ()=>{
+    let right=0; const fb=[];
+    shuffled.forEach(it=>{ const p=place[it.i]; if(!p){it.state=null;return;} const ok = p===it.bin; it.state = ok?'right':'wrong'; if(ok) right++; T.rec(opts.key,it.i,ok?1:0);
+      if (opts.why) fb.push(`<div class="${ok?'ok':'no'}"><strong>${ok?'✓':'✗'} ${esc(it.t)}:</strong> ${sortWhy(it,bins,ok)}</div>`); });
+    const placed = Object.keys(place).length;
+    root.querySelector('.fb').innerHTML = `<div><strong>${right} of ${items.length} correct</strong>${placed<items.length?` · ${items.length-placed} still unplaced`:''}</div>` + fb.join('');
+    sel=null; render();
+  };
+  root.querySelector('[data-act="show"]').onclick = ()=>{ shuffled.forEach(it=>{ T.rec(opts.key,it.i,'s'); place[it.i]=it.bin; }); root.querySelector('[data-act="check"]').onclick(); };
+  root.querySelector('[data-act="reset"]').onclick = ()=>{ for (const k in place) delete place[k]; sel=null; clearMarks(); render(); };
+  render();
+}
+
+
+/* ---------- Order builder ---------- */
+function orderer(root, items, opts={}){
+  let pos=0, misses=0;
+  root.innerHTML = `<p class="hint">${opts.prompt||'Tap the steps in order.'}</p>
+   <ol class="seq"></ol>
+   <div class="pool"></div>
+   <div class="row"><span class="hint ostat"></span><button class="btn" data-act="show">Show answer</button><button class="btn" data-act="reset">Reset</button></div><div class="fb oexp"></div>`;
+  const pool=root.querySelector('.pool'), seq=root.querySelector('.seq'), stat=root.querySelector('.ostat');
+  function build(){
+    pos=0; misses=0; seq.innerHTML=''; pool.innerHTML='';
+    items.map((t,i)=>({t,i})).sort(()=>Math.random()-.5).forEach(o=>{
+      const b=document.createElement('button'); b.className='chip'; b.textContent=o.t;
+      b.onclick=()=>{ if(o.i===pos){ T.rec(opts.key,pos,1); place(o.i,b); } else { T.rec(opts.key,pos,0); misses++; b.classList.add('wrong'); setTimeout(()=>b.classList.remove('wrong'),600); status(); } };
+      pool.appendChild(b);
+    });
+    status(); if(opts.onReset) opts.onReset();
+  }
+  function place(i,b){ const li=document.createElement('li'); li.textContent=items[i]; seq.appendChild(li); if(b) b.remove(); if(opts.onStep) opts.onStep(i); pos++; status(); }
+  function status(){ const ex=root.querySelector('.oexp'); if(ex) ex.innerHTML=(pos===items.length&&opts.explain)?'<div><strong>Why this order</strong></div>'+opts.explain.map((e,i)=>`<div class="ok"><strong>${i+1}. ${esc(items[i])}:</strong> ${esc(e)}</div>`).join(''):''; stat.textContent = pos===items.length ? `Done${misses?` · ${misses} wrong tap${misses>1?'s':''} along the way`:' with no wrong taps'}.` : `${pos} of ${items.length} placed`; }
+  root.querySelector('[data-act="show"]').onclick=()=>{ while(pos<items.length){ T.rec(opts.key,pos,'s'); const b=[...pool.children].find(x=>x.textContent===items[pos]); place(pos,b);} };
+  root.querySelector('[data-act="reset"]').onclick=build;
+  build();
+}
+
+/* ---------- Multiple choice ---------- */
+function mcqFeedback(q,j,ok){ const wf=q.wf||[]; let h=`<div class="${ok?'ok':'no'}"><strong>${ok?'Correct.':'Not quite.'}</strong>${!ok&&wf[j]?' '+wf[j]:''}</div>`; h+=`<div><strong>Why “${q.o[q.a]}” is right:</strong> ${q.why}</div>`; const others=q.o.map((o,k)=>(k!==q.a&&k!==j&&wf[k])?`<li><strong>${o}:</strong> ${wf[k]}</li>`:'').join(''); if(others) h+=`<div><strong>${ok?'Why the other choices don’t fit':'Why the remaining choices don’t fit'}:</strong><ul>${others}</ul></div>`; return h; }
+function mcq(root, qs, key){
+  root.innerHTML = qs.map((q,i)=>`<div class="mq" data-i="${i}"><div class="qq">${i+1}. ${q.q}</div><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}</div><div class="why" hidden></div></div>`).join('') +
+    `<div class="row"><span class="hint" id="mqScore"></span><button class="btn" id="mqReset">Reset</button></div>`;
+  const answered={};
+  function score(){ const n=Object.keys(answered).length, r=Object.values(answered).filter(Boolean).length; root.querySelector('#mqScore').textContent = n?`${r} of ${n} correct on first try`:''; }
+  root.querySelectorAll('.mq').forEach(m=>{ const q=qs[m.dataset.i];
+    m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ const j=+b.dataset.j, ok=j===q.a;
+      if(!(m.dataset.i in answered)) answered[m.dataset.i]=ok; T.rec(key, m.dataset.i, ok?1:0);
+      b.classList.add(ok?'right':'wrong'); if(!ok) m.querySelector(`[data-j="${q.a}"]`).classList.add('right');
+      const w=m.querySelector('.why'); w.hidden=false; w.className='why fb'; w.innerHTML=mcqFeedback(q,j,ok); score(); }); });
+  root.querySelector('#mqReset').onclick=()=>mcq(root,qs,key);
+}
+
+/* ---------- Up / down ---------- */
+function updown(root, list, key){
+  root.innerHTML = `<div class="mon">${list.map((m,i)=>`<div class="mcard" data-i="${i}"><div class="what">${m.w}</div>${m.c?`<div class="ctx">${m.c}</div>`:''}
+    <div class="arrows"><button data-a="up" aria-label="Increases">↑</button><button data-a="down" aria-label="Decreases">↓</button></div><div class="why" hidden></div></div>`).join('')}</div>
+    <div class="row"><button class="btn" data-act="all">Show all answers</button><button class="btn" data-act="reset">Reset</button></div>`;
+  function answer(card,a){ const m=list[card.dataset.i]; T.rec(key, card.dataset.i, a===null?'s':(a===m.a?1:0)); card.querySelectorAll('.arrows button').forEach(b=>{ b.classList.remove('right','wrong'); if(b.dataset.a===m.a) b.classList.add('right'); else if(b.dataset.a===a) b.classList.add('wrong'); });
+    const w=card.querySelector('.why'); w.hidden=false; w.innerHTML=(a===null?'':(a===m.a?'<strong>Correct.</strong> ':'<strong>Not quite.</strong> '))+'<strong>Rationale:</strong> '+m.why; }
+  root.querySelectorAll('.mcard').forEach(c=>c.querySelectorAll('.arrows button').forEach(b=>b.onclick=()=>answer(c,b.dataset.a)));
+  root.querySelector('[data-act="all"]').onclick=()=>root.querySelectorAll('.mcard').forEach(c=>answer(c,null));
+  root.querySelector('[data-act="reset"]').onclick=()=>updown(root,list,key);
+}
+
+
+
+/* ================= GI shared: helpers and original diagrams ================= */
+const hook = t => `<details class="hook"><summary><span class="hl">Memory hook</span> <span class="hs">open after you try</span></summary><p>${t}</p></details>`;
+const note = t => FAC ? `<details class="fac"><summary>Faculty note</summary><p>${t}</p></details>` : '';
+const revealInit = root => root.querySelectorAll('.reveal').forEach(b=>b.onclick=()=>b.dataset.open=b.dataset.open==='true'?'false':'true');
+const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function calm(svg){ if(RM && svg && svg.pauseAnimations) svg.pauseAnimations(); }
+function movers(cls, d, n, dur, r){ let s=''; for(let i=0;i<n;i++) s+=`<circle r="${r||5}" class="${cls}"><animateMotion dur="${dur}s" begin="-${(dur/n*i).toFixed(2)}s" repeatCount="indefinite" path="${d}"/></circle>`; return s; }
+function tapParts(root, svg, PARTS, infoSel, ctSel, allSel){
+  const seen=new Set();
+  const open=p=>{ svg.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
+    svg.querySelectorAll(`[data-p="${p}"]:not(text)`).forEach(x=>x.classList.add('on'));
+    const l=svg.querySelector(`[data-lbl="${p}"]`); if(l) l.textContent=PARTS[p][2];
+    $(infoSel,root).innerHTML=`<span class="k">${PARTS[p][0]}</span><span>${PARTS[p][1]}</span>`; seen.add(p);
+    $(ctSel,root).textContent=`${seen.size} of ${Object.keys(PARTS).length} parts found`; };
+  svg.querySelectorAll('[data-p]').forEach(el=>el.addEventListener('click',()=>open(el.dataset.p)));
+  if(allSel) $(allSel,root).onclick=()=>{ Object.keys(PARTS).forEach(p=>{ const l=svg.querySelector(`[data-lbl="${p}"]`); if(l) l.textContent=PARTS[p][2]; seen.add(p); }); $(ctSel,root).textContent=`${seen.size} of ${Object.keys(PARTS).length} parts found`; };
+}
+
+/* ---------- Spread correct answers across positions (keeps each option's feedback with it) ---------- */
+function balance(qs, seed){ const T=[2,0,3,1,1,3,0,2,3,1,0,2];
+  return qs.map((q,i)=>{ if(q.keep) return q; const t=T[(i+seed)%T.length]; if(t===q.a) return q;
+    const o=[...q.o], wf=[...(q.wf||q.o.map(()=>''))]; [o[t],o[q.a]]=[o[q.a],o[t]]; [wf[t],wf[q.a]]=[wf[q.a],wf[t]]; return {...q,o,wf,a:t}; }); }
+
+/* ================= Connecting the Threads: widgets, diagrams, content ================= */
+const THREADS = ['Cells under stress','Inflammation from injury or infection','Fluid follows forces','Compensation helps, then hurts','The oxygen delivery chain','Blocked flow backs up'];
+function mv(cls, d, n, dur, r){ let s=''; for(let i=0;i<n;i++) s+=`<circle r="${r||5}" class="${cls} m${i%4}"><animateMotion dur="${dur}s" begin="-${(dur/n*i).toFixed(2)}s" repeatCount="indefinite" path="${d}"/></circle>`; return s; }
+const objs = (list, what) => `<details class="objs"><summary>Course objectives ${what||'this thread'} connects to (${list.length})</summary><ul>${list.map(o=>`<li><span class="m">${o[0]}:</span> ${o[1]}</li>`).join('')}</ul></details>`;
+const throwback = (t, lbl) => `<div class="cue-panel tb"><div class="lbl">${lbl||'Throwback: where this thread started in our course'}</div><p>${t}</p></div>`;
+const exList = a => `<h3>Where you have seen it</h3><ul class="ex">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+let PLAY=null;
+const stillNow=()=>document.documentElement.classList.contains('reduce')||RM;
+function calm2(svg){ if(svg && svg.pauseAnimations){ if(stillNow()) svg.pauseAnimations(); else svg.unpauseAnimations(); } }
+new MutationObserver(()=>document.querySelectorAll('svg.tw').forEach(calm2)).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+
+
+/* ---------- Animated stepper: tap a stage or play them all ---------- */
+function stepper(root, svg, states){
+  root.innerHTML = `<div class="svgbox frame">${svg}</div>
+   <div class="breaks" role="group" aria-label="Stages">${states.map((s,i)=>`<button data-k="${i}" aria-pressed="${i===0}">${i+1}. ${s.label}</button>`).join('')}</div>
+   <div class="row"><button class="btn" data-act="play">▶ Play all stages</button></div>
+   <div class="cue-panel anim-cap acap" aria-live="polite"><p class="capt"></p></div>`;
+  const sv=root.querySelector('svg'); calm2(sv);
+  const set=k=>{ sv.dataset.s=k; root.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.k===k)); root.querySelector('.capt').innerHTML=`<strong>${states[k].label}.</strong> ${states[k].cap}`; sv.setAttribute('aria-label', states[k].label+'. '+states[k].cap); };
+  root.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ clearTimeout(PLAY); set(+b.dataset.k); });
+  root.querySelector('[data-act="play"]').onclick=()=>{ clearTimeout(PLAY); let k=0; const tick=()=>{ set(k); k++; if(k<states.length) PLAY=setTimeout(tick, 4200); }; tick(); };
+  set(0);
+}
+
+/* ---------- Pick one option per card (click the broken link; name the thread) ---------- */
+function pick(root, items, opts, key, prompt){
+  root.innerHTML = (prompt?`<p class="hint">${prompt}</p>`:'') + `<div class="stack">${items.map((it,i)=>`<div class="pcard" data-i="${i}"><div class="pt">${it.t}</div>
+    <div class="pickopts">${opts.map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div><div class="why fb" hidden></div></div>`).join('')}</div>
+    <div class="row"><button class="btn" data-act="all">Show all answers</button><button class="btn" data-act="reset">Reset</button></div>`;
+  const answer=(card,j)=>{ const it=items[card.dataset.i]; T.rec(key, card.dataset.i, j===null?'s':(j===it.a?1:0));
+    card.querySelectorAll('.pickopts button').forEach(b=>{ b.classList.remove('right','wrong'); if(+b.dataset.j===it.a) b.classList.add('right'); else if(j!==null && +b.dataset.j===j) b.classList.add('wrong'); });
+    const w=card.querySelector('.why'); w.hidden=false;
+    w.innerHTML = j===null ? `<div><strong>${opts[it.a]}.</strong> ${it.why}</div>` : (j===it.a ? `<div class="ok"><strong>Correct: ${opts[it.a]}.</strong> ${it.why}</div>` : `<div class="no"><strong>Not quite.</strong> ${it.wrong&&it.wrong[j]?it.wrong[j]:''}</div><div><strong>Best answer: ${opts[it.a]}.</strong> ${it.why}</div>`); };
+  root.querySelectorAll('.pcard').forEach(c=>c.querySelectorAll('.pickopts button').forEach(b=>b.onclick=()=>answer(c,+b.dataset.j)));
+  root.querySelector('[data-act="all"]').onclick=()=>root.querySelectorAll('.pcard').forEach(c=>answer(c,null));
+  root.querySelector('[data-act="reset"]').onclick=()=>pick(root,items,opts,key,prompt);
+}
+
+/* ---------- Choose every thread at work ---------- */
+function spot(root, items, key){
+  root.innerHTML = `<p class="hint">Select all that apply: tap the number of threads each card asks for, then tap Check.</p><div class="stack">${items.map((it,i)=>`<div class="pcard" data-i="${i}"><div class="pt">${i+1}. ${it.t}</div><p class="hint">Choose ${it.req.length} ${it.req.length===1?'thread':'threads'}.</p>
+    <div class="spotbtns">${THREADS.map((n,t)=>`<button class="chip" data-t="${t}" aria-pressed="false">${t+1}. ${n}</button>`).join('')}</div>
+    <div class="row"><button class="btn small" data-act="chk">Check</button></div><div class="why fb" hidden></div></div>`).join('')}</div>
+    <div class="row"><button class="btn" data-act="all">Show all answers</button><button class="btn" data-act="reset">Reset</button></div>`;
+  const name=a=>a.map(t=>'Thread '+(t+1)).join(' and ');
+  const check=(card,show)=>{ const it=items[card.dataset.i]; const sel=[...card.querySelectorAll('.chip[aria-pressed="true"]')].map(b=>+b.dataset.t);
+    if(!show && !sel.length) return;
+    const ok = it.req.every(r=>sel.includes(r)) && sel.every(s=>it.req.includes(s));
+    T.rec(key, card.dataset.i, show?'s':(ok?1:0));
+    card.querySelectorAll('.chip').forEach(b=>{ const t=+b.dataset.t; b.classList.remove('right','wrong'); if(it.req.includes(t)) b.classList.add('right'); else if(sel.includes(t)) b.classList.add('wrong'); });
+    const w=card.querySelector('.why'); w.hidden=false;
+    w.innerHTML = show ? `<div><strong>${name(it.req)}.</strong> ${it.why}</div>` : `<div class="${ok?'ok':'no'}"><strong>${ok?'Correct.':'Not quite. The best answer is '+name(it.req)+'.'}</strong></div><div>${it.why}</div>`; };
+  root.querySelectorAll('.pcard').forEach(c=>{ c.querySelectorAll('.chip').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed', b.getAttribute('aria-pressed')!=='true')); c.querySelector('[data-act="chk"]').onclick=()=>check(c,false); });
+  root.querySelector('[data-act="all"]').onclick=()=>root.querySelectorAll('.pcard').forEach(c=>check(c,true));
+  root.querySelector('[data-act="reset"]').onclick=()=>spot(root,items,key);
+}
+
+/* ---------- Confidence ratings (kept with the summary) ---------- */
+function confRate(root, when){
+  const n=T.notes();
+  root.innerHTML = `<div class="conf">${CONF.map((c,i)=>{ const t=c.label; const id=`conf-${when}-${i}`; return `<div class="confrow"><div class="cn" id="${id}-l">${i+1}. ${t}</div>
+    <div class="confbtns" role="group" aria-labelledby="${id}-l">${[1,2,3,4,5].map(v=>`<button data-id="${id}" data-v="${v}" aria-pressed="${n[id]==v}">${v===1?'1 Not yet':v===5?'5 Could teach it':v}</button>`).join('')}</div></div>`; }).join('')}</div>`;
+  root.querySelectorAll('.confbtns button').forEach(b=>b.onclick=()=>{ T.note(b.dataset.id, +b.dataset.v); b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b)); });
+}
+
+/* ---------- Thread 3 explorer: turn each force change on or off ---------- */
+const FORCES = [
+  {c:'hyd', label:'Raise hydrostatic pressure', ex:'Higher pushing pressure (venous backup in heart failure, extra volume in kidney disease) pushes more fluid out.'},
+  {c:'onc', label:'Lower albumin', ex:'Less albumin (cirrhosis, nephrotic syndrome) weakens the pull that draws fluid back in.'},
+  {c:'perm', label:'Make capillaries leaky', ex:'Inflammation (a sprain, a burn) widens gaps in the wall, so fluid and protein leak out.'},
+  {c:'lym', label:'Block lymph drainage', ex:'With lymph vessels blocked or removed, the leftover fluid has nowhere to go.'}];
+function forcesExplorer(root){
+  root.innerHTML = `<div class="svgbox frame">${forcesSVG()}</div>
+   <div class="breaks" role="group" aria-label="Changes to the four forces">${FORCES.map((f,i)=>`<button data-f="${i}" aria-pressed="false">${f.label}</button>`).join('')}</div>
+   <div class="cue-panel anim-cap acap" aria-live="polite"><p class="capt"></p></div>`;
+  const sv=root.querySelector('svg'); calm2(sv); const on=new Set();
+  const upd=()=>{ FORCES.forEach((f,i)=>sv.classList.toggle(f.c,on.has(i))); const n=on.size;
+    sv.querySelector('.pool').style.transform=`scaleY(${[0.18,0.5,0.75,0.95,1.1][n]})`;
+    sv.querySelectorAll('.fd').forEach((d,k)=>d.style.opacity = k < 2+2*n ? 1 : 0);
+    root.querySelector('.capt').innerHTML = n ? `<strong>${n===1?'One change':n+' changes'}: fluid builds up in the tissue (edema).</strong> ${[...on].map(i=>FORCES[i].ex).join(' ')}${n>1?' Each change adds to the others, so the swelling is worse.':''}` : '<strong>Balanced.</strong> A little fluid filters out, most is pulled back in, and lymph vessels carry away the rest. Turn on a change to tip the balance.';
+    sv.setAttribute('aria-label', root.querySelector('.capt').textContent); };
+  root.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.f; on.has(i)?on.delete(i):on.add(i); b.setAttribute('aria-pressed', on.has(i)); upd(); });
+  upd();
+}
+
+/* ---------- Thread 5 explorer: break one link ---------- */
+const LINKS = [
+  {label:'All links working', cap:'Air reaches the alveoli, oxygen crosses into the blood, hemoglobin carries it, and blood flow delivers it. The cell gets what it needs.'},
+  {label:'Break ventilation', cap:'Less air reaches the alveoli, as in an asthma attack or COPD. Every link after this one gets less oxygen. The body compensates by breathing faster and raising heart rate.'},
+  {label:'Break diffusion', cap:'Exudate (pneumonia) or fluid (pulmonary edema) thickens the barrier, so less oxygen crosses into the blood even though air reaches the alveoli.'},
+  {label:'Break transport', cap:'In anemia there is too little working hemoglobin, so each unit of blood carries less oxygen even though the lungs and blood flow are normal. The heart speeds up to move more blood.'},
+  {label:'Break perfusion', cap:'A blocked artery (PAD, coronary artery disease) or a failing heart delivers less blood. The blood is full of oxygen, but not enough of it arrives.'}];
+function o2Explorer(root){
+  root.innerHTML = `<div class="svgbox frame">${o2SVG()}</div>
+   <div class="breaks" role="group" aria-label="Choose a link to break">${LINKS.map((l,i)=>`<button data-l="${i}" aria-pressed="${i===0}">${l.label}</button>`).join('')}</div>
+   <div class="cue-panel anim-cap acap" aria-live="polite"><p class="capt"></p></div>`;
+  const sv=root.querySelector('svg'); calm2(sv);
+  const set=k=>{ sv.querySelectorAll('.seg').forEach((s,i)=>s.classList.toggle('low', k>0 && i>=k-1)); sv.querySelectorAll('.xm').forEach((x,i)=>x.classList.toggle('on', i===k-1)); sv.classList.toggle('hyp', k>0);
+    root.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.l===k));
+    root.querySelector('.capt').innerHTML=`<strong>${LINKS[k].label}.</strong> ${LINKS[k].cap}`; sv.setAttribute('aria-label', LINKS[k].label+'. '+LINKS[k].cap); };
+  root.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>set(+b.dataset.l));
+  set(0);
+}
+
+/* ================= Original diagrams ================= */
+function cellSVG(){
+  const na=[[560,60,-140,28],[612,118,-167,10],[618,200,-173,-30],[566,262,-156,-102],[505,30,-110,98]];
+  const w=[[650,80,-345,150],[672,160,-342,90],[660,240,-390,-55],[610,292,-255,-37]];
+  const leak=[[232,246],[214,206],[252,288],[196,262],[240,226]];
+  return `<svg class="tw cz" data-s="0" viewBox="0 0 720 330" role="img" aria-label="A cell with its sodium-potassium pump">
+  <rect class="bg" x="0" y="0" width="720" height="330" rx="14"/>
+  <text class="sm" x="18" y="26">Outside the cell (tissue fluid)</text>
+  <text class="sm" x="18" y="140">Oxygen (red dots)</text>
+  ${mv('o2dot','M10 160 L300 150',2,3,6)}<g class="o2b">${mv('o2dot','M10 175 L300 152',2,3.4,6)}</g>
+  <g class="cellg">
+    <circle class="mem" cx="360" cy="160" r="110"/>
+    <circle class="nuc" cx="400" cy="205" r="30"/>
+    <ellipse class="mito" cx="312" cy="142" rx="42" ry="20"/><path class="cris" d="M280 142 q6 -12 12 0 t12 0 t12 0 t12 0 t12 0"/>
+    <text class="sm" x="312" y="180" text-anchor="middle">mitochondria</text>
+    <text class="lab vis" data-on="0 2" x="330" y="100" text-anchor="middle">ATP ● ● ● ●</text>
+    <text class="lab vis bad" data-on="1 3" x="330" y="100" text-anchor="middle">ATP ●</text>
+  </g>
+  <g class="pump"><circle class="pumpbody" cx="472" cy="160" r="20"/><path class="blade" d="M460 160 h24 M472 148 v24"/></g>
+  <text class="sm" x="500" y="164">Na⁺/K⁺ pump</text>
+  ${na.map(p=>`<g class="na" style="--tx:${p[2]}px;--ty:${p[3]}px"><circle cx="${p[0]}" cy="${p[1]}" r="12"/><text x="${p[0]}" y="${p[1]+4}" text-anchor="middle">Na</text></g>`).join('')}
+  ${w.map(p=>`<circle class="h2o" cx="${p[0]}" cy="${p[1]}" r="8" style="--tx:${p[2]}px;--ty:${p[3]}px"/>`).join('')}
+  <g class="leak vis" data-on="3">${leak.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6"/>`).join('')}</g>
+  <text class="sm" x="620" y="318" text-anchor="middle">Blue dots: water</text>
+  <text class="lab vis" data-on="0" x="18" y="318">Normal size</text>
+  <text class="lab vis bad" data-on="1" x="18" y="318">Swelling: still reversible</text>
+  <text class="lab vis good" data-on="2" x="18" y="318">Back to normal size</text>
+  <text class="lab vis bad" data-on="3" x="18" y="318">Membrane breaks: necrosis</text>
+  </svg>`;
+}
+function inflamSVG(){
+  let cells=''; const lost=['1-2','1-4','0-3','2-3','2-4'];
+  for(let r=0;r<3;r++) for(let c=0;c<7;c++){ const x=40+c*95, y=150+r*58, k=r+'-'+c;
+    if(r===2 && c===0) continue;
+    cells+=`<rect class="tc${k==='1-3'?' hurt':''}${lost.includes(k)?' lost':''}" x="${x}" y="${y}" width="80" height="46" rx="12"/>`; }
+  const fl=[[180,102,10,80],[260,102,-6,140],[330,102,8,110],[400,102,-10,160],[470,102,6,95],[540,102,-8,150],[300,102,4,190],[440,102,-4,200]];
+  const neu=[[220,82,95,130],[520,82,-120,130],[600,82,-180,185]], mac=[[140,82,230,175]];
+  return `<svg class="tw iz" data-s="0" viewBox="0 0 720 345" role="img" aria-label="Inflammation in tissue next to a small blood vessel">
+  <rect class="bg" x="0" y="0" width="720" height="345" rx="14"/>
+  <g class="vesg"><rect class="ves" x="0" y="50" width="720" height="64"/><line class="wall" x1="0" y1="50" x2="720" y2="50"/><line class="wall lo" x1="0" y1="114" x2="720" y2="114"/>
+  ${mv('rbc','M-10 76 L730 76',5,5,7)}${mv('rbc','M-10 92 L730 92',4,6,7)}</g>
+  <text class="sm" x="14" y="26">Small blood vessel</text>
+  ${cells}
+  <circle class="mast" cx="72" cy="290" r="20"/><text class="sm" x="72" y="333" text-anchor="middle">mast cell</text>
+  <g class="vis" data-on="0 1">${[[100,270],[112,288],[96,312],[118,262]].map(p=>`<circle class="hist" cx="${p[0]}" cy="${p[1]}" r="4"/>`).join('')}</g>
+  ${fl.map(p=>`<circle class="fl" cx="${p[0]}" cy="${p[1]}" r="6" style="--tx:${p[2]}px;--ty:${p[3]}px"/>`).join('')}
+  ${neu.map(p=>`<g class="wbc" style="--tx:${p[2]}px;--ty:${p[3]}px"><circle class="neu" cx="${p[0]}" cy="${p[1]}" r="14"/><circle class="neu-n" cx="${p[0]-5}" cy="${p[1]-3}" r="3.5"/><circle class="neu-n" cx="${p[0]+3}" cy="${p[1]-4}" r="3.5"/><circle class="neu-n" cx="${p[0]}" cy="${p[1]+4}" r="3.5"/></g>`).join('')}
+  ${mac.map(p=>`<g class="wbc mac" style="--tx:${p[2]}px;--ty:${p[3]}px"><circle class="b" cx="${p[0]}" cy="${p[1]}" r="20"/><circle class="n" cx="${p[0]+5}" cy="${p[1]}" r="7"/></g>`).join('')}
+  <g class="vis" data-on="3">${[[255,200],[452,196],[355,310],[548,254]].map(p=>`<circle class="lym" cx="${p[0]}" cy="${p[1]}" r="9"/>`).join('')}
+    <path class="scar" d="M228 226 q20 -14 40 0 t40 0 t40 0"/><path class="scar" d="M418 226 q20 -14 40 0 t40 0"/><path class="scar" d="M322 168 q16 -12 32 0 t32 0"/><path class="scar" d="M322 284 q16 -12 32 0 t32 0 t32 0 t32 0 t32 0"/></g>
+  <text class="lab vis" data-on="0" x="700" y="26" text-anchor="end">Injured cell (red outline)</text>
+  <text class="lab vis" data-on="1" x="700" y="26" text-anchor="end">Redness, heat, swelling, pain</text>
+  <text class="lab vis" data-on="2" x="700" y="26" text-anchor="end">Neutrophils, then a macrophage</text>
+  <text class="lab vis bad" data-on="3" x="700" y="26" text-anchor="end">Chronic: tissue lost, scar laid down</text>
+  </svg>`;
+}
+function forcesSVG(){
+  let alb=''; for(let i=0;i<10;i++) alb+=`<circle class="alb${i%2?' x':''}" cx="${80+i*62}" cy="${70+(i%3-1)*10}" r="7"/>`;
+  let tc=''; for(let c=0;c<6;c++) tc+=`<rect class="tc" x="${70+c*95}" y="305" width="70" height="26" rx="10"/>`;
+  let fd=''; [[160,250],[230,280],[300,240],[380,270],[440,250],[520,280],[260,300],[480,300],[340,300],[600,260]].forEach((p,i)=>{ fd+=`<circle class="fd" r="5"><animateMotion dur="3.2s" begin="-${(i*.32).toFixed(2)}s" repeatCount="indefinite" path="M${p[0]-20} 100 L${p[0]} ${p[1]}"/></circle>`; });
+  return `<svg class="tw fz" viewBox="0 0 720 340" role="img" aria-label="Fluid forces between a capillary and the tissue">
+  <rect class="bg" x="0" y="0" width="720" height="340" rx="14"/>
+  <rect class="capf" x="40" y="40" width="640" height="60"/><line class="capwall" x1="40" y1="40" x2="680" y2="40"/><line class="capwall lo" x1="40" y1="100" x2="680" y2="100"/>
+  <text class="sm" x="44" y="30">Capillary (yellow dots: albumin)</text>
+  ${alb}
+  <rect class="pool" x="110" y="190" width="470" height="110" rx="40"/>
+  ${fd}
+  <line class="shaft push" x1="200" y1="108" x2="200" y2="168"/><polygon class="headp" points="186,166 214,166 200,188"/>
+  <text class="lab" x="186" y="150" text-anchor="end">Hydrostatic push</text>
+  <line class="shaft pull" x1="470" y1="186" x2="470" y2="128"/><polygon class="headu" points="456,130 484,130 470,108"/>
+  <text class="lab" x="486" y="150">Oncotic pull</text>
+  ${tc}
+  <path class="lymv" d="M610 300 C650 280 660 230 700 200"/>
+  <g>${mv('lymd','M610 300 C650 280 660 230 700 200',4,3,5)}</g>
+  <g class="lymx"><circle class="xmark" cx="655" cy="262" r="16"/><path d="M646 253 L664 271 M664 253 L646 271" stroke="var(--ink)" stroke-width="4"/></g>
+  <text class="sm" x="712" y="326" text-anchor="end">Lymph vessel</text>
+  <text class="sm" x="114" y="214">Tissue space</text>
+  </svg>`;
+}
+function compSVG(L){
+  L=L||['Blood pressure falls','Sensors respond','Helps: pressure restored','Hurts: more fluid, more workload'];
+  return `<svg class="tw kz" data-s="0" viewBox="0 0 720 330" role="img" aria-label="Blood pressure gauge, heart, kidney fluid, and the heart's workload">
+  <rect class="bg" x="0" y="0" width="720" height="330" rx="14"/>
+  <path class="dlo" d="M50 190 A100 100 0 0 1 79.3 119.3"/><path class="dok" d="M79.3 119.3 A100 100 0 0 1 220.7 119.3"/><path class="dhi" d="M220.7 119.3 A100 100 0 0 1 250 190"/>
+  <g class="needle"><line x1="150" y1="190" x2="150" y2="104"/></g><circle cx="150" cy="190" r="8" fill="var(--ink)"/>
+  <text class="sm" x="40" y="212">low</text><text class="sm" x="150" y="80" text-anchor="middle">normal</text><text class="sm" x="260" y="212" text-anchor="end">high</text>
+  <text class="lab" x="150" y="236" text-anchor="middle">Blood pressure</text>
+  <path class="hrt" d="M370 192 C318 152 308 110 340 100 C356 95 368 106 370 120 C372 106 384 95 400 100 C432 110 422 152 370 192 Z"/>
+  <text class="lab" x="370" y="236" text-anchor="middle">Heart rate</text>
+  <rect class="tank" x="540" y="84" width="110" height="130" rx="10"/><rect class="water" x="546" y="90" width="98" height="118" rx="6"/>
+  <text class="lab" x="595" y="236" text-anchor="middle">Sodium and water kept</text>
+  <g class="vis" data-on="1 2 3"><path class="sig" d="M240 120 C280 80 310 90 330 100"/><text class="sm" x="265" y="74">sympathetic</text>
+    <path class="sig" d="M250 170 C350 290 470 260 540 180"/><text class="sm" x="560" y="262">RAAS + ADH</text></g>
+  <rect class="workbg" x="60" y="292" width="600" height="22" rx="6"/><rect class="work" x="60" y="292" width="600" height="22" rx="6"/>
+  <text class="sm" x="60" y="286">Heart's workload</text>
+  <text class="lab vis" data-on="0" x="700" y="30" text-anchor="end">${L[0]}</text>
+  <text class="lab vis" data-on="1" x="700" y="30" text-anchor="end">${L[1]}</text>
+  <text class="lab vis good" data-on="2" x="700" y="30" text-anchor="end">${L[2]}</text>
+  <text class="lab vis bad" data-on="3" x="700" y="30" text-anchor="end">${L[3]}</text>
+  </svg>`;
+}
+function o2SVG(){
+  const X=[70,230,400,570,700], segs=[0,1,2,3].map(i=>`<g class="seg">${mv('o2',`M${X[i]+30} 120 L${X[i+1]-30} 120`,4,2.4,6)}</g>`).join('');
+  const lab=['1 Ventilation','2 Diffusion','3 Transport','4 Perfusion'];
+  return `<svg class="tw oz" viewBox="0 0 770 270" role="img" aria-label="The oxygen delivery chain from air to cell">
+  <rect class="bg" x="0" y="0" width="770" height="270" rx="14"/>
+  <line class="road" x1="70" y1="120" x2="700" y2="120"/>
+  ${segs}
+  <circle class="node" cx="70" cy="120" r="30"/><text class="lab" x="70" y="126" text-anchor="middle">Air</text>
+  <circle class="node" cx="230" cy="120" r="30"/>${[[218,110],[238,106],[226,128],[244,126],[214,130]].map(p=>`<circle class="alv" cx="${p[0]}" cy="${p[1]}" r="9"/>`).join('')}
+  <circle class="node" cx="400" cy="120" r="30"/><ellipse class="rbcx" cx="400" cy="120" rx="20" ry="13"/>
+  <circle class="node" cx="570" cy="120" r="30"/><path d="M570 136 C552 122 550 108 560 104 C566 102 570 106 570 110 C570 106 574 102 580 104 C590 108 588 122 570 136 Z" fill="var(--artery)" stroke="var(--ink)" stroke-width="1.5"/>
+  <circle class="cellb" cx="700" cy="120" r="34"/><text class="lab" x="700" y="126" text-anchor="middle">Cell</text>
+  <text class="sm" x="230" y="76" text-anchor="middle">Alveoli</text><text class="sm" x="400" y="76" text-anchor="middle">Hemoglobin</text><text class="sm" x="570" y="76" text-anchor="middle">Heart and vessels</text>
+  ${lab.map((l,i)=>`<text class="sm" x="${(X[i]+X[i+1])/2}" y="175" text-anchor="middle">${l}</text>`).join('')}
+  ${[0,1,2,3].map(i=>{ const x=(X[i]+X[i+1])/2; return `<g class="xm"><path d="M${x-14} 106 L${x+14} 134 M${x+14} 106 L${x-14} 134"/></g>`; }).join('')}
+  <text class="lab good ok" x="385" y="245" text-anchor="middle">The cell gets enough oxygen</text>
+  <g class="comp"><text class="lab bad" x="700" y="205" text-anchor="middle">Hypoxia</text><text class="lab" x="385" y="245" text-anchor="middle">The body compensates: faster breathing and heart rate</text></g>
+  </svg>`;
+}
+function backupSVG(){
+  const ure='M112 140 C200 140 250 172 380 166', uth='M486 170 L750 170';
+  return `<svg class="tw bz" data-s="0" viewBox="0 0 770 290" role="img" aria-label="Urinary tract from kidney to urethra">
+  <rect class="bg" x="0" y="0" width="770" height="290" rx="14"/>
+  <text class="sm" x="20" y="28">← Upstream</text><text class="sm" x="750" y="28" text-anchor="end">Downstream →</text>
+  <path class="tubec urec" d="${ure}"/><path class="tube ure" d="${ure}"/>
+  <path class="tubec uthc" d="${uth}"/><path class="tube uth" d="${uth}"/>
+  <path class="kid" d="M78 80 C34 90 34 172 78 186 C108 196 126 176 116 152 C106 138 106 128 116 112 C126 88 106 70 78 80 Z"/>
+  <ellipse class="bla" cx="432" cy="170" rx="56" ry="46"/>
+  <ellipse class="pro" cx="590" cy="170" rx="26" ry="24"/><path class="tube uth" d="M560 170 L620 170"/>
+  <g class="vis" data-on="1 2 3 4"><rect x="566" y="158" width="48" height="10" fill="#d8a3b6"/><rect x="566" y="172" width="48" height="10" fill="#d8a3b6"/></g>
+  <g class="up">${mv('u',ure,4,3,5)}</g><g class="dn">${mv('u',uth,4,2.2,5)}</g>
+  <text class="lab" x="78" y="222" text-anchor="middle">Kidney</text><text class="lab" x="250" y="132" text-anchor="middle">Ureter</text>
+  <text class="lab" x="432" y="256" text-anchor="middle">Bladder</text><text class="lab" x="590" y="222" text-anchor="middle">Prostate</text><text class="sm" x="690" y="156" text-anchor="middle">Urethra</text>
+  <text class="lab vis" data-on="0" x="385" y="282" text-anchor="middle">Normal flow</text>
+  <text class="lab vis bad" data-on="1" x="385" y="282" text-anchor="middle">Flow blocked at the prostate</text>
+  <text class="lab vis bad" data-on="2" x="385" y="282" text-anchor="middle">Bladder stretches</text>
+  <text class="lab vis bad" data-on="3" x="385" y="282" text-anchor="middle">Ureters widen</text>
+  <text class="lab vis bad" data-on="4" x="385" y="282" text-anchor="middle">Kidney swells: filtration falls</text>
+  </svg>`;
+}
+
+/* ---------- Confidence compared with first-try results (for the summary) ---------- */
+function calib(){
+  const n=T.notes();
+  const rows=CONF.map((c,i)=>{ const t=c.label; let tried=0,right=0; c.keys.forEach(key=>{ const res=T.get(key); Object.keys(res).forEach(k=>{ if(res[k]!=='s'){ tried++; if(res[k]===1) right++; } }); });
+    const pre=n['conf-pre-'+i]||'', post=n['conf-post-'+i]||'';
+    const r=!tried?'<span class="tag">Not tried</span>':(right/tried>=0.8?'<span class="tag tag-strong">Solid</span>':'<span class="tag tag-review">Review</span>');
+    const flag=(tried && right/tried<0.8 && (+post>=4 || (!post && +pre>=4)))?'<span class="sub">You felt sure but missed some. Start your review here.</span>':((tried && right/tried>=0.8 && +(post||pre) && +(post||pre)<=2)?'<span class="sub">You did better than you expected. Trust what you know.</span>':'');
+    return `<tr><th scope="row">${i+1}. ${t}${flag}</th><td>${pre||'–'}</td><td>${post||'–'}</td><td>${r}</td></tr>`; }).join('');
+  return `<div class="sum-scroll"><table class="sum-table"><caption>Your confidence (1 to 5) compared with your first try</caption><thead><tr><th scope="col">${CONF_HEAD}</th><th scope="col">Start</th><th scope="col">End</th><th scope="col">First try</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+
+const facLO = (k,t) => note((t?t+'</p><p>':'')+'<strong>Objectives addressed (verbatim from the lesson plans):</strong></p><ul>'+LO[k].map(o=>`<li>${o[0]}: ${o[1]}</li>`).join('')+'</ul><p>');
+/* ================= Case activities: shared pieces ================= */
+const DISCLAIMER = `<div class="callout disclaimer" role="note"><p><strong>Before you start:</strong> The final review guided activities, including this one, are <strong>one</strong> way to identify your strengths and the gaps in your knowledge and application. They should not be the <strong>only</strong> way you prepare for exams. Use them to see where to start and to guide your study sessions.</p></div>`;
+const shc=(i,t)=>`<h3 class="num"><span class="stepn" aria-hidden="true">${i}</span>${t}</h3>`;
+/* One layout for every finding: notice the cues, check yourself, explain it with because (cloze); then see it and look back */
+const CP={};
+function cpage(o){
+  CP[o.k]=o;
+  return `
+  <div class="eyebrow"><span class="tnum">${WHO}</span> ${o.tag}</div>
+  <h2>${o.h2}</h2>
+  ${objs(LO[o.k],'this finding')}
+  ${shc(1,'Notice the cues')}<div class="cuechips">${o.cues.map(c=>`<span class="cue">${c}</span>`).join('')}</div>
+  ${shc(2,'Check yourself')}${o.qhint?`<p class="hint">${o.qhint}</p>`:''}<div id="${o.qid}"></div>${o.qid2?`<div id="${o.qid2}"></div>`:''}
+  ${shc(3,'Explain it: use because')}<div class="czbox" data-k="${o.k}"></div>
+  <div class="after" id="after-${o.k}" ${FAC?'':'hidden'}>
+    ${o.aid?shc(4,'See it')+(o.ahint?`<p class="hint">${o.ahint}</p>`:'')+`<div id="${o.aid}"></div>`:''}
+    ${shc(o.aid?5:4,'Look back')}${throwback(o.tb,'Throwback: where you learned this')}
+    ${hook(o.hook)}
+  </div>
+  ${facLO(o.k,o.fac)}`;
+}
+/* Cloze: fill each blank in a because sentence (what happens + because + why it happens) */
+function cloze(root, items, key, onDone){
+  let b=0;
+  const rot=(arr,r)=>arr.map((_,i)=>arr[(i+r)%arr.length]);
+  const html=items.map((it,ii)=>`<p class="czs">${it.segs.map(sg=>{ if(typeof sg==='string') return sg; const i=b++; const r=(i*2+1)%sg.o.length; const ord=rot(sg.o.map((t,j)=>({t,j})),r);
+      return `<select class="czsel" data-b="${i}" aria-label="Blank ${i+1}"><option value="">choose…</option>${ord.map(x=>`<option value="${x.j}">${x.t}</option>`).join('')}</select>`; }).join('')}</p>`).join('');
+  const blanks=[]; items.forEach(it=>it.segs.forEach(sg=>{ if(typeof sg!=='string') blanks.push(sg); }));
+  root.innerHTML=`<div class="clz"><p class="formula">Formula: <strong>what happens</strong> + <strong>because</strong> + <strong>why it happens</strong>. Choose a word or phrase for each blank.</p>${html}
+    <div class="row"><button class="btn primary" data-act="cz">Check my sentence</button><button class="btn" data-act="czr">Reset</button></div><div class="why" hidden></div></div>`;
+  const full=()=>items.map(it=>it.segs.map(sg=>typeof sg==='string'?sg:`<strong>${sg.o[sg.a]}</strong>`).join('')).join(' ');
+  root.querySelector('[data-act="cz"]').onclick=()=>{
+    const sels=[...root.querySelectorAll('.czsel')]; const w=root.querySelector('.why'); w.hidden=false; w.className='why fb';
+    if(sels.some(s=>s.value==='')){ w.innerHTML='<div class="no"><strong>Fill every blank first.</strong> Each link has to cause the next.</div>'; return; }
+    let wrong=[];
+    sels.forEach(s=>{ const i=+s.dataset.b, ok=+s.value===blanks[i].a; s.classList.remove('right','wrong'); s.classList.add(ok?'right':'wrong'); T.rec(key,i,ok?1:0); if(!ok) wrong.push(i); });
+    w.innerHTML=`<div class="${wrong.length?'no':'ok'}"><strong>${wrong.length?`${wrong.length} of ${sels.length} blanks need another look.`:'Every link holds.'}</strong></div>
+      ${wrong.length?`<ul class="others">${wrong.map(i=>`<li><strong>Blank ${i+1}:</strong> ${blanks[i].fb}</li>`).join('')}</ul>`:''}
+      <div class="model"><strong>The full explanation:</strong> ${full()}</div>`;
+    if(onDone) onDone(); };
+  root.querySelector('[data-act="czr"]').onclick=()=>cloze(root,items,key,onDone);
+}
+function caseInit(root){ root.querySelectorAll('.czbox').forEach(el=>{ const k=el.dataset.k; cloze(el, CZ[k], 'cz-'+k, ()=>{ const a=document.getElementById('after-'+k); if(a) a.hidden=false; }); }); }
+/* Matrix: one choice per row */
+function matrix(root, c, key){
+  root.innerHTML=`${c.ask?`<p class="hint">${c.ask}</p>`:''}<div class="mtx-wrap"><table class="mtx"><thead><tr><th scope="col">${c.rowHead||'Finding'}</th>${c.cols.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>
+    ${c.rows.map((r,i)=>`<tr data-i="${i}"><th scope="row">${r.t}</th>${c.cols.map((h,j)=>`<td><button class="mcell" data-j="${j}" aria-pressed="false" aria-label="${r.t}: ${h}"></button></td>`).join('')}</tr>`).join('')}
+    </tbody></table></div><p class="hint">Choose one answer in each row.</p>
+    <div class="row"><button class="btn primary" data-act="mx">Check</button><button class="btn" data-act="mxr">Reset</button></div><div class="why" hidden></div>`;
+  root.querySelectorAll('tr[data-i]').forEach(tr=>tr.querySelectorAll('.mcell').forEach(b=>b.onclick=()=>{ if(root.dataset.done) return; tr.querySelectorAll('.mcell').forEach(x=>x.setAttribute('aria-pressed', x===b)); }));
+  root.querySelector('[data-act="mx"]').onclick=()=>{
+    const w=root.querySelector('.why'); w.hidden=false; w.className='why fb';
+    const sel=[...root.querySelectorAll('tr[data-i]')].map(tr=>{ const p=tr.querySelector('.mcell[aria-pressed="true"]'); return p?+p.dataset.j:-1; });
+    if(sel.includes(-1)){ w.innerHTML='<div class="no"><strong>Choose one answer in every row first.</strong></div>'; return; }
+    root.dataset.done=1; let nr=0;
+    root.querySelectorAll('tr[data-i]').forEach((tr,i)=>{ const ok=sel[i]===c.rows[i].a; if(ok) nr++; T.rec(key,i,ok?1:0);
+      tr.querySelectorAll('.mcell').forEach((b,j)=>{ if(j===c.rows[i].a) b.classList.add('right'); else if(j===sel[i]) b.classList.add('wrong'); }); });
+    w.innerHTML=`<div class="${nr===c.rows.length?'ok':'no'}"><strong>${nr} of ${c.rows.length} rows correct.</strong> Correct answers are marked green.</div><ul class="others">${c.rows.map(r=>`<li><strong>${r.t}: ${c.cols[r.a]}.</strong> ${r.fb}</li>`).join('')}</ul>`; };
+  root.querySelector('[data-act="mxr"]').onclick=()=>{ delete root.dataset.done; matrix(root,c,key); };
+}
+const udMatrix = list => ({cols:['Increases','Decreases'], rowHead:'What happens to…', rows:list.map(x=>({t:x.w, a:x.a==='up'?0:1, fb:x.why}))});
+function proveList(){ return ''; }
+/* Patient card for the opening step */
+const patientCard = (name, stem) => `<div class="patient"><div class="pav" aria-hidden="true">🩺</div><div><div class="pname">${name}</div><p>${stem}</p></div></div>`;
+
+/* ---------- Chain of infection ring: break a link ---------- */
+const CHAIN = ['Infectious agent','Reservoir','Portal of exit','Mode of transmission','Portal of entry','Susceptible host'];
+function ringSVG(){
+  const cx=380, cy=190, R=120, P=CHAIN.map((t,i)=>{ const a=-Math.PI/2+i*2*Math.PI/6; return [cx+R*Math.cos(a), cy+R*Math.sin(a)]; });
+  const arcs=P.map((p,i)=>{ const q=P[(i+1)%6]; return `<g class="rseg"><path class="rroad" d="M${p[0]} ${p[1]} L${q[0]} ${q[1]}"/>${mv('germ',`M${p[0]} ${p[1]} L${q[0]} ${q[1]}`,2,2.2,6)}</g>`; }).join('');
+  const xs=P.map((p,i)=>`<g class="xm"><path d="M${p[0]-22} ${p[1]-22} L${p[0]+22} ${p[1]+22} M${p[0]+22} ${p[1]-22} L${p[0]-22} ${p[1]+22}"/></g>`).join('');
+  const nodes=P.map((p,i)=>`<circle class="rnode n${i}" cx="${p[0]}" cy="${p[1]}" r="34"/><text class="sm" x="${p[0]}" y="${p[1]+4}" text-anchor="middle">${i+1}</text>`).join('');
+  const labs=P.map((p,i)=>{ const right=p[0]>cx+5, left=p[0]<cx-5; const x=right?p[0]+44:left?p[0]-44:p[0]; const y=(!right&&!left)?(p[1]<cy?p[1]-44:p[1]+54):p[1]+5; return `<text class="lab" x="${x}" y="${y}" text-anchor="${right?'start':left?'end':'middle'}">${CHAIN[i]}</text>`; }).join('');
+  return `<svg class="tw rz" viewBox="0 0 760 380" role="img" aria-label="The chain of infection as a ring of six links"><rect class="bg" x="0" y="0" width="760" height="380" rx="14"/>${arcs}${nodes}${xs}${labs}</svg>`;
+}
+function ringExplorer(root, breaks){
+  root.innerHTML = `<div class="svgbox frame">${ringSVG()}</div>
+   <div class="breaks" role="group" aria-label="Break a link">${breaks.map((b,i)=>`<button data-r="${i}" aria-pressed="${i===0}">${b.label}</button>`).join('')}</div>
+   <div class="cue-panel anim-cap acap" aria-live="polite"><p class="capt"></p></div>`;
+  const sv=root.querySelector('svg'); calm2(sv);
+  const set=k=>{ const b=breaks[k]; sv.querySelectorAll('.rseg').forEach((s,i)=>s.classList.toggle('stop', b.link!==null && i>=b.link)); sv.querySelectorAll('.xm').forEach((x,i)=>x.classList.toggle('on', b.link===i));
+    root.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed', +x.dataset.r===k));
+    root.querySelector('.capt').innerHTML=`<strong>${b.label}.</strong> ${b.cap}`; sv.setAttribute('aria-label', b.label+'. '+b.cap); };
+  root.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>set(+x.dataset.r));
+  set(0);
+}
+
+/* ---------- Biliary tree: a stone in the common bile duct ---------- */
+function bileSVG(){
+  const bile='M250 100 L330 160 L330 262 C330 286 344 298 366 300';
+  const panc='M640 300 C560 302 470 302 366 300';
+  return `<svg class="tw gz" data-s="0" viewBox="0 0 770 390" role="img" aria-label="Liver, gallbladder, bile ducts, pancreas and duodenum">
+  <rect class="bg" x="0" y="0" width="770" height="390" rx="14"/>
+  <path class="duo" d="M420 196 C350 204 340 290 356 320 C372 352 420 362 470 356"/>
+  <path class="liv" d="M60 60 C120 20 300 20 360 60 C390 80 360 110 300 120 C220 135 120 140 80 120 C40 100 40 75 60 60 Z"/>
+  <text class="lab" x="160" y="85">Liver</text>
+  <path class="ductc" d="${bile}"/><path class="duct" d="${bile}"/>
+  <path class="ductc" d="M268 214 C290 200 310 190 330 190"/><path class="duct" d="M268 214 C290 200 310 190 330 190"/>
+  <ellipse class="gbl" cx="252" cy="232" rx="26" ry="38"/><text class="sm" x="252" y="290" text-anchor="middle">Gallbladder</text>
+  <path class="pan" d="M400 280 C450 262 540 262 640 272 C680 278 680 318 640 324 C540 336 450 338 400 322 Z"/>
+  <path class="pductc" d="${panc}"/><path class="pduct" d="${panc}"/>
+  <g class="bflow">${mv('bdot',bile,4,3.2,5)}</g><g class="pflow">${mv('edot',panc,3,3,5)}</g>
+  <circle class="stone" cx="378" cy="300" r="11"/>
+  <text class="sm" x="342" y="150">Common bile duct</text>
+  <text class="sm" x="690" y="300">Pancreatic</text><text class="sm" x="690" y="316">duct</text>
+  <text class="lab" x="540" y="362" text-anchor="middle">Pancreas</text>
+  <text class="sm" x="336" y="372" text-anchor="end">Duodenum (intestine)</text>
+  <g class="vis" data-on="2 3 4"><circle class="blood" cx="560" cy="100" r="26"/><text class="sm" x="560" y="148" text-anchor="middle">Bilirubin in the blood</text>${[[548,92],[566,106],[556,112],[572,90]].map(p=>`<circle class="bdot" cx="${p[0]}" cy="${p[1]}" r="4"/>`).join('')}</g>
+  <text class="lab vis" data-on="0" x="750" y="30" text-anchor="end">Bile and enzymes flow to the intestine</text>
+  <text class="lab vis bad" data-on="1" x="750" y="30" text-anchor="end">A stone lodges where the ducts meet</text>
+  <text class="lab vis bad" data-on="2" x="750" y="30" text-anchor="end">Bile backs up; bilirubin enters the blood</text>
+  <text class="lab vis bad" data-on="3" x="750" y="30" text-anchor="end">No bilirubin reaches the intestine</text>
+  <text class="lab vis bad" data-on="4" x="750" y="30" text-anchor="end">Trapped enzymes digest the pancreas</text>
+  </svg>`;
+}
+/* ---------- Verbatim objectives used by the case activities (copied word for word from the lesson plans) ---------- */
+const LOB = {
+ m1_adapt:['Module 1','Explain how physiologic adaptation and pathophysiology each reflect different types of changes in normal body function.'],
+ m1_causes:['Module 1','Identify common causes of disease and cellular changes.'],
+ m1_death:['Module 1','Describe types of cell damage and death with examples.'],
+ m2_resp:['Module 2','Describe the body\'s physiologic stress response.'],
+ m2_prolong:['Module 2','Explain how prolonged or severe stress can contribute to disease.'],
+ m3_purpose:['Module 3','Explain the purpose of inflammation in response to injury or infection.'],
+ m3_process:['Module 3','Describe the process of inflammation, including key cells and chemical mediators.'],
+ m3_signs:['Module 3','Identify common signs of local inflammation and systemic effects.'],
+ m3_chronic:['Module 3','Explain how chronic inflammation can alter tissue function and contribute to disease.'],
+ m3_heal:['Module 3','Compare the basic processes of primary and secondary healing.'],
+ m4_bal:['Module 4','Describe how the body maintains fluid balance.'],
+ m4_causes:['Module 4','List common causes of fluid imbalances, including dehydration, fluid overload, and third-spacing.'],
+ m4_signs:['Module 4','Identify signs and symptoms of fluid imbalances.'],
+ m5_func:['Module 5','Describe the normal functions of sodium, potassium, and calcium in the body.'],
+ m5_causes:['Module 5','Identify common causes of hypo- and hypernatremia, hypo- and hyperkalemia, and hypo- and hypercalcemia.'],
+ m5_signs:['Module 5','Recognize clinical signs and symptoms associated with major electrolyte imbalances.'],
+ m6_compare:['Module 6','Compare and contrast metabolic and respiratory causes of acidosis and alkalosis, including typical sources and underlying mechanisms.'],
+ m6_systems:['Module 6','Describe how buffer systems, the respiratory system, and the renal system work together to regulate acid-base balance over time.'],
+ m6_signs:['Module 6','Correlate common signs and symptoms of acidosis and alkalosis with the underlying pathophysiology of pH imbalance.'],
+ m7_cause:['Module 7','Identify the causes (etiology) of the four types of hypersensitivity reactions (Types I–IV).'],
+ m7_mech:['Module 7','Describe the basic pathophysiologic mechanisms of hypersensitivity reactions (Types I–IV).'],
+ m7_signs:['Module 7','Identify common signs and symptoms of hypersensitivity reactions.'],
+ m7_auto:['Module 7','Describe how autoimmune disorders develop as a result of immune system dysfunction.'],
+ m8_chain:['Module 8','List the steps in the chain of infection.'],
+ m8_ways:['Module 8','Identify ways that infections can be passed from one person to another.'],
+ m8_break:['Module 8','Given a patient scenario, identify where the chain of infection could be broken.'],
+ m8_risk:['Module 8','List factors that can make a person more likely to get an infection.'],
+ m8_local:['Module 8','Compare symptoms of a localized infection and a systemic infection.'],
+ m9_signs:['Module 9','List common signs and symptoms of impaired oxygenation.'],
+ m9_hypoxia:['Module 9','Describe what happens in the body when oxygen levels are too low (hypoxia).'],
+ m10_rbc:['Module 10','Describe the structure and function of red blood cells, including the role of hemoglobin in oxygen transport.'],
+ m10_hema:['Module 10','Outline the process of hematopoiesis, including where it occurs and which stem cells give rise to each blood cell type.'],
+ m10_anemia:['Module 10','Describe the pathophysiology of iron deficiency anemia, B12 deficiency anemia, and sickle cell anemia, including how each affects oxygen transport.'],
+ m10_anemiasigns:['Module 10','List common signs and symptoms associated with iron deficiency anemia, B12 deficiency anemia, and sickle cell anemia.'],
+ m11_perf:['Module 11','Define perfusion and explain its role in tissue oxygenation and nutrient delivery.'],
+ m11_perfsigns:['Module 11','List common signs and symptoms of impaired perfusion.'],
+ m11_ischemia:['Module 11','Explain what happens in the body when perfusion is reduced (ischemia).'],
+ m11_organs:['Module 11','Explain how impaired perfusion affects major organs such as the brain, kidneys, and lungs.'],
+ m11_htn:['Module 11','Describe the pathophysiology of hypertension and its impact on perfusion.'],
+ m11_athero:['Module 11','Describe the pathophysiology of arteriosclerosis and atherosclerosis and how they affect blood flow.'],
+ m11_pad:['Module 11','List common signs and symptoms of PAD, CVD, and DVT.'],
+ m11_hf:['Module 11','Describe the pathophysiology of heart failure, including forward and backward effects.'],
+ m12_func:['Module 12','Describe how the urinary system helps maintain fluid, electrolyte, and acid-base balance.'],
+ m12_reduced:['Module 12','Explain what happens to kidney tissue when blood flow is reduced.'],
+ m12_affect:['Module 12','Explain how urinary system disorders affect fluid balance, electrolytes, and blood pressure.'],
+ m12_aki:['Module 12','Describe the pathophysiology of acute kidney injury (AKI), including prerenal, intrarenal, and postrenal causes.'],
+ m12_akisigns:['Module 12','List signs and symptoms of AKI.'],
+ m12_ckd:['Module 12','Describe the pathophysiology of chronic kidney disease (CKD), including progressive loss of function over time.'],
+ m12_ckdsigns:['Module 12','List common signs and symptoms of CKD.'],
+ m13_hormones:['Module 13','Explain how hormones help regulate body functions.'],
+ m13_t1:['Module 13','Describe how Type 1 diabetes affects the body.'],
+ m13_t2:['Module 13','Describe how Type 2 diabetes affects the body.'],
+ m13_comp:['Module 13','List common acute and chronic complications of diabetes mellitus.'],
+ m13_scen:['Module 13','Given a patient scenario, identify signs of diabetes or diabetes-related complications.'],
+ m15_uc:['Module 15','Compare the pathophysiology of Crohn’s disease and ulcerative colitis.'],
+ m15_ucsigns:['Module 15','Identify common clinical manifestations and complications associated with Crohn’s disease and ulcerative colitis.'],
+ m15_gastro:['Module 15','Describe the pathophysiology and common causes of acute gastroenteritis.'],
+ m15_gastrosigns:['Module 15','Identify typical signs, symptoms, and complications of gastroenteritis.'],
+ m16_signs:['Module 16','Identify common signs and symptoms of liver and pancreas dysfunction.'],
+ m16_panc:['Module 16','Describe the pathophysiology of acute and chronic pancreatitis.'],
+ m16_gb:['Module 16','Describe the pathophysiology of gallbladder disorders such as cholelithiasis and cholecystitis.'],
+ m16_pgsigns:['Module 16','Identify manifestations of impaired pancreatic and gallbladder function.'],
+};
+const los = (...k) => k.map(x=>{ if(!LOB[x]) throw new Error('missing LO '+x); return LOB[x]; });
+/* Thread names for the "put it together" step */
+const THREAD_CHIPS = THREADS;
+
+/* ---------- Seeded shuffle so correct answers land in varied positions ---------- */
+function hashStr(s){ let h=2166136261; for(const ch of String(s)){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; }
+function seededOrder(n, seed, keys){ let idx=[...Array(n).keys()]; let x=seed||1; for(let i=n-1;i>0;i--){ x=(Math.imul(x,1103515245)+12345)>>>0; const j=x%(i+1); [idx[i],idx[j]]=[idx[j],idx[i]]; }
+  /* never leave every correct answer bunched at the top (or, for 2+, at the bottom) */
+  if(keys&&keys.length){ let g=0; const bad=()=>keys.every(k=>idx.indexOf(k)<keys.length)||(keys.length>1&&keys.every(k=>idx.indexOf(k)>=n-keys.length)); while(g<n && bad()){ idx=idx.slice(2).concat(idx.slice(0,2)); g++; } }
+  return idx; }
+/* ---------- Select all that apply ---------- */
+function sata(root, qs, key){
+  qs=qs.map(q=>{ if(q._s) return q; const ord=seededOrder(q.o.length, hashStr(q.q), q.o.map((o,i)=>o.ok?i:-1).filter(i=>i>=0)); return {...q, o:ord.map(i=>q.o[i]), _s:true}; });
+  root.innerHTML = qs.map((q,i)=>`<div class="mq sata" data-i="${i}"><div class="qq">${q.tag?`<span class="swtag">${q.tag}</span> `:''}${q.q}</div><p class="hint">Select all that apply. <strong>Choose ${q.o.filter(o=>o.ok).length}.</strong></p>
+    <div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}" aria-pressed="false">${o.t}</button>`).join('')}</div>
+    <div class="row"><button class="btn small" data-act="chk">Check</button></div><div class="why" hidden></div></div>`).join('')
+    + `<div class="row"><button class="btn" data-act="reset">Reset</button></div>`;
+  root.querySelectorAll('.mq').forEach(m=>{ const q=qs[m.dataset.i];
+    m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ if(m.dataset.done) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed')!=='true'); });
+    m.querySelector('[data-act="chk"]').onclick=()=>{
+      const sel=[...m.querySelectorAll('.opt')].map(b=>b.getAttribute('aria-pressed')==='true');
+      if(!sel.some(Boolean)){ const w=m.querySelector('.why'); w.hidden=false; w.className='why fb'; w.innerHTML='<div class="no"><strong>Choose at least one.</strong></div>'; return; }
+      const allOk=q.o.every((o,j)=>!!o.ok===sel[j]); m.dataset.done=1;
+      T.rec(key, m.dataset.i, allOk?1:0);
+      m.querySelectorAll('.opt').forEach((b,j)=>{ const o=q.o[j]; if(o.ok) b.classList.add('right'); else if(sel[j]) b.classList.add('wrong'); b.insertAdjacentHTML('beforeend', `<span class="sr-only">${o.ok?' (should be selected)':' (should not be selected)'}</span>`); });
+      const w=m.querySelector('.why'); w.hidden=false; w.className='why fb';
+      const miss=q.o.filter((o,j)=>o.ok&&!sel[j]).length, extra=q.o.filter((o,j)=>!o.ok&&sel[j]).length;
+      w.innerHTML=`<div class="${allOk?'ok':'no'}"><strong>${allOk?'All correct.':`Not quite: ${miss?miss+' missed':''}${miss&&extra?', ':''}${extra?extra+' extra':''}.`}</strong> ${q.why||''}</div>
+        <ul class="others">${q.o.map((o,j)=>`<li><strong>${o.ok?'✓ Select':'✗ Do not select'}:</strong> ${o.t}. ${o.fb}</li>`).join('')}</ul>`; };
+  });
+  root.querySelector('[data-act="reset"]').onclick=()=>sata(root,qs,key);
+}
+
+/* ---------- Bow-tie: two mechanisms on the left, one problem in the middle, two findings on the right ---------- */
+function bowtie(root, c, key){
+  if(!c._shuf){ const sh=p=>{ const ord=seededOrder(p.o.length, hashStr(p.o.join('|')), [].concat(p.a)); const a=[].concat(p.a).map(x=>ord.indexOf(x)); return {...p, o:ord.map(i=>p.o[i]), a:Array.isArray(p.a)?a:a[0]}; }; c={...c, left:sh(c.left), center:sh(c.center), right:sh(c.right), _shuf:true}; }
+  const col=(id,part,lbl,n)=>`<fieldset class="bt-col bt-${id}"><legend>${lbl}<small>Choose ${n}</small></legend>${part.o.map((o,j)=>`<button class="opt bt" data-p="${id}" data-j="${j}" aria-pressed="false">${o}</button>`).join('')}</fieldset>`;
+  root.innerHTML = `<p class="hint">${c.ask}</p>
+   <div class="bowtie">${col('left',c.left,c.left.lbl,2)}<div class="bt-arrow" aria-hidden="true">➜</div>${col('center',c.center,c.center.lbl,1)}<div class="bt-arrow" aria-hidden="true">➜</div>${col('right',c.right,c.right.lbl,2)}</div>
+   <div class="row"><button class="btn primary" data-act="chk">Check my bow-tie</button><button class="btn" data-act="reset">Reset</button></div>
+   <div class="why" hidden></div>`;
+  const lim={left:2,center:1,right:2};
+  root.querySelectorAll('.bt').forEach(b=>b.onclick=()=>{ if(root.dataset.done) return; const p=b.dataset.p; const on=b.getAttribute('aria-pressed')==='true';
+    if(!on && root.querySelectorAll(`.bt[data-p="${p}"][aria-pressed="true"]`).length>=lim[p]){ if(lim[p]===1){ root.querySelectorAll(`.bt[data-p="${p}"]`).forEach(x=>x.setAttribute('aria-pressed','false')); } else return; }
+    b.setAttribute('aria-pressed', !on); });
+  root.querySelector('[data-act="chk"]').onclick=()=>{
+    const pick=p=>[...root.querySelectorAll(`.bt[data-p="${p}"]`)].map((b,j)=>b.getAttribute('aria-pressed')==='true'?j:-1).filter(j=>j>=0);
+    const w=root.querySelector('.why'); w.hidden=false; w.className='why fb';
+    if(pick('left').length<2||pick('center').length<1||pick('right').length<2){ w.innerHTML='<div class="no"><strong>Finish your bow-tie first:</strong> two on the left, one in the middle, two on the right.</div>'; return; }
+    root.dataset.done=1; let all=true;
+    ['left','center','right'].forEach(p=>{ const ans=[].concat(c[p].a); const s=pick(p); const ok=s.length===ans.length && s.every(j=>ans.includes(j)); if(!ok) all=false; T.rec(key,p,ok?1:0);
+      root.querySelectorAll(`.bt[data-p="${p}"]`).forEach((b,j)=>{ if(ans.includes(j)) b.classList.add('right'); else if(s.includes(j)) b.classList.add('wrong'); }); });
+    w.innerHTML=`<div class="${all?'ok':'no'}"><strong>${all?'Your bow-tie holds together.':'Not quite. The correct choices are marked green.'}</strong></div>
+      <div><strong>Left (${c.left.lbl.toLowerCase()}):</strong> ${c.left.why}</div><div><strong>Middle (${c.center.lbl.toLowerCase()}):</strong> ${c.center.why}</div><div><strong>Right (${c.right.lbl.toLowerCase()}):</strong> ${c.right.why}</div>`; };
+  root.querySelector('[data-act="reset"]').onclick=()=>{ delete root.dataset.done; bowtie(root,c,key); };
+}
+/* So what? What if? Then what? Three linked questions; each can be single answer (mcq) or select all (sata) */
+function swt(root, parts, key){
+  root.innerHTML = parts.map((p,i)=>`<div class="swt-part"><div class="swt-head"><span class="swtag">${p.tag}</span> ${p.lead}</div><div class="swt-q" id="swt${i}"></div>${p.exp?`<div class="swt-exp"><div class="swt-head"><span class="swtag exp">What would you expect to see?</span></div><div id="swx${i}"></div></div>`:''}</div>`).join('');
+  parts.forEach((p,i)=>{ const el=root.querySelector('#swt'+i); if(p.sata) sata(el,[p.q],key+'-'+i); else mcq(el,[p.q],key+'-'+i);
+    if(p.exp) matrix(root.querySelector('#swx'+i), p.exp, key+'-'+i+'x'); });
+}
+const czN = k => (CZ[k]||[]).reduce((n,it)=>n+it.segs.filter(x=>typeof x!=='string').length,0);
+
+/* ---------- Topic pictures for the step-through (stages shown with .vis data-on) ---------- */
+function type1SVG(){
+  const Y=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0 V-16 M0 -16 L-8 -26 M0 -16 L8 -26" stroke="#7a3fb0" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+  const pol=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#e8b400" stroke="#8a6a00" stroke-width="2"/>`;
+  let gran=''; [[150,180],[175,165],[200,190],[165,205],[190,215],[140,210],[215,170]].forEach(([x,y])=>gran+=`<circle cx="${x}" cy="${y}" r="6" fill="#c2185b"/>`);
+  let hist=''; [[300,150],[330,190],[360,140],[390,200],[420,160],[350,230]].forEach(([x,y])=>hist+=`<circle cx="${x}" cy="${y}" r="5" fill="#c2185b"/>`);
+  return `<svg class="tw" data-s="0" viewBox="0 0 720 330" role="img" aria-label="Mast cell, IgE, pollen, histamine, and a blood vessel">
+  <rect class="bg" x="0" y="0" width="720" height="330" rx="14"/>
+  <circle cx="180" cy="190" r="70" fill="#fde7ef" stroke="#c2185b" stroke-width="3"/>${gran}
+  <text class="lab" x="180" y="300" text-anchor="middle">Mast cell</text>
+  <g class="vis" data-on="0">${pol(70,70)}${pol(95,55)}<text class="sm" x="60" y="40">pollen (first time)</text>
+    <path d="M110 75 L150 100" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar1)"/><text class="sm" x="230" y="70">immune system makes IgE</text>${Y(250,100,0)}${Y(280,100,0)}${Y(310,100,0)}</g>
+  <g class="vis" data-on="1 2 3">${Y(180,120,0)}${Y(235,145,50)}${Y(125,145,-50)}${Y(250,200,90)}${Y(110,200,-90)}<text class="sm" x="230" y="100">IgE on the mast cell</text></g>
+  <g class="vis" data-on="2 3">${pol(180,92)}${pol(258,128)}${pol(102,128)}<text class="sm" x="40" y="60">pollen returns and binds IgE</text></g>
+  <g class="vis" data-on="2 3">${hist}<text class="sm" x="300" y="265">histamine released</text></g>
+  <rect x="470" y="90" width="210" height="60" rx="10" fill="#f6d5d5" stroke="#b3322b" stroke-width="3"/>
+  <text class="lab" x="575" y="62" text-anchor="middle">Blood vessel</text>
+  <g class="vis" data-on="3"><rect x="460" y="80" width="230" height="80" rx="12" fill="none" stroke="#b3322b" stroke-width="3" stroke-dasharray="6 5"/>
+    <path d="M520 160 v30 M575 160 v40 M630 160 v30" stroke="#4f8fd6" stroke-width="4" stroke-linecap="round"/>
+    <text class="sm" x="470" y="225">wider and leaky: fluid out</text><text class="sm" x="470" y="250">more mucus</text>
+    <path d="M470 280 q10 -14 20 0 t20 0 t20 0 t20 0" stroke="#7a3fb0" stroke-width="3" fill="none"/><text class="sm" x="560" y="284">nerves irritated:</text><text class="sm" x="560" y="302">itch</text></g>
+  <defs><marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--muted)"/></marker></defs>
+  </svg>`;
+}
+function trapSVG(){
+  const zig=(x,y)=>`<path d="M${x} ${y} l8 -8 l8 8 l8 -8 l8 8" stroke="#2e7d4f" stroke-width="3" fill="none"/>`;
+  return `<svg class="tw" data-s="0" viewBox="0 0 720 330" role="img" aria-label="An airway and alveolus during exhalation">
+  <rect class="bg" x="0" y="0" width="720" height="330" rx="14"/>
+  <text class="lab" x="40" y="40">Airway</text><text class="lab" x="470" y="40">Alveolus</text>
+  <g class="vis" data-on="0 1"><rect x="40" y="150" width="330" height="40" rx="8" fill="#eef4fb" stroke="#2d5f9e" stroke-width="3"/></g>
+  <g class="vis" data-on="2 3"><path d="M40 150 H370 V190 H40 Z" fill="#eef4fb" stroke="#2d5f9e" stroke-width="3"/><ellipse cx="240" cy="170" rx="40" ry="18" fill="#c9b458"/><text class="sm" x="200" y="220">mucus and swelling</text><text class="sm" x="60" y="128">closes early on the way out</text></g>
+  <g class="vis" data-on="0"><circle cx="520" cy="170" r="70" fill="#f9e3e3" stroke="#b3322b" stroke-width="3"/>${zig(475,120)}${zig(500,232)}<text class="sm" x="450" y="275">elastic fibers recoil</text>
+    <path d="M440 170 H330" stroke="#2d5f9e" stroke-width="4" marker-end="url(#ar2)"/><text class="sm" x="80" y="120">air flows out</text></g>
+  <g class="vis" data-on="1"><circle cx="530" cy="170" r="95" fill="#f9e3e3" stroke="#b3322b" stroke-width="3" stroke-dasharray="10 8"/><text class="sm" x="450" y="290">walls and elastic fibers destroyed</text></g>
+  <g class="vis" data-on="2"><circle cx="530" cy="170" r="95" fill="#f9e3e3" stroke="#b3322b" stroke-width="3" stroke-dasharray="10 8"/></g>
+  <g class="vis" data-on="3"><circle cx="535" cy="170" r="118" fill="#f9e3e3" stroke="#b3322b" stroke-width="3" stroke-dasharray="10 8"/>
+    <circle cx="500" cy="140" r="6" fill="#8aa4c8"/><circle cx="560" cy="130" r="6" fill="#8aa4c8"/><circle cx="530" cy="200" r="6" fill="#8aa4c8"/><circle cx="580" cy="190" r="6" fill="#8aa4c8"/><circle cx="490" cy="200" r="6" fill="#8aa4c8"/><circle cx="600" cy="150" r="6" fill="#8aa4c8"/>
+    <text class="sm" x="440" y="310">trapped air overinflates the lung</text></g>
+  <g class="vis" data-on="2 3"><path d="M290 112 l20 20 m0 -20 l-20 20" stroke="#b3322b" stroke-width="4"/></g>
+  <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2d5f9e"/></marker></defs>
+  </svg>`;
+}
+function lhfSVG(){
+  let q=''; [255,275,295,315].forEach(x=>q+=`<circle cx="${x}" cy="140" r="7" fill="#b3322b"/>`);
+  return `<svg class="tw" data-s="0" viewBox="0 0 720 330" role="img" aria-label="Lungs, a weak left ventricle, and the body">
+  <rect class="bg" x="0" y="0" width="720" height="330" rx="14"/>
+  <rect x="30" y="70" width="190" height="150" rx="20" fill="#eef4fb" stroke="#2d5f9e" stroke-width="3"/><text class="lab" x="125" y="60" text-anchor="middle">Lungs</text>
+  <circle cx="80" cy="120" r="22" fill="#fff" stroke="#2d5f9e" stroke-width="2"/><circle cx="135" cy="170" r="22" fill="#fff" stroke="#2d5f9e" stroke-width="2"/><circle cx="175" cy="115" r="22" fill="#fff" stroke="#2d5f9e" stroke-width="2"/>
+  <path d="M220 140 H330" stroke="#b3322b" stroke-width="6"/><text class="sm" x="228" y="125">pulmonary veins</text>
+  <path d="M340 90 h110 a30 30 0 0 1 30 30 v80 a60 60 0 0 1 -60 60 h-20 a60 60 0 0 1 -60 -60 z" fill="#f6d5d5" stroke="#b3322b" stroke-width="3"/>
+  <path d="M400 210 q20 -10 40 8" stroke="#8a8a8a" stroke-width="10" fill="none" stroke-linecap="round"/><text class="sm" x="382" y="290">scar cannot contract</text>
+  <text class="lab" x="410" y="80" text-anchor="middle">Left ventricle</text>
+  <path d="M480 150 H640" stroke="#b3322b" stroke-width="3" marker-end="url(#ar3)"/><text class="lab" x="660" y="155">Body</text><text class="sm" x="500" y="138">less blood forward</text>
+  <g class="vis" data-on="1 2 3">${q}<text class="sm" x="230" y="175">blood waits</text></g>
+  <g class="vis" data-on="2 3"><text class="sm" x="40" y="250">pressure rises in lung capillaries</text><path d="M200 240 v-30" stroke="#b3322b" stroke-width="3" marker-end="url(#ar3)"/></g>
+  <g class="vis" data-on="3"><circle cx="80" cy="128" r="14" fill="#6fb3e6"/><circle cx="135" cy="178" r="14" fill="#6fb3e6"/><circle cx="175" cy="123" r="14" fill="#6fb3e6"/>
+    <text class="sm" x="40" y="285">fluid fills the alveoli</text><text class="sm" x="40" y="308">lying down for hours: edema fluid returns to the blood and adds to the backup</text></g>
+  <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#b3322b"/></marker></defs>
+  </svg>`;
+}
+
+/* ================= Case E: Mr. J (built like Case A: each idea tested once) ================= */
+const WHO = 'Mr. J';
+const STEM = 'Mr. J, 68, smoked for 50 years. Every morning he coughs up thick mucus. He breathes out slowly through pursed lips, and his chest looks rounded. His lips look slightly bluish, yet his face is ruddy. He gets chest colds several times every winter, and he often wakes with a dull headache.';
+const CONF = [
+  {label:'Morning cough with thick mucus and chest colds every winter', keys:['e1','cz-e1']},
+  {label:'Slow exhale through pursed lips and a rounded chest', keys:['e2','cz-e2']},
+  {label:'Bluish lips but a ruddy face', keys:['e3','cz-e3']},
+  {label:'Morning headache', keys:['e4','cz-e4']}];
+const CONF_HEAD = 'Finding';
+const LO = {
+  e1: los('m1_adapt','m1_causes','m3_chronic','m8_risk'),
+  e2: los('m9_signs','m3_chronic'),
+  e3: los('m9_hypoxia','m9_signs','m10_rbc','m10_hema'),
+  e4: los('m6_compare','m6_systems','m6_signs'),
+  st: los('m10_hema','m11_ischemia','m9_signs','m6_signs','m1_adapt'),
+  bt: los('m9_signs','m9_hypoxia','m3_chronic'),
+  pt: los('m12_affect','m10_hema','m12_ckdsigns')
+};
+
+/* Animation: air trapping */
+const E_TRAP = [
+  {label:'Healthy exhale', cap:'Elastic fibers in the alveolar walls recoil like a stretched rubber band, pushing air out through open airways.'},
+  {label:'Walls destroyed', cap:'Years of smoke-driven inflammation break down the alveolar walls and their elastic fibers, so the lungs lose their recoil.'},
+  {label:'Airways close early', cap:'Mucus and swelling narrow his airways. As he breathes out, they close before the air behind them can leave.'},
+  {label:'Air is trapped', cap:'Each breath leaves more air behind. His lungs overinflate and hold his ribs out, giving him a barrel chest. Pursed lips keep the airways open a little longer.'}];
+
+/* Finding 1: name the adaptation (matrix) */
+const E1_MTX = {ask:'Mr. J’s airway changes are cellular adaptations. Name the adaptation in each example.', rowHead:'Example', cols:['Atrophy','Hypertrophy','Hyperplasia','Metaplasia'],
+  rows:[
+   {t:'Mr. J: tougher squamous cells replace the ciliated cells lining his airways', a:3, fb:'One mature cell type replaced by another, more resistant type is metaplasia.'},
+   {t:'A leg muscle shrinks after weeks in a cast', a:0, fb:'Reduced use makes cells smaller.'},
+   {t:'Mr. J: the number of mucus-making goblet cells in his airways increases', a:2, fb:'More cells of the same type is hyperplasia.'},
+   {t:'Mr. R: his left ventricle wall thickens after years of pumping against high pressure', a:1, fb:'More work makes each muscle cell larger.'}]};
+
+/* Finding 2: COPD look-alikes (matrix) */
+const E2_MTX = {ask:'Mr. J likely has parts of both emphysema and chronic bronchitis. Which condition fits each description?', rowHead:'Description', cols:['Emphysema','Chronic bronchitis','Asthma'],
+  rows:[
+   {t:'Airways narrow during attacks set off by a trigger, then open again between attacks', a:2, fb:'Asthma obstruction is episodic and largely reversible.'},
+   {t:'Alveolar walls are destroyed, leaving large air spaces that do not recoil', a:0, fb:'Loss of alveolar walls and elastic fibers is the hallmark of emphysema.'},
+   {t:'A constant cough brings up thick mucus that is worse in the morning', a:1, fb:'Enlarged mucus glands and pooled secretions drive the productive cough of chronic bronchitis.'},
+   {t:'The bronchial wall becomes scarred and thick from constant irritation', a:1, fb:'Chronic inflammation leads to fibrosis and thickening of the bronchi.'},
+   {t:'Breathing out takes a long time, and the chest becomes barrel-shaped', a:0, fb:'Lost recoil traps air and overinflates the lungs.'}]};
+
+/* Finding 3: transfer — who else makes extra red cells for the same reason? (select 2) */
+const E3_SATA = [{q:'Which two patients make extra red cells for the same reason as Mr. J?', why:'Mr. J’s kidneys sense chronic low oxygen and release more erythropoietin, so his marrow makes more red cells (secondary polycythemia). Anything that keeps oxygen low for a long time sends the same signal.',
+  o:[{t:'A patient whose bone marrow makes too many cells on its own (polycythemia vera)', ok:false, fb:'That is primary polycythemia. The marrow overproduces without a low-oxygen signal, and erythropoietin is low.'},
+     {t:'A hiker who has lived high in the mountains for years', ok:true, fb:'Thin air means less oxygen reaches the blood, so the kidneys release more erythropoietin.'},
+     {t:'Mr. R, whose kidneys are failing', ok:false, fb:'Damaged kidneys make less erythropoietin, so Mr. R has fewer red cells, not more.'},
+     {t:'A patient with long-term heart disease that keeps her oxygen low', ok:true, fb:'Chronic low oxygen from heart disease sends the same signal as lung disease.'},
+     {t:'Ms. T, who has lost blood from bleeding ulcers', ok:false, fb:'Blood loss drains iron, so she makes less hemoglobin, not extra red cells.'}]}];
+
+/* Finding 4: which system compensates? (matrix) */
+const E4_MTX = {ask:'Mr. J’s body is compensating for retained CO2. Across our cases, which system is doing each compensation?', rowHead:'Compensation', cols:['Lungs (within minutes)','Kidneys (over hours to days)'],
+  rows:[
+   {t:'Ms. A breathes deeply and rapidly to offset ketoacids', a:0, fb:'The lungs blow off CO2 within minutes.'},
+   {t:'Mr. J holds on to more bicarbonate to offset the CO2 he cannot breathe out', a:1, fb:'The kidneys keep bicarbonate and excrete hydrogen ions, but slowly.'},
+   {t:'Mr. R breathes faster and deeper because his failing kidneys cannot remove acid', a:0, fb:'When the kidneys are the problem, the lungs must compensate.'},
+   {t:'A patient who has breathed slowly for days excretes more hydrogen ions in the urine', a:1, fb:'The kidneys correct a respiratory problem over days.'}]};
+
+/* So what? What if? Then what? */
+const E_SWT = [
+ {tag:'So what?', lead:'His extra red cells make his blood thicker.', q:{q:'So what? Why can extra red cells be a problem as well as a help?',
+   o:['Extra red cells use up the oxygen in his blood before it reaches his tissues','Thicker blood flows sluggishly, so clots are more likely to form and block vessels','More red cells make his kidneys stop releasing erythropoietin for good','Thicker blood lowers his blood pressure and causes fainting'], a:1,
+   why:'More red cells carry more oxygen, which helps. But they also make the blood more viscous, so it moves slowly through small vessels. Sluggish flow makes clots (thromboses) more likely, and a clot can block blood flow to the brain, heart, or other tissues.',
+   wf:['Red cells carry oxygen; they do not consume what they carry.','','Erythropoietin keeps responding to his low oxygen.','Thicker, larger-volume blood tends to raise blood pressure, not lower it.']},
+  exp:{ask:'With thick, sluggish blood, would you expect to see each finding?', rowHead:'Finding', cols:['Expect','Not expected'],
+   rows:[
+    {t:'A clot blocking an artery in his brain or heart', a:0, fb:'Sluggish, viscous blood clots more easily (thrombosis), which can cause a stroke or heart attack.'},
+    {t:'Pale skin from too few red cells', a:1, fb:'He has more red cells than normal; pallor fits anemia.'},
+    {t:'A deep bluish-red color to his skin and lips', a:0, fb:'Engorged vessels full of red cells, many of them not fully loaded with oxygen, give a dusky red color.'},
+    {t:'Blood flowing faster than normal through small vessels', a:1, fb:'Thicker blood moves more slowly, not faster.'}]}},
+ {tag:'What if?', lead:'He catches another chest cold.', q:{q:'What if he gets another chest infection? What happens to his breathing?',
+   o:['The infection opens his airways, so trapped air finally escapes','His lungs recover their elastic recoil as the infection clears','More mucus and swelling block his airways, so even less CO2 gets out and less oxygen gets in','His kidneys release bicarbonate quickly enough to prevent any change in pH'], a:2,
+   why:'Infection adds inflammation and secretions to airways that are already narrowed and poorly cleared. Air moves even less, so CO2 rises further and oxygen falls further. His kidneys cannot adjust fast enough to keep up with a sudden change.',
+   wf:['Infection narrows airways further; it does not open them.','Destroyed elastic fibers do not regrow.','','Kidney compensation is slow, taking hours to days.']},
+  exp:{ask:'During the infection, would each finding increase or decrease?', rowHead:'Finding', cols:['Increase','Decrease'],
+   rows:[
+    {t:'Carbon dioxide in his blood', a:0, fb:'Even less air moves out, so more CO2 is retained.'},
+    {t:'Oxygen saturation', a:1, fb:'Less air reaches the alveoli, so less oxygen enters the blood.'},
+    {t:'Respiratory rate', a:0, fb:'He breathes faster to try to move more air.'},
+    {t:'Blood pH', a:1, fb:'Retained CO2 forms carbonic acid faster than his kidneys can compensate.'}]}},
+ {tag:'Then what?', lead:'He keeps smoking for years.', q:{q:'Then what? What can happen to the changed cells lining his airways if the smoke continues?',
+   o:['They grow new cilia that sweep mucus out better than before','They change back into normal ciliated cells while he keeps smoking','They shrink and disappear, leaving his airways bare','They become disorganized and vary in size and shape (dysplasia), a step toward cancer'], a:3,
+   why:'Metaplasia is an adaptation, but constant irritation keeps pushing the cells. Cells that vary in size and shape with large nuclei (dysplasia) can be a precancerous change, which is why long-term smoking leads to lung cancer.',
+   wf:['The new squamous cells have no cilia.','Metaplasia can reverse only after the irritant is removed.','Ongoing irritation drives abnormal growth, not atrophy.','']},
+  exp:{ask:'If he quits smoking now, which of his changes could improve?', rowHead:'Change', cols:['Can improve if he quits','Will not reverse'],
+   rows:[
+    {t:'Tough squamous cells lining his airways in place of ciliated cells', a:0, fb:'Metaplasia is often reversible once the irritant is removed.'},
+    {t:'Destroyed alveolar walls and lost elastic recoil', a:1, fb:'Destroyed alveoli do not regrow; quitting slows further loss.'},
+    {t:'Ongoing airway irritation and inflammation from smoke', a:0, fb:'Removing the irritant reduces inflammation and slows the disease.'},
+    {t:'A rounded chest from years of trapped air', a:1, fb:'Lost recoil keeps air trapped, so the overinflation remains.'}]}}];
+
+/* Bow-tie: COPD */
+const E_BT = {ask:'Mr. J has a chronic cough, a slow exhale, and a rounded chest. What is happening, why, and what comes next?',
+  left:{lbl:'Mechanisms that caused it', o:['Years of smoke irritating and inflaming his airways','Smoke-driven enzymes destroying his alveolar walls','An allergen setting off brief airway spasms','Bacteria filling his alveoli with exudate','A mucus plug collapsing a group of alveoli'], a:[0,1], why:'Constant smoke irritation inflames the bronchi (chronic bronchitis), and enzymes released during that inflammation break down alveolar walls and elastic fibers (emphysema). Brief trigger-driven spasms fit asthma, exudate-filled alveoli fit pneumonia, and a collapsed area behind a plug is atelectasis.'},
+  center:{lbl:'The problem', o:['Chronic obstructive pulmonary disease (COPD)','Asthma','Pneumonia','Atelectasis'], a:0, why:'Progressive, irreversible airflow limitation from chronic bronchitis and emphysema together is COPD.'},
+  right:{lbl:'Two findings to expect as it progresses', o:['Shortness of breath with less and less activity, then at rest','Weight loss as the work of breathing tires him and he eats less','Wheezing that clears completely between attacks','A high fever with shaking chills','Breathing that becomes easier as the years go by'], a:[0,1], why:'COPD is progressive: shortness of breath starts with exertion and advances until it is present at rest, and fatigue and poor appetite lead to weight loss. Wheezing that clears between attacks fits asthma, high fever with chills fits pneumonia, and COPD does not get easier with time.'}};
+
+/* Name the threads */
+const E_SPOT = [
+  {t:'Thick morning mucus: smoke keeps his airways inflamed, and the lining changes to tougher cells with more mucus-makers.', req:[0,1], opt:[], why:'Threads 1 and 2. Chronic inflammation (Thread 2) drives the cellular adaptations, metaplasia and hyperplasia (Thread 1).'},
+  {t:'Slow exhale and rounded chest: air gets in but cannot get out.', req:[5], opt:[], why:'Thread 6. Air backs up behind narrowed airways and lungs that cannot recoil.'},
+  {t:'Bluish lips: less alveolar surface lets less oxygen into his blood.', req:[4], opt:[], why:'Thread 5. The diffusion link is broken.'},
+  {t:'Ruddy face: chronic low oxygen signals the marrow to make more red cells.', req:[3,4], opt:[], why:'Threads 4 and 5. Extra red cells compensate (Thread 4) for a broken oxygen chain (Thread 5), but they thicken his blood.'},
+  {t:'Retained CO2: his kidneys slowly hold on to bicarbonate to offset it.', req:[3], opt:[], why:'Thread 4. The kidneys compensate for respiratory acidosis.'}];
+
+const CZ = {"e1": [{"segs": ["He coughs up thick mucus every morning because years of smoke keep his airways ", {"o": ["inflamed", "numb", "dry"], "a": 0, "fb": "Smoke is a constant irritant, so the inflammation never resolves."}, ", his airway lining makes ", {"o": ["more", "less", "no"], "a": 0, "fb": "The mucus glands enlarge and the mucus-making cells multiply."}, " mucus, and his ciliated cells are replaced by tougher cells that have no ", {"o": ["cilia", "nuclei", "blood supply"], "a": 0, "fb": "The new cells resist smoke better but cannot sweep mucus out."}, ", so mucus ", {"o": ["pools in his airways", "drains into his stomach", "dries up overnight"], "a": 0, "fb": "Without the ciliary escalator, mucus collects, especially while he sleeps."}, "."]}, {"segs": ["He gets chest colds every winter because bacteria trapped in that pooled mucus are not ", {"o": ["swept out", "broken down", "absorbed"], "a": 0, "fb": "The cilia normally move mucus and trapped microbes up and out."}, ", which makes him a more ", {"o": ["susceptible host", "reservoir", "portal of exit"], "a": 0, "fb": "Weakened defenses make a person more likely to become infected."}, "."]}], "e2": [{"segs": ["He breathes out slowly through pursed lips because smoke has destroyed the ", {"o": ["elastic fibers", "cilia", "red blood cells"], "a": 0, "fb": "Enzymes released during chronic inflammation break down the elastic fibers in the alveolar walls."}, " in his alveolar walls, so his lungs cannot ", {"o": ["recoil", "expand", "fill"], "a": 0, "fb": "Recoil is what pushes air out at the end of each breath."}, " to push air out, and his mucus-narrowed airways close ", {"o": ["early", "late", "never"], "a": 0, "fb": "Narrowed airways collapse before the air behind them can leave."}, " as he exhales."]}, {"segs": ["Air gets ", {"o": ["in but not out", "out but not in", "neither in nor out"], "a": 0, "fb": "His problem is getting air out (obstruction), not getting it in."}, ", so trapped air ", {"o": ["overinflates", "collapses", "scars"], "a": 0, "fb": "Each breath leaves a little more air behind."}, " his lungs and holds his ribs out, giving him a rounded (barrel) chest."]}], "e3": [{"segs": ["His lips look bluish because smoke has destroyed many alveolar ", {"o": ["walls", "cilia", "ribs"], "a": 0, "fb": "Destroyed walls mean less surface and fewer capillaries for gas exchange."}, ", so less oxygen can ", {"o": ["diffuse", "leak", "be pumped"], "a": 0, "fb": "Oxygen crosses the alveolar wall by diffusion."}, " into his blood, and much of his hemoglobin stays ", {"o": ["unloaded", "overloaded", "broken"], "a": 0, "fb": "Unoxygenated hemoglobin looks blue through the skin."}, "."]}, {"segs": ["His face is ruddy because his kidneys sense chronic low ", {"o": ["oxygen", "carbon dioxide", "potassium"], "a": 0, "fb": "The kidneys monitor oxygen delivery."}, " and release more ", {"o": ["erythropoietin", "renin", "ADH"], "a": 0, "fb": "Erythropoietin tells the marrow to make red cells."}, ", so his marrow makes more ", {"o": ["red cells", "white cells", "platelets"], "a": 0, "fb": "More red cells means more hemoglobin showing in the skin (secondary polycythemia)."}, "."]}], "e4": [{"segs": ["He wakes with a dull headache because his narrowed airways and trapped air keep him from fully breathing out ", {"o": ["carbon dioxide", "oxygen", "bicarbonate"], "a": 0, "fb": "CO2 leaves the body only by being breathed out."}, ", and when his breathing slows during ", {"o": ["sleep", "exercise", "meals"], "a": 0, "fb": "Slower breathing at night lets even more CO2 build up."}, ", it builds up and forms carbonic acid, causing ", {"o": ["respiratory acidosis", "metabolic acidosis", "respiratory alkalosis"], "a": 0, "fb": "The acid comes from CO2 the lungs did not remove."}, ", and acidosis ", {"o": ["depresses", "stimulates", "protects"], "a": 0, "fb": "Neurons work only in a narrow pH range."}, " his nervous system."]}], "tr": [{"segs": ["His trapped air follows the same pattern as urine trapped behind an ", {"o": ["enlarged prostate", "inflamed bladder", "kidney infection"], "a": 0, "fb": "An enlarged prostate narrows the urethra and blocks outflow."}, ": when the way ", {"o": ["out", "in", "around"], "a": 0, "fb": "In both cases the outflow is blocked."}, " is narrowed, what cannot leave builds up ", {"o": ["behind", "in front of", "inside"], "a": 0, "fb": "Blocked flow backs up behind the obstruction."}, " the blockage and stretches the space that holds it."]}, {"segs": ["His extra red cells are the opposite of Mr. R’s anemia: Mr. J’s kidneys release ", {"o": ["more", "less", "no"], "a": 0, "fb": "His kidneys are healthy and respond to low oxygen."}, " erythropoietin because they sense low oxygen, while Mr. R’s damaged kidneys make ", {"o": ["less", "more", "the same"], "a": 0, "fb": "Damaged kidneys cannot make enough erythropoietin."}, ", so his marrow makes fewer red cells."]}]};
+
+const steps = [
+ {name:'Meet Mr. J', html:()=>`
+  <div class="eyebrow">Final review · Case E</div>
+  <h1>One patient, many threads.</h1>
+  ${DISCLAIMER}
+  ${patientCard('Mr. J, 68', STEM)}
+  <p class="lead">You will work through four of Mr. J’s findings. For each one: notice the cues, answer on your own, then build the <em>because</em> explanation link by link. After you check it, the animation and the look back open.</p>
+  <h3>Before you start: how well could you explain each finding today?</h3>
+  <p class="hint">1 means not yet; 5 means you could teach it. Your summary compares these ratings with how you did.</p>
+  <div id="confPre"></div>
+  ${note('About 30 minutes. Each idea is tested once: the question on each page takes a different angle from the cloze explanation. Content checked against Gould’s Chapter 1 (adaptations; metaplasia in smokers’ airways removes cilia; dysplasia as a possible precancerous change), Chapter 8 (emphysema: loss of alveolar walls, capillaries, and elastic fibers, air trapping, barrel chest, pursed-lip breathing, secondary polycythemia; chronic bronchitis: mucous gland hypertrophy and hyperplasia, more goblet cells, less ciliated epithelium, morning cough; hypercapnia causes respiratory acidosis, which depresses the nervous system; metaplasia to dysplasia in lung cancer), and Chapter 10 (secondary polycythemia from chronic lung disease, heart disease, or high altitude; viscosity and thromboses). Right-sided heart failure (cor pulmonale) is left out on purpose: the final has a COPD item on it, and Case F covers heart failure. Directional findings only; no lab values and no treatment.')}`,
+  init:root=>confRate($('#confPre',root),'pre')},
+
+ {name:'Cough, chest colds', html:()=>cpage({k:'e1', tag:'Finding 1 of 4', h2:'Why does he cough up thick mucus every morning, and why does he get so many chest colds?',
+   cues:['Smoked for 50 years','Coughs up thick mucus every morning','Chest colds several times every winter'],
+   tb:'In Module 1, you learned how cells adapt when an irritant keeps stressing them, and what those adaptations cost. In Module 3, you saw how inflammation that does not resolve changes tissue. In Module 8, you listed factors that make a person a more susceptible host, and in Module 9, you saw how the cilia normally sweep mucus out. Threads 1 and 2.',
+   qid:'q1',
+   hook:'<strong>Tougher lining, no sweepers.</strong> The new cells survive the smoke, but the mucus has nowhere to go.',
+   fac:'The matrix asks students to name each adaptation; the cloze carries the mechanism without naming it. Probe: are his adaptations helping him? (They resist smoke but cost him his cilia.)'}),
+  init:root=>{ caseInit(root); matrix($('#q1',root), E1_MTX, 'e1'); }},
+
+ {name:'Slow exhale, rounded chest', html:()=>cpage({k:'e2', tag:'Finding 2 of 4', h2:'Why does he breathe out slowly through pursed lips, and why is his chest rounded?',
+   cues:['Smoked for 50 years','Breathes out slowly through pursed lips','Rounded chest'],
+   tb:'In Module 9, you compared asthma and COPD and learned that obstructive diseases are a problem getting air out. In Module 3, you saw that chronic inflammation damages tissue: here, enzymes released during inflammation break down the alveolar walls. Thread 6: blocked flow backs up.',
+   aid:'x2', ahint:'Step through what happens as he breathes out.',
+   qid:'q2',
+   hook:'<strong>In is easy; out is the problem.</strong> Obstruction traps air behind it.',
+   fac:'Mr. J has features of both emphysema and chronic bronchitis, as most people with COPD do. The matrix asks students to tell the look-alikes apart; the cloze carries the air-trapping mechanism.'}),
+  init:root=>{ caseInit(root); stepper($('#x2',root), trapSVG(), E_TRAP); matrix($('#q2',root), E2_MTX, 'e2'); }},
+
+ {name:'Bluish lips, ruddy face', html:()=>cpage({k:'e3', tag:'Finding 3 of 4', h2:'Why are his lips bluish when his face is ruddy?',
+   cues:['Smoked for 50 years','Lips slightly bluish','Face ruddy'],
+   tb:'In Module 9, you learned the signs of impaired oxygenation and what happens when oxygen levels stay low. In Module 10, you learned how the marrow makes red cells and compared primary and secondary polycythemia. Thread 5 (the oxygen chain) sets off Thread 4 (compensation).',
+   aid:'x3', ahint:'Choose “Break diffusion.” His alveolar walls are destroyed, so less oxygen crosses into the blood.',
+   qid:'q3',
+   hook:'<strong>Low oxygen calls for more red cells.</strong> More carriers help, but they still are not fully loaded.',
+   fac:'The select-all item transfers the low-oxygen signal to other patients and separates it from primary polycythemia, Mr. R’s anemia (Case A), and Ms. T’s blood loss (Case B). Exam 2 tests primary versus secondary polycythemia directly, so this item asks about the signal instead.'}),
+  init:root=>{ caseInit(root); o2Explorer($('#x3',root)); sata($('#q3',root), E3_SATA, 'e3'); }},
+
+ {name:'Morning headache', html:()=>cpage({k:'e4', tag:'Finding 4 of 4', h2:'Why does he often wake with a dull headache?',
+   cues:['Breathes out slowly; air is trapped','Headache on waking'],
+   tb:'In Module 6, you compared respiratory and metabolic acidosis and saw the buffers, lungs, and kidneys work together over time. In Module 9, you learned that obstructive disease makes it hard to breathe out CO2. Thread 4: when the lungs cannot correct the problem, the kidneys compensate slowly.',
+   qid:'q4',
+   hook:'<strong>CO2 that cannot get out turns into acid.</strong> The kidneys answer slowly, over days.',
+   fac:'The matrix compares compensations across cases (lungs versus kidneys, fast versus slow). The cloze uses Gould’s wording: hypercapnia causes respiratory acidosis, and acidosis depresses the nervous system. This matches the exam item on COPD with drowsiness and headache.'}),
+  init:root=>{ caseInit(root); matrix($('#q4',root), E4_MTX, 'e4'); }},
+
+ {name:'So what? What if?', html:()=>`
+  <div class="eyebrow"><span class="tnum">${WHO}</span> So what? What if? Then what?</div>
+  <h2>Think one step further.</h2>
+  <p class="lead">Ask what a finding means (<strong>so what?</strong>), what would change if something were different (<strong>what if?</strong>), and what comes next (<strong>then what?</strong>). After each one, picture your patient: <strong>what would you expect to see?</strong></p>
+  ${objs(LO.st,'these questions')}
+  <div id="sw"></div>
+  ${hook('<strong>So what? What if? Then what?</strong> Ask all three every time you meet a new finding, then picture your patient.')}
+  ${facLO('st','So what? follows Gould’s Chapter 10: more red cells increase viscosity, so flow is sluggish and thromboses are more frequent (described most fully for polycythemia vera; the same viscosity effect applies in secondary polycythemia). What if? follows Gould’s Chapter 8: infections develop frequently because secretions are hard to remove, and airway obstruction worsens hypoxia and hypercapnia. Then what? follows Gould’s Chapters 1 and 8: metaplasia is often reversible once the irritant is removed, and smoke-driven metaplasia can progress to dysplasia and lung cancer; destroyed alveoli do not recover. Directional findings only.')}`,
+  init:root=>swt($('#sw',root), E_SWT, 'esw')},
+
+ {name:'Bow-tie', html:()=>`
+  <div class="eyebrow"><span class="tnum">${WHO}</span> Bow-tie</div>
+  <h2>Build the bow-tie.</h2>
+  ${patientCard('Mr. J, 68', STEM)}
+  <p class="lead">Use Mr. J’s story. In the middle, choose the problem. On the left, choose the two mechanisms in his history that caused it. On the right, choose two findings you would expect as it progresses.</p>
+  ${objs(LO.bt,'this bow-tie')}
+  <div id="bt"></div>
+  ${facLO('bt','Adapted from the NGN bow-tie for NURS 216: causes and expected findings instead of actions and monitoring. The vignette is repeated so students reason from Mr. J’s history. The right side uses Gould’s Chapter 8 findings not yet in his story (dyspnea that progresses from exertion to rest; fatigue, anorexia, and weight loss).')}`,
+  init:root=>bowtie($('#bt',root), E_BT, 'ebt')},
+
+ {name:'Put it together', html:()=>`
+  <div class="eyebrow"><span class="tnum">${WHO}</span> Put it together</div>
+  <h2>Use what you already know. Name the threads.</h2>
+  ${objs(LO.pt,'this step')}
+  ${shc(1,'Throwback Trace: use because')}<p class="hint">Apply a mechanism you learned earlier to Mr. J.</p><div id="trc"></div>
+  ${shc(2,'Name the threads')}<p class="hint">Each card is one link in Mr. J’s story.</p><div id="sp"></div>
+  <div class="cue-panel"><p><strong>One patient, five threads.</strong> Nearly every change in Mr. J started as an adaptation or a compensation that helped at first and now hurts.</p></div>
+  ${facLO('pt','The trace asks students to apply earlier mechanisms (blocked outflow backing up, as with an enlarged prostate; erythropoietin responding to oxygen, the reverse of Mr. R’s anemia) to Mr. J, not to recall where they were taught. Barrett’s esophagus was not used as the metaplasia throwback because the final exam has a Barrett’s item.')}`,
+  init:root=>{ cloze($('#trc',root), CZ.tr, 'etr'); spot($('#sp',root), E_SPOT, 'ept'); }},
+
+ {name:'Wrap-up', html:()=>`
+  <div class="eyebrow">Wrap-up</div>
+  <h2>Look back, look ahead.</h2>
+  <h3>Rate yourself again: how well could you explain each finding now?</h3>
+  <div id="confPost"></div>
+  <div class="cards">
+    <div class="panel"><label class="pl" for="r1">Which <em>because</em> explanation was hardest to build? Which link did you miss at first, and why?</label><textarea id="r1"></textarea></div>
+    <div class="panel"><label class="pl" for="r2">Which finding surprised you, and what did you learn from it?</label><textarea id="r2"></textarea></div>
+    <div class="panel"><label class="pl" for="r3">What will you review first this week?</label><textarea id="r3"></textarea></div>
+  </div>
+  <p class="hint">Nothing you type is sent to Blackboard or your instructor. Your answers appear on the next screen, your summary, which you can print or save as a PDF for later review.</p>
+  <div class="credits"><span>Developed and reviewed by Dr. Taylor and Dr. Sutton.</span><span>Anthropic. (2026). Claude (Opus 5.5) [Large language model]. https://claude.ai</span><span>Hubert, R. J., Sahawneh, A., &amp; Sahawneh, H. (2027). <em>Gould’s pathophysiology for the health professions</em> (8th ed.). Elsevier.</span></div>`,
+  init:root=>confRate($('#confPost',root),'post')}
+];
+
+const SECTIONS=[
+  {keys:['e1','cz-e1'], n:E1_MTX.rows.length+czN('e1'), step:'Cough, chest colds', label:'Cellular adaptation and lost airway defenses', tip:'Smoke drives metaplasia and hyperplasia: more mucus, no cilia, more infections.'},
+  {keys:['e2','cz-e2'], n:E2_MTX.rows.length+czN('e2'), step:'Slow exhale, rounded chest', label:'Air trapping in COPD', tip:'Lost recoil and narrowed airways let air in but not out.'},
+  {keys:['e3','cz-e3'], n:1+czN('e3'), step:'Bluish lips, ruddy face', label:'Impaired diffusion and secondary polycythemia', tip:'Less oxygen crosses into the blood; the kidneys answer with erythropoietin.'},
+  {keys:['e4','cz-e4'], n:E4_MTX.rows.length+czN('e4'), step:'Morning headache', label:'Respiratory acidosis and renal compensation', tip:'Retained CO2 becomes acid; the kidneys keep bicarbonate, slowly.'},
+  {keys:['esw-0','esw-1','esw-2','esw-0x','esw-1x','esw-2x'], n:3+E_SWT.reduce((n,p)=>n+(p.exp?p.exp.rows.length:0),0), step:'So what? What if?', label:'So what? What if? Then what?', tip:'Thick blood clots more easily; infection worsens CO2 and oxygen; ongoing smoke can push metaplasia to dysplasia.'},
+  {keys:['ebt'], n:3, step:'Bow-tie', label:'COPD (bow-tie)', tip:'Smoke inflames the bronchi and destroys alveolar walls; breathlessness and weight loss progress.'},
+  {keys:['etr','ept'], n:czN('tr')+E_SPOT.length, step:'Put it together', label:'Applying earlier mechanisms and naming threads', tip:'Ask which mechanism you already know is at work.'}
+];
+
+/* ---------- Wrap-up: keep typed answers so they appear on the summary ---------- */
+(()=>{ const wu=steps.find(s=>s.name==='Wrap-up'); if(!wu) return; const prev=wu.init;
+  wu.init=root=>{ if(prev) prev(root); const n=T.notes();
+    root.querySelectorAll('textarea').forEach(t=>{ if(n[t.id]) t.value=n[t.id]; t.addEventListener('input',()=>T.note(t.id,t.value)); }); };
+})();
+
+/* ---------- My summary step ---------- */
+steps.push({name:'My summary', html:()=>{
+  const brand=document.querySelector('.brand');
+  const title=brand.childNodes[0].textContent.trim(), sub=brand.querySelector('small').textContent.trim();
+  const date=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  const rows=SECTIONS.map(s=>{
+    const step=steps.findIndex(x=>x.name===s.step);
+    let tried=0, right=0;
+    s.keys.forEach(k=>{ const res=T.get(k); Object.keys(res).forEach(i=>{ tried++; if(res[i]===1) right++; }); });
+    const status=!tried?'none':(right/tried<0.8?'review':(tried<s.n?'partial':'strong'));
+    return {...s,step,status};
+  });
+  const goBtn=r=>`<button class="btn small noprint" data-go="${r.step}">Go to step ${r.step+1}</button>`;
+  const strong=rows.filter(r=>r.status==='strong');
+  const review=rows.filter(r=>r.status==='review');
+  const unfinished=rows.filter(r=>r.status==='partial'||r.status==='none');
+  const wu=steps.find(s=>s.name==='Wrap-up'); const tmp=document.createElement('div'); if(wu) tmp.innerHTML=wu.html();
+  const notes=T.notes();
+  const refl=[...tmp.querySelectorAll('label.pl')].map(l=>{ const v=(notes[l.htmlFor]||'').trim();
+    return `<div class="refl"><div class="rq">${esc(l.textContent)}</div>${v?`<div class="rt">${esc(v)}</div>`:'<div class="blank">Left blank. Write your answer here.</div>'}</div>`; }).join('');
+  return `
+  <div class="eyebrow">Feedback for you</div>
+  <h2>My summary</h2>
+  <div class="sum-meta"><span>${esc(title)} · ${esc(sub)}</span><span>${date}</span></div>
+  <p class="print-only">Name: ______________________________</p>
+  <p class="lead">Here’s where your understanding looks solid and where to focus before class. This is feedback, not a grade.</p>
+  <p class="hint">Based on your first try in each section. Nothing here is sent to Blackboard or your instructor.</p>
+  <div class="cue-panel noprint"><h3>Save a copy for later review</h3>
+    <p>You can print this page or save it as a PDF to use when you study for class and exams. Your summary clears when you close this activity, so save a copy before you leave.</p>
+    <p>To save a PDF: click <strong>Print or save as PDF</strong>, then in the print window change the printer (destination) to <strong>Save as PDF</strong>.</p>
+    <div class="row"><button class="btn primary" id="sumPrint">Print or save as PDF</button></div></div>
+
+  <section class="sum-box good" aria-labelledby="sumS"><h3 id="sumS">Strengths</h3>
+    ${strong.length?`<ul>${strong.map(r=>`<li><strong>${esc(r.label)}</strong></li>`).join('')}</ul>`
+      :'<p>Your strengths will show up here as you finish each section.</p>'}</section>
+
+  <section class="sum-box gap" aria-labelledby="sumG"><h3 id="sumG">Concepts to review</h3>
+    ${review.length?`<ul>${review.map(r=>`<li><strong>${esc(r.label)}</strong><span class="ans">${esc(r.tip)}</span> ${goBtn(r)}</li>`).join('')}</ul>`
+      :`<p>${rows.some(r=>r.status!=='none')?'Nothing flagged for review. Nice work!':'Work through the activity, then come back here for your feedback.'}</p>`}</section>
+
+  ${unfinished.length?`<section class="sum-box" aria-labelledby="sumU"><h3 id="sumU">Not finished yet</h3>
+    <ul>${unfinished.map(r=>`<li><strong>${esc(r.label)}</strong> ${goBtn(r)}</li>`).join('')}</ul></section>`:''}
+
+  ${proveList()}
+
+  ${calib()}
+
+  ${refl?`<h3>My reflections</h3>${refl}`:''}
+
+  <div class="row noprint"><button class="btn" id="sumClear">Clear my results and start over</button></div>`;
+ },
+ init:root=>{
+  root.querySelector('#sumPrint').onclick=()=>window.print();
+  root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+  const c=root.querySelector('#sumClear');
+  c.onclick=()=>{ if(c.dataset.confirm){ T.clear(); go(0); } else { c.dataset.confirm='1'; c.textContent='Tap again to clear everything'; } };
+ }});
+
+/* ---------- Shell ---------- */
+let cur=0; const rail=$('#rail');
+rail.innerHTML = steps.map((s,i)=>`<button data-i="${i}"><span class="n">${i+1}</span>${s.name}</button>`).join('');
+rail.querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.i));
+const KEY = FAC ? 'cse-step' : 'cse-step-s';
+function go(i){
+  clearTimeout(PLAY);
+  
+  cur=Math.max(0,Math.min(steps.length-1,i)); const st=steps[cur]; const el=$('#stage');
+  el.innerHTML=`<section class="step">${st.html()}</section>`; if(st.init) st.init(el);
+  rail.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current', j===cur?'step':'false'));
+  rail.children[cur].scrollIntoView({block:'nearest',inline:'nearest'});
+  $('#back').disabled=cur===0; $('#next').disabled=cur===steps.length-1;
+  $('#count').textContent = `${cur+1} / ${steps.length}`;
+  if (window.scormStep) window.scormStep(cur, steps.length);
+  try{ localStorage.setItem(KEY,String(cur)); }catch(e){}
+}
+$('#back').onclick=()=>go(cur-1); $('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{ if(e.target.closest('textarea,input')) return; if(e.key==='ArrowRight') go(cur+1); if(e.key==='ArrowLeft') go(cur-1); });
+const ft=$('#facToggle');
+if (ft){ const setFac=on=>{ document.getElementById('app').classList.toggle('fac-hidden',!on); ft.setAttribute('aria-pressed',on); ft.textContent='Faculty notes: '+(on?'on':'off'); try{localStorage.setItem('cse-fac',on?'1':'0');}catch(e){} };
+  ft.onclick=()=>setFac(ft.getAttribute('aria-pressed')!=='true'); let f=true; try{ f=localStorage.getItem('cse-fac')!=='0'; }catch(e){} setFac(f); }
+let start=0; try{ start=+(localStorage.getItem(KEY)||0); }catch(e){}
+go(start||0);
+})();
+</script>
+<script id="rs-spark-js">
+/* Running Start "Spark" layer: colors per step, entrance motion, answer celebrations, progress runner, collapsible references. */
+(function () {
+  "use strict";
+  var ACC = [["#2b8a3e", "#ebfbee"], ["#c2255c", "#fff0f6"], ["#9c6500", "#fff9db"], ["#5c940d", "#f4fce3"], ["#a61e4d", "#ffdeeb"], ["#b35c00", "#fff4e6"], ["#2f9e44", "#e6fcf5"]];
+  var COLORS = ["#2b8a3e", "#c2255c", "#f59f00", "#94d82d", "#f783ac", "#ffd43b", "#40c057"];
+  var root = document.documentElement;
+  function still() {
+    if (root.classList.contains("reduce")) return true;
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
+  }
+  function $(s, c) { return (c || document).querySelector(s); }
+  function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
+
+  var stage, rail, prog, fill, runner, pct, lastStep = -1, celebrated = {};
+
+  function railButtons() { return rail ? $$("button", rail) : []; }
+  function currentStep() {
+    var b = railButtons(); for (var i = 0; i < b.length; i++) if (b[i].getAttribute("aria-current") === "step") return i; return 0;
+  }
+
+  /* ---------- progress track with runner ---------- */
+  function ensureProgress() {
+    prog = $(".rs-prog");
+    if (!prog) {
+      prog = document.createElement("div"); prog.className = "rs-prog"; prog.setAttribute("aria-hidden", "true");
+      prog.innerHTML = '<div class="rs-fill"></div>';
+      var hdr = $("header.top"); if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(prog, hdr.nextSibling);
+    }
+    fill = $(".rs-fill", prog);
+    runner = $(".rs-runner", prog); if (!runner) { runner = document.createElement("span"); runner.className = "rs-runner"; runner.innerHTML = '<svg width="32" height="37" viewBox="0 0 26 30" aria-hidden="true"><rect x="12" y="10" width="9" height="11" rx="3" fill="#2b8a3e" stroke="#1d2b1f" stroke-width="1"/><path d="M7 11 h7 a1 1 0 0 1 1 1 v9 h-9 v-9 a1 1 0 0 1 1 -1z" fill="#d6336c" stroke="#5a1730" stroke-width="1"/><rect x="3" y="13" width="5" height="6" rx="1" fill="#f59f00" stroke="#5c3d00" stroke-width="1"/><path d="M8 21 l-2 7 M13 21 l2 7" stroke="#2b2b2b" stroke-width="2.6" stroke-linecap="round"/><circle cx="11" cy="6" r="4" fill="#f1c27d" stroke="#5c3d1e" stroke-width="1"/><path d="M7 5 q4 -5 8 0 q-4 -2 -8 0z" fill="#3b2a1a"/></svg>'; prog.appendChild(runner); }
+    pct = $(".rs-pct", prog); if (!pct) { pct = document.createElement("span"); pct.className = "rs-pct"; prog.appendChild(pct); }
+  }
+  function updateProgress(i, n) {
+    if (!prog) return;
+    var p = n > 1 ? Math.round(i / (n - 1) * 100) : 0;
+    fill.style.width = p + "%"; runner.style.left = p + "%"; pct.textContent = p + "%";
+    if (!still()) { prog.classList.remove("rs-bounce"); void prog.offsetWidth; prog.classList.add("rs-bounce"); }
+  }
+
+  /* ---------- motion toggle (added where a review lacks one) ---------- */
+  function ensureMotionToggle() {
+    if ($("#motionBtn")) return;
+    var hdr = $("header.top"); if (!hdr) return;
+    var b = document.createElement("button"); b.type = "button"; b.className = "btn sm"; b.id = "rsMotion";
+    function lab() { var on = root.classList.contains("reduce"); b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "Motion: reduced" : "Motion: on"; }
+    try { if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) root.classList.add("reduce"); } catch (e) {}
+    b.addEventListener("click", function () { root.classList.toggle("reduce"); lab(); });
+    lab(); hdr.appendChild(b);
+  }
+
+  /* ---------- celebrations ---------- */
+  function burst(target) {
+    if (still() || !target) return;
+    var r = target.getBoundingClientRect();
+    var b = document.createElement("div"); b.className = "rs-burst"; b.setAttribute("aria-hidden", "true");
+    b.style.left = (r.left + window.scrollX + Math.min(60, r.width / 2)) + "px";
+    b.style.top = (r.top + window.scrollY + 14) + "px";
+    for (var k = 0; k < 14; k++) {
+      var s = document.createElement("i"), a = (Math.PI * 2 * k) / 14, d = 40 + Math.random() * 40;
+      s.style.background = COLORS[k % COLORS.length];
+      s.style.setProperty("--x", Math.cos(a) * d + "px"); s.style.setProperty("--y", Math.sin(a) * d + "px");
+      b.appendChild(s);
+    }
+    document.body.appendChild(b); setTimeout(function () { b.remove(); }, 900);
+  }
+  function confetti() {
+    if (still()) return;
+    var c = document.createElement("div"); c.className = "rs-confetti"; c.setAttribute("aria-hidden", "true");
+    for (var k = 0; k < 90; k++) {
+      var p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.background = COLORS[k % COLORS.length];
+      p.style.animationDuration = 2.4 + Math.random() * 2.2 + "s";
+      p.style.animationDelay = Math.random() * .8 + "s";
+      p.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+      p.style.setProperty("--rot", (Math.random() * 1080 - 540) + "deg");
+      if (k % 3 === 0) p.style.borderRadius = "50%";
+      c.appendChild(p);
+    }
+    document.body.appendChild(c); setTimeout(function () { c.remove(); }, 5500);
+  }
+  function anim(el, cls) { if (still() || !el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(function () { el.classList.remove(cls); }, 700); }
+
+  /* ---------- references: always start closed, with a clear "click to open" summary ---------- */
+  function dressRefs(scope) {
+    $$("details.refs, details.credits", scope).forEach(function (d) {
+      if (d.getAttribute("data-rs")) return; d.setAttribute("data-rs", "1");
+      d.removeAttribute("open");
+      var s = $("summary", d); if (!s) return;
+      var n = $$("li", d).length;
+      var label = s.textContent.replace(/\s+/g, " ").trim() || "References and credits";
+      s.innerHTML = '<span aria-hidden="true">📚</span><span>' + label + (n ? " (" + n + ")" : "") + '</span><span class="rs-hint">Click to open</span><span class="rs-chev" aria-hidden="true">▸</span>';
+    });
+  }
+
+  /* ---------- each new step ---------- */
+  function onStep() {
+    var i = currentStep(), n = railButtons().length || 1;
+    var c = ACC[i % ACC.length];
+    stage.style.setProperty("--acc", c[0]); stage.style.setProperty("--acc-soft", c[1]);
+    updateProgress(i, n);
+    var cb = railButtons()[i], sc = cb && (cb.closest("nav") || rail);
+    if (cb && sc && sc.scrollWidth > sc.clientWidth) {
+      var want = cb.offsetLeft - sc.clientWidth / 2 + cb.offsetWidth / 2;
+      try { sc.scrollTo({ left: want, behavior: still() ? "auto" : "smooth" }); } catch (e) { sc.scrollLeft = want; }
+    }
+    dressRefs(stage);
+    $$(".acap", stage).forEach(watchCaption);
+    if (i !== lastStep) {
+      lastStep = i; quietUntil = Date.now() + 700;
+      if (!still()) {
+        var kids = stage.children; for (var k = 0; k < kids.length; k++) kids[k].style.setProperty("--i", Math.min(k, 12));
+        stage.classList.remove("rs-enter"); void stage.offsetWidth; stage.classList.add("rs-enter");
+        setTimeout(function () { stage.classList.remove("rs-enter"); }, 1800);
+      }
+      if (i === n - 1 && n > 2 && !celebrated[i]) {
+        celebrated[i] = true;
+        var h = $("h1, h2", stage);
+        if (h && !$(".rs-trophy", stage)) { var t = document.createElement("span"); t.className = "rs-trophy"; t.setAttribute("aria-hidden", "true"); t.textContent = "🏆"; h.parentNode.insertBefore(t, h); }
+        setTimeout(confetti, 250);
+      }
+    }
+  }
+
+  /* ---------- watch answers, captions and the Next button ---------- */
+  var capSeen = typeof WeakSet === "function" ? new WeakSet() : null;
+  function watchCaption(cap) {
+    if (!capSeen || capSeen.has(cap)) return; capSeen.add(cap);
+    new MutationObserver(function () { anim(cap, "rs-flash"); }).observe(cap, { childList: true, characterData: true, subtree: true });
+  }
+  var quietUntil = 0, clickedAt = 0;
+  function strip(v) { return String(v || "").split(/\s+/).filter(function (t) { return t && t.indexOf("rs-") !== 0; }).sort().join(" "); }
+  function classChange(el, old) {
+    var cl = el.classList, now = Date.now(), clicked = now - clickedAt < 400;
+    if (strip(old) === strip(el.className)) return;
+    if (!clicked && now < quietUntil) return;
+    var good = (cl.contains("fb") && cl.contains("ok")) || cl.contains("right") || (cl.contains("mark") && cl.contains("ok"));
+    var bad = (cl.contains("fb") && cl.contains("no")) || cl.contains("wrong") || (cl.contains("mark") && cl.contains("no"));
+    if (good) {
+      anim(el, "rs-pop");
+      if (cl.contains("fb") || cl.contains("right")) burst(el);
+      var item = el.closest && el.closest(".item"); if (item) item.classList.add("rs-solved");
+    } else if (bad) {
+      var box = (el.closest && (el.closest("fieldset") || el.closest(".mq") || el.closest(".mcard"))) || el;
+      if (cl.contains("fb") || cl.contains("wrong")) anim(box, "rs-shake");
+    }
+  }
+
+  function boot() {
+    stage = $("main.stage") || $("main");
+    rail = $("#toc") || $("#rail") || $("nav.rail");
+    if (!stage) return;
+    if (!stage.classList.contains("stage")) stage.classList.add("stage");
+    ensureMotionToggle();
+    ensureProgress();
+    dressRefs(document);
+
+    document.addEventListener("click", function (e) {
+      clickedAt = Date.now();
+      /* reset the feedback box so a second try still animates */
+      var cb = e.target && e.target.closest && e.target.closest(".btn.check");
+      if (cb) { var fs = cb.closest("fieldset"); var fb = fs && fs.querySelector(".fb"); if (fb && /\bno\b/.test(fb.className)) fb.className = "fb"; }
+    }, true);
+    document.addEventListener("change", function () { clickedAt = Date.now(); }, true);
+    var pending = false;
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        if (m.type === "attributes" && m.target.nodeType === 1) classChange(m.target, m.oldValue);
+        if (m.type === "childList") { pending = true; }
+      });
+      if (pending) { pending = false; requestAnimationFrame(onStep); }
+    }).observe(stage, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true });
+
+    if (rail) new MutationObserver(function () { requestAnimationFrame(onStep); }).observe(rail, { attributes: true, subtree: true, attributeFilter: ["aria-current"] });
+
+    var nb = $("#nextBtn") || $("#next");
+    if (nb) new MutationObserver(function () {
+      if (!nb.disabled) { nb.classList.remove("rs-ready"); void nb.offsetWidth; nb.classList.add("rs-ready"); }
+      else nb.classList.remove("rs-ready");
+    }).observe(nb, { attributes: true, attributeFilter: ["disabled"] });
+
+    onStep();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 0); });
+  else setTimeout(boot, 0);
+})();
+
+
+</script>
+<style id="reviewer-feedback-style">
+.reviewer-feedback-link{position:fixed;right:18px;bottom:24px;z-index:40;display:flex;flex-direction:column;gap:2px;padding:12px 16px;background:#302d75;color:#fff!important;border:2px solid #f2e2a3;border-radius:12px;box-shadow:0 4px 18px #24234440;text-decoration:none;font:700 15px/1.4 system-ui,sans-serif}
+.reviewer-feedback-link small{font-size:11px;font-weight:500;color:#fff}
+.reviewer-feedback-link:hover{background:#45438d}.reviewer-feedback-link:focus-visible{outline:3px solid #a84b14;outline-offset:4px}
+body{padding-bottom:100px}
+@media(max-width:600px){.reviewer-feedback-link{right:10px;bottom:12px;padding:10px 12px;font-size:14px}}
+@media print{.reviewer-feedback-link{display:none}}
+</style><a class="reviewer-feedback-link" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=GUsqSzXRDkKLsrHNI4mYzGBD0rUWEWNFvPF-3Q-HW29UNUdWTzY2WlI1NDFJUUVNNE85VUNIN1U4US4u" target="_blank" rel="noopener noreferrer" aria-label="Reviewer Feedback (opens Microsoft Forms in a new tab)"><span>Reviewer Feedback ↗</span><small>For prototype reviewers</small></a></body>
+</html>
